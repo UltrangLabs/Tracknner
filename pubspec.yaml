@@ -58,6 +58,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   husky: 0.1.7
+  integration_test:
+    sdk: flutter
 flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
