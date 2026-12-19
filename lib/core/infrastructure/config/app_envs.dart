@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import '../../domain/errors/custom_error.dart';
 import '../adapters/logger_adapter.dart' as log_adapter;
 
 class AppEnvs {
@@ -10,13 +9,21 @@ class AppEnvs {
     defaultValue: '',
   );
 
-  static bool get isDev => currentEnv == 'dev';
-  static bool get isTest => currentEnv == 'test';
+  static const String databaseName = String.fromEnvironment(
+    'databaseName',
+    defaultValue: '',
+  );
+
+  static const List<String> supportedEnvironments = ['dev', 'test'];
+
+  static bool get isSupportedEnvironment =>
+      supportedEnvironments.contains(currentEnv);
 
   static void validateRequired() {
     final missingEnvs = <String>[];
 
-    if (currentEnv.isEmpty) missingEnvs.add('ENVIRONMENT');
+    if (!isSupportedEnvironment) missingEnvs.add('ENVIRONMENT');
+    if (databaseName.isEmpty) missingEnvs.add('databaseName');
 
     if (missingEnvs.isNotEmpty) {
       String envsList = '';
@@ -31,10 +38,13 @@ class AppEnvs {
       );
 
       log_adapter.logYellowBold(
-        '\nAcción: Revisa tus archivos .env.dev o tu configuración en launch.json / Makefile.',
+        '\nAcción: Revisa tus archivos .env.dev / .env.test o tu configuración en launch.json / Makefile.',
       );
 
-      exit(1);
+      throw CustomError.internalServer(
+        message: 'Variables de entorno faltantes: ${missingEnvs.join(', ')}',
+        path: 'core.infrastructure.config.app_envs',
+      );
     }
   }
 }

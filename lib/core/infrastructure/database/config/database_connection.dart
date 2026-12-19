@@ -17,7 +17,7 @@ class DatabaseConnection implements LocalDbClient {
 
   DatabaseConnection({
     required this.models,
-    this.databaseName = 'tracknner_db.sqlite',
+    required this.databaseName,
     this.databaseVersion = 1,
   });
 
@@ -32,9 +32,7 @@ class DatabaseConnection implements LocalDbClient {
     log_adapter.logBlueBold('Connecting to the database...');
 
     try {
-      final Directory documentsDirectory =
-          await getApplicationDocumentsDirectory();
-      final String path = join(documentsDirectory.path, databaseName);
+      final String path = await _resolveDatabasePath();
 
       _sqliteInstance = await openDatabase(
         path,
@@ -136,6 +134,22 @@ class DatabaseConnection implements LocalDbClient {
       await _sqliteInstance!.close();
       _sqliteInstance = null;
     }
+  }
+
+  Future<void> deleteFromDisk() async {
+    await disconnect();
+
+    final String path = await _resolveDatabasePath();
+    await deleteDatabase(path);
+
+    log_adapter.logYellowBold('Database deleted: $databaseName');
+  }
+
+  Future<String> _resolveDatabasePath() async {
+    final Directory documentsDirectory =
+        await getApplicationDocumentsDirectory();
+
+    return join(documentsDirectory.path, databaseName);
   }
 
   Database get _db {
