@@ -16,6 +16,21 @@ lib/
 └── modules/                        # 🏗️ Macro-Dominios de Negocio
 ```
 
+Fuera de `lib/`, las pruebas replican esta misma organización por feature:
+
+```text
+test/                               # 🧪 Casos de uso vía sl + SQLite en memoria (sin UI)
+├── helpers/                        # DI de prueba, seeders, lectura de la base y matchers
+└── modules/<módulo>/[<submódulo>/]
+    └── flows/                      # Tests de flujo de casos de uso (<flujo>_flow_test.dart)
+integration_test/                   # 📱 Evento de UI → caso de uso → resultado (en dispositivo)
+├── app_test.dart                   # Punto de entrada único
+├── helpers/                        # Arranque de la app de prueba y esperas
+└── modules/<módulo>/flows/
+```
+
+Reglas: [Criterios de Calidad para Tests](../quality/quality-presentation-criteria-tests.md). Procedimiento: [`.agents/skills/create-use-case-test/SKILL.md`](../../.agents/skills/create-use-case-test/SKILL.md).
+
 ---
 
 ## ⚙️ Core (El "Núcleo" Global)

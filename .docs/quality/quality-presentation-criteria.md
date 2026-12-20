@@ -302,6 +302,11 @@ presentation/
 
 ---
 
+> [!NOTE]
+> Las **keys** de los widgets que participan en casos de uso (entradas, disparos y resultados) se rigen por los [Criterios de Calidad para Tests](quality-presentation-criteria-tests.md#4--keys-para-tests-de-integración), sección 4.
+
+---
+
 ## 4. 📋 Checklist para Pull Requests en Presentation
 
 Antes de aprobar un cambio en la capa de presentación, verificar:
@@ -317,3 +322,4 @@ Antes de aprobar un cambio en la capa de presentación, verificar:
 - [ ] ¿Se utiliza `require_trailing_commas` en todas las listas de parámetros y árboles de widgets?
 - [ ] ¿Se usan imports relativos (`prefer_relative_imports`) y ordenados (`directives_ordering`)?
 - [ ] ¿No se utiliza `print` en producción (usar logs si es necesario)?
+- [ ] ¿Las entradas, disparos y resultados de casos de uso tienen su key según los [Criterios de Calidad para Tests](quality-presentation-criteria-tests.md#4--keys-para-tests-de-integración)?
