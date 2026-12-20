@@ -48,7 +48,7 @@ El proyecto incluye la configuración predefinida en `.vscode/launch.json`. En V
    - **🚀 Tracknner (Dev):** Ejecuta `lib/main.dart` apuntando a `.env.dev`.
    - **🌱 Seed: <escenario>:** Igual que Dev, pero borra la base de dev y la carga con un escenario de prueba (ver [escenarios de desarrollo](.docs/dev-tools/seed-scenarios.md)).
    - **🧪 Tracknner (Unit Tests):** Ejecuta todos los tests de `test/` (casos de uso con SQLite en memoria, sin dispositivo).
-   - **🧪 Tracknner (Integration Tests):** Ejecuta `integration_test/app_test.dart` con `.env.test` en el dispositivo seleccionado en la barra de estado de VS Code (aquí no hay detección automática: selecciona el móvil antes de lanzar).
+   - **🧪 Tracknner (Integration Tests):** Ejecuta `integration_test/app_test.dart` con `.env.test` en el dispositivo seleccionado en la barra de estado de VS Code (aquí no hay detección automática: selecciona el dispositivo antes de lanzar). Úsala en el escritorio o en un emulador; en un Android físico usa `make test-e2e` (algunos fabricantes relanzan la app tras instalarla y `flutter test` se queda esperando).
    - **🧪 Tracknner (All Tests):** Lanza las dos configuraciones de tests anteriores a la vez.
 3. Presiona **`F5`** para iniciar en modo depuración (debugging) con breakpoints y Hot Reload activos.
 
@@ -68,7 +68,9 @@ make coverage   # Genera reporte de cobertura lcov y HTML
 make test-e2e DEVICE=emulator-5554
 ```
 
-`make test-e2e` busca el primer dispositivo móvil conectado (Android o iOS, físico o emulador). Si no encuentra ninguno, muestra una advertencia para que conectes uno y ejecuta los tests en el escritorio de tu PC (Windows, Linux o macOS). En Windows, ejecuta `make` desde Git Bash: la receta usa `sh`, `grep` y `cut`.
+`make test-e2e` busca el primer dispositivo móvil conectado (Android o iOS, físico o emulador). Si no encuentra ninguno, muestra una advertencia para que conectes uno y ejecuta los tests en el escritorio de tu PC (Windows, Linux o macOS). En Windows, ejecuta `make` desde Git Bash: la receta usa `sh`, `grep`, `cut` y `base64`.
+
+En Android, `make test-e2e` no usa `flutter test`: compila y ejecuta los tests con Gradle (`FlutterTestRunner` / `connectedDebugAndroidTest`), pasa `.env.test` como `--dart-define` y deja el reporte JUnit XML en `build/app/outputs/androidTest-results/`. En escritorio e iOS sigue usando `flutter test`.
 
 `make dev SCENARIO=<id>` carga la base de dev con un usuario y una mascota con avance (solo con `ENVIRONMENT=dev`). Los escenarios disponibles y sus comandos están en [Escenarios de desarrollo](.docs/dev-tools/seed-scenarios.md).
 
@@ -84,6 +86,7 @@ flutter run --dart-define-from-file=.env.dev
 flutter test
 
 # Ejecutar tests de integración (integration_test/) en un dispositivo (id de `flutter devices`)
+# En un Android físico usa `make test-e2e` (ver la sección anterior).
 flutter test integration_test/app_test.dart --dart-define-from-file=.env.test -d <id-del-dispositivo>
 
 # Ejecutar todos
