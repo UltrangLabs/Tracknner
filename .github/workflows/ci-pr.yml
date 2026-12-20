@@ -20,7 +20,10 @@ name: CI Pipeline
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # `edited`: al cambiar la rama destino o el título del PR, el CI se vuelve a
+    # ejecutar con los datos nuevos. Sin él, "Re-run jobs" reutiliza el evento
+    # original (p. ej. base `production` aunque el PR ya apunte a `phase/*`).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     branches:
       - production
       - develop
