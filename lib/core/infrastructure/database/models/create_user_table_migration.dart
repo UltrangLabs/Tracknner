@@ -1,12 +1,13 @@
-import '../interfaces/database_model.dart';
+import '../interfaces/database_migration.dart';
 
-class UserModel implements DatabaseModel {
+class CreateUserTableMigration implements DatabaseMigration {
   @override
-  String get tableName => 'User';
+  String get id => 'profile.account.001';
 
   @override
-  String get createTableQuery => '''
-    CREATE TABLE User (
+  Future<void> up(MigrationExecutor executor) {
+    return executor.execute('''
+    CREATE TABLE IF NOT EXISTS User (
       userId TEXT PRIMARY KEY,
       name TEXT NOT NULL,      
       virtualCoins INTEGER NOT NULL DEFAULT 0,
@@ -14,5 +15,6 @@ class UserModel implements DatabaseModel {
       highestStreak INTEGER NOT NULL DEFAULT 0,
       isPremium BOOLEAN NOT NULL CHECK (isPremium IN (0, 1)) DEFAULT 0
     )
-  ''';
+  ''');
+  }
 }

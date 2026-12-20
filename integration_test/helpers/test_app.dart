@@ -40,7 +40,7 @@ void _validateTestEnvironment() {
 
 Future<void> _deleteTestDatabase() async {
   final connection = DatabaseConnection(
-    models: const [],
+    migrations: const [],
     databaseName: AppEnvs.databaseName,
   );
 

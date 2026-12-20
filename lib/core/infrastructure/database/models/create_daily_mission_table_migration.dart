@@ -1,12 +1,13 @@
-import '../interfaces/database_model.dart';
+import '../interfaces/database_migration.dart';
 
-class DailyMissionModel implements DatabaseModel {
+class CreateDailyMissionTableMigration implements DatabaseMigration {
   @override
-  String get tableName => 'DailyMission';
+  String get id => 'gamification.missions.001';
 
   @override
-  String get createTableQuery => '''
-    CREATE TABLE DailyMission (
+  Future<void> up(MigrationExecutor executor) {
+    return executor.execute('''
+    CREATE TABLE IF NOT EXISTS DailyMission (
       missionId TEXT PRIMARY KEY,
       userId TEXT NOT NULL,
       assignedDate DATE NOT NULL,
@@ -14,5 +15,6 @@ class DailyMissionModel implements DatabaseModel {
       isCompleted BOOLEAN NOT NULL CHECK (isCompleted IN (0, 1)) DEFAULT 0,
       FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
     );
-  ''';
+  ''');
+  }
 }

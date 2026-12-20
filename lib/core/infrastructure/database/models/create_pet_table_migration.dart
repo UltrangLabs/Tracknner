@@ -1,12 +1,13 @@
-import '../interfaces/database_model.dart';
+import '../interfaces/database_migration.dart';
 
-class PetModel implements DatabaseModel {
+class CreatePetTableMigration implements DatabaseMigration {
   @override
-  String get tableName => 'Pet';
+  String get id => 'pet.pet_core.001';
 
   @override
-  String get createTableQuery => '''
-    CREATE TABLE Pet (
+  Future<void> up(MigrationExecutor executor) {
+    return executor.execute('''
+    CREATE TABLE IF NOT EXISTS Pet (
       petId TEXT PRIMARY KEY,
       userId TEXT NOT NULL UNIQUE,
       petName TEXT NOT NULL,
@@ -17,5 +18,6 @@ class PetModel implements DatabaseModel {
       performanceLevel INTEGER NOT NULL DEFAULT 100,
       FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
     );
-  ''';
+  ''');
+  }
 }

@@ -71,7 +71,7 @@ String _availableScenarios() {
 
 Future<void> _deleteDevDatabase() async {
   final connection = DatabaseConnection(
-    models: const [],
+    migrations: const [],
     databaseName: AppEnvs.databaseName,
   );
 

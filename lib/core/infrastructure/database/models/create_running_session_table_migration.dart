@@ -1,12 +1,13 @@
-import '../interfaces/database_model.dart';
+import '../interfaces/database_migration.dart';
 
-class RunningSessionModel implements DatabaseModel {
+class CreateRunningSessionTableMigration implements DatabaseMigration {
   @override
-  String get tableName => 'RunningSession';
+  String get id => 'activity.tracking.001';
 
   @override
-  String get createTableQuery => '''
-    CREATE TABLE RunningSession (
+  Future<void> up(MigrationExecutor executor) {
+    return executor.execute('''
+    CREATE TABLE IF NOT EXISTS RunningSession (
       sessionId TEXT PRIMARY KEY,
       userId TEXT NOT NULL,
       petId TEXT, 
@@ -24,5 +25,6 @@ class RunningSessionModel implements DatabaseModel {
       FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE,
       FOREIGN KEY (petId) REFERENCES Pet(petId) ON DELETE SET NULL
     )
-  ''';
+  ''');
+  }
 }
