@@ -13,8 +13,28 @@ lib/
 ├── main.dart                       # Punto de entrada y orquestador principal
 ├── core/                           # ⚙️ El "Núcleo" Global (Plomería)
 ├── shared/                         # 🛠️ UI y utilidades compartidas
-└── modules/                        # 🏗️ Macro-Dominios de Negocio
+├── modules/                        # 🏗️ Macro-Dominios de Negocio
+└── dev_tools/                      # 🌱 Herramientas solo de desarrollo (seeders de escenarios)
 ```
+
+### 🌱 `dev_tools/` (solo desarrollo)
+
+Carga la base de **dev** con escenarios de prueba (`make dev SCENARIO=<id>`). Comandos y escenarios disponibles: [Escenarios de desarrollo](../dev-tools/seed-scenarios.md).
+
+```text
+lib/dev_tools/
+└── seeders/
+    ├── dev_seeder.dart              # runDevSeeder(): solo con ENVIRONMENT=dev y SEED_SCENARIO; borra la base de dev y carga el escenario
+    ├── dev_scenario.dart            # DevScenario { id, ticket, description, seed }
+    ├── dev_scenarios_registry.dart  # ÚNICA lista de escenarios
+    ├── primitives/                  # una pieza por entidad (seed_user.dart, seed_pet.dart); solo inserta
+    └── scenarios/<módulo>/[<submódulo>/]<tema>_scenarios.dart   # espejo de lib/modules/
+```
+
+- **IDs** `<tema>.<escenario>` en kebab-case (ej. `pet-progression.max-level`); cada escenario declara su `ticket` y su `description`.
+- Todo escenario se registra en `dev_scenarios_registry.dart`; los IDs repetidos o desconocidos detienen el arranque y muestran en el log los disponibles.
+- Las primitivas reciben parámetros; los valores de negocio viven en el escenario. Insertan directo en la base con los mappers de infraestructura de cada módulo.
+- **Dependencia en un solo sentido:** solo `main.dart` importa `dev_tools/`; `core/`, `shared/` y `modules/` nunca lo importan. Los seeders de `test/helpers/` son independientes.
 
 Fuera de `lib/`, las pruebas replican esta misma organización por feature:
 

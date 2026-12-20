@@ -7,6 +7,7 @@ Para ayudarnos a mantener el código impecable y altamente estandarizado, **te i
 👉 [Criterios de Calidad para la Capa de Presentación (UI & Widgets)](.docs/quality/quality-presentation-criteria.md)
 👉 [Criterios de Calidad para Tests (`test/` & `integration_test/`)](.docs/quality/quality-presentation-criteria-tests.md)
 👉 [Estructura de Arquitectura Limpia](.docs/architecture/project-structure.md)
+👉 [Diseño de Economía y Progresión](.docs/economy-work.md): reglas de negocio de monedas, XP, niveles, precios y recompensas. Es la fuente de verdad antes de tocar billetera, mascota, misiones o tienda.
 
 ---
 

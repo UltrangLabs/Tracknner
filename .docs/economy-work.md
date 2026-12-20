@@ -208,3 +208,28 @@ Evitar números mágicos dentro de los casos de uso. Centralizar las constantes 
 7. **XP — Subida con remanente:** Nivel `1`, XP `80` + `50` $\rightarrow$ Nivel `2`, XP `30`.
 8. **XP — Subida múltiple en una sola llamada:** Nivel `1`, XP `0` + `300` $\rightarrow$ consume `100` (Nv 2) + `150` (Nv 3) $\rightarrow$ queda en **Nivel `3`, XP `50`**.
 9. **XP — Tope de nivel máximo:** Al llegar a Nivel `30`, no supera el límite ni genera bucles infinitos.
+### 7.4. Estado de Implementación (Ticket #12) ✅
+
+| Especificación | Implementación |
+| :--- | :--- |
+| §7.1 Constantes | `kProgressionRules` en `lib/modules/game_engine/pet_core/domain/constants/progression_rules_values.dart` (`maxLevel = 30`, sin opción `null`). |
+| §7.1 Fórmula | `requiredExperienceFor(level)` e `isMaxLevel(level)` en `pet_core/domain/services/progression_rules.dart` (funciones puras). |
+| §7.2.1 `AddCoins` | `AddCoinsUseCase` + `WalletLocalDatasource.addCoins`. |
+| §7.2.2 `DeductCoins` | `DeductCoinsUseCase` + `WalletLocalDatasource.deductCoins`. |
+| §7.2.3 `AddExperience` | `AddExperienceUseCase` + `PetLocalDatasource.addExperience`, que aplica `applyExperience`. Devuelve `PetProgress = ({level, experience, levelsGained})` (`pet_core/domain/entities/pet_progress.dart`). |
+| §7.3 Casos de prueba | Casos 1–4: `test/modules/game_engine/pet_core/flows/pet_coins_flow_test.dart`. Casos 5–9: `pet_core/domain/services/progression_rules_test.dart` (unitario) y `pet_core/flows/pet_experience_flow_test.dart` (con la base). |
+
+**Errores:** el proyecto usa `CustomError` (`.agents/AGENTS.md`) en lugar de los nombres de este documento:
+
+| Error del documento | `CustomError` | Detalle |
+| :--- | :--- | :--- |
+| `InvalidAmountFailure` | `badRequest` (400) | Error de validación en el campo `amount` (`UserAmountValidateSchema`). |
+| `InsufficientFundsFailure` | `conflict` (409) | «Fondos insuficientes»; el saldo no cambia. |
+| Usuario o mascota inexistente | `notFound` (404) | — |
+
+**Decisiones tomadas al implementar:**
+* **XP en el nivel máximo:** se ignora sin error (`levelsGained: 0`, XP en `0`), para no bloquear la compra de comida.
+* **Mascotas creadas con la fórmula anterior** (`N × 100`): no se migran; el bucle las normaliza en su siguiente ganancia de XP. Mientras tanto, la barra del perfil se limita al 100 %.
+* **Ubicación del cálculo:** funciones puras en `domain/services/`, aplicadas por el `LocalDatasource` (que simula el backend); un futuro `RemoteDatasource` delega el cálculo al servidor (ver `.docs/architecture/project-structure.md`, Nivel 2).
+* **Fuera de este ticket:** las recompensas de la §2 (monedas por minuto, misiones, rachas, multiplicadores y techo diario) quedan para #16 y #18.
+* **Pruebas en el dispositivo:** escenarios `pet-progression.*` en [`.docs/dev-tools/seed-scenarios.md`](dev-tools/seed-scenarios.md).
