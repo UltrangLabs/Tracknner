@@ -9,6 +9,76 @@
       "args": ["--dart-define-from-file=.env.dev"]
     },
     {
+      "name": "🌱 Seed: pet-progression.near-level-up",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=pet-progression.near-level-up"
+      ]
+    },
+    {
+      "name": "🌱 Seed: pet-progression.multi-level-up",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=pet-progression.multi-level-up"
+      ]
+    },
+    {
+      "name": "🌱 Seed: pet-progression.near-max-level",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=pet-progression.near-max-level"
+      ]
+    },
+    {
+      "name": "🌱 Seed: pet-progression.max-level",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=pet-progression.max-level"
+      ]
+    },
+    {
+      "name": "🌱 Seed: pet-progression.low-coins",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=pet-progression.low-coins"
+      ]
+    },
+    {
+      "name": "🌱 Seed: pet-progression.legacy-progress",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=pet-progression.legacy-progress"
+      ]
+    },
+    {
+      "name": "🌱 Seed: pet-progression.veteran",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=pet-progression.veteran"
+      ]
+    },
+    {
       "name": "🧪 Tracknner (Unit Tests)",
       "request": "launch",
       "type": "dart",

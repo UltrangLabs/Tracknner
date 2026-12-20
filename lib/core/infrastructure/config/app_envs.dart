@@ -14,7 +14,18 @@ class AppEnvs {
     defaultValue: '',
   );
 
-  static const List<String> supportedEnvironments = ['dev', 'test'];
+  /// Opcional, solo en `dev`: escenario de `lib/dev_tools/seeders/` que se
+  /// carga al arrancar (`make dev SCENARIO=<id>`).
+  static const String seedScenario = String.fromEnvironment(
+    'SEED_SCENARIO',
+    defaultValue: '',
+  );
+
+  static const String devEnvironment = 'dev';
+
+  static const List<String> supportedEnvironments = [devEnvironment, 'test'];
+
+  static bool get isDevEnvironment => currentEnv == devEnvironment;
 
   static bool get isSupportedEnvironment =>
       supportedEnvironments.contains(currentEnv);
