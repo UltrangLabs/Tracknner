@@ -1,42 +1,111 @@
 <!-- Plantilla base -->
 
-# [Nombre de tu Aplicación Flutter]
+# Tracknner
 
 Aplicación móvil multiplataforma desarrollada con **Flutter** y **Dart** bajo principios de Clean Architecture.
 
 ---
 
-## Requisitos Previos
+## 📋 Requisitos Previos
 
-- Es **estrictamente necesario** tener instalado el [Flutter SDK](https://docs.flutter.dev/get-started/install) en tu sistema y configurado en tu PATH.
-
+- Es **estrictamente necesario** tener instalado el [Flutter SDK](https://docs.flutter.dev/get-started/install) (**v3.47.6**, la misma versión fijada en el CI en `.github/actions/setup-flutter/action.yml`) en tu sistema y configurado en tu PATH.
 - Asegúrate de que no haya problemas en tu entorno ejecutando `flutter doctor`.
+- **IMPORTANTE:** Para contribuir al proyecto, es indispensable leer el archivo [CONTRIBUTING.MD](CONTRIBUTING.MD), así como los [Criterios de Calidad de Código](.docs/quality/quality-criteria.md), los [Criterios de Calidad para Presentación (UI & Widgets)](.docs/quality/quality-presentation-criteria.md) y los [Criterios de Calidad para Tests](.docs/quality/quality-presentation-criteria-tests.md).
 
-- **IMPORTANTE:** Para poder realizar contribuciones al proyecto, es **indispensable** leer el archivo [CONTRIBUTING.md](CONTRIBUTING.md) para conocer las convenciones del proyecto, así como los [Criterios de Calidad de Código](QUALITY_CRITERIA.md).
+---
 
-## 🚀 Instalación y Ejecución
+## 🚀 Instalación y Variables de Entorno (.env)
 
-Para poder arrancar la aplicación en tu emulador o dispositivo físico, ejecuta los siguientes comandos en la raíz del proyecto:
+El proyecto maneja configuraciones y entornos independientes mediante **Dart Defines** leídos desde archivos `.env`. Antes de arrancar la aplicación, debes preparar tus variables locales:
 
-1. Instala las dependencias de Dart y paquetes nativos:
+1. Duplica la plantilla base `.env.template`.
+2. Renombra la copia a `.env.dev` (para desarrollo local) o `.env.test` (para pruebas e integración).
+3. Rellena las variables requeridas en cada archivo según corresponda *(Nota: Los archivos `.env.*` están ignorados en Git por seguridad y nunca deben commitearse)*.
 
-   ```bash
-   flutter pub get
-   ```
+Luego, ejecuta en tu terminal:
 
-   **Inicialización de Git Hooks (Crucial):** Dado que el proyecto utiliza el ecosistema de Dart puro para la validación de código, es necesario inicializar Husky manualmente la primera vez para instalar los hooks locales:
+```bash
+# 1. Instala dependencias de Dart y paquetes nativos
+flutter pub get
 
-   > ```bash
-   > dart run husky install
-   > ```
-   >
-   > _(Nota en Linux/WSL/macOS: Asegúrate de dar permisos de ejecución a los hooks con `chmod +x .husky/_` si experimentas problemas al hacer commit).\*
+# 2. Inicializa los hooks de Husky (Obligatorio la primera vez)
+dart run husky install
+# (En Linux/WSL/macOS: asegúrate de dar permisos de ejecución si hay error: chmod +x .husky/*)
+```
 
-2. Inicia la aplicación en el dispositivo conectado por defecto:
+---
 
-   ```bash
-   flutter run
-   ```
+## ▶️ Opciones para Ejecutar el Proyecto
+
+El repositorio incluye automatizaciones y configuraciones listas para usar de modo que no tengas que recordar comandos extensos:
+
+### 1. Desde el Editor (Recomendado - Zero Setup)
+
+El proyecto incluye la configuración predefinida en `.vscode/launch.json`. En VS Code o Antigravity IDE:
+
+1. Ve al panel de **Run and Debug** (`Ctrl+Shift+D` en Windows/Linux o `Cmd+Shift+D` en macOS).
+2. Selecciona una configuración del menú desplegable:
+   - **🚀 Tracknner (Dev):** Ejecuta `lib/main.dart` apuntando a `.env.dev`.
+   - **🌱 Seed: <escenario>:** Igual que Dev, pero borra la base de dev y la carga con un escenario de prueba (ver [escenarios de desarrollo](.docs/dev-tools/seed-scenarios.md)).
+   - **🧪 Tracknner (Unit Tests):** Ejecuta todos los tests de `test/` (casos de uso con SQLite en memoria, sin dispositivo).
+   - **🧪 Tracknner (Integration Tests):** Ejecuta `integration_test/app_test.dart` con `.env.test` en el dispositivo seleccionado en la barra de estado de VS Code (aquí no hay detección automática: selecciona el móvil antes de lanzar).
+   - **🧪 Tracknner (All Tests):** Lanza las dos configuraciones de tests anteriores a la vez.
+3. Presiona **`F5`** para iniciar en modo depuración (debugging) con breakpoints y Hot Reload activos.
+
+### 2. Desde la Terminal (Vía Makefile - Opcional)
+
+Si utilizas terminal y cuentas con **GNU Make** instalado (nativo en Linux/macOS, o instalable en Windows vía `winget install GnuWin32.Make` o `choco install make`):
+
+```bash
+make dev        # Inicia la app con --dart-define-from-file=.env.dev
+make dev SCENARIO=pet-progression.near-level-up  # Borra la base de dev y carga un escenario de prueba
+make test-unit  # Ejecuta los tests de test/ (sin dispositivo)
+make test-e2e   # Ejecuta los tests de integration_test/ con .env.test en el primer móvil conectado
+make test       # Ejecuta test-unit y después test-e2e
+make coverage   # Genera reporte de cobertura lcov y HTML
+
+# Integración en un dispositivo concreto (ver `flutter devices`)
+make test-e2e DEVICE=emulator-5554
+```
+
+`make test-e2e` busca el primer dispositivo móvil conectado (Android o iOS, físico o emulador). Si no encuentra ninguno, muestra una advertencia para que conectes uno y ejecuta los tests en el escritorio de tu PC (Windows, Linux o macOS). En Windows, ejecuta `make` desde Git Bash: la receta usa `sh`, `grep` y `cut`.
+
+`make dev SCENARIO=<id>` carga la base de dev con un usuario y una mascota con avance (solo con `ENVIRONMENT=dev`). Los escenarios disponibles y sus comandos están en [Escenarios de desarrollo](.docs/dev-tools/seed-scenarios.md).
+
+### 3. Ejecución Manual (CLI de Flutter)
+
+También puedes correr los comandos directamente usando el CLI de Flutter:
+
+```bash
+# Ejecutar en desarrollo
+flutter run --dart-define-from-file=.env.dev
+
+# Ejecutar tests unitarios y de casos de uso (test/)
+flutter test
+
+# Ejecutar tests de integración (integration_test/) en un dispositivo (id de `flutter devices`)
+flutter test integration_test/app_test.dart --dart-define-from-file=.env.test -d <id-del-dispositivo>
+
+# Ejecutar todos
+flutter test && flutter test integration_test/app_test.dart --dart-define-from-file=.env.test -d <id-del-dispositivo>
+```
+
+---
+
+## 🧪 Tests
+
+El proyecto tiene dos niveles de pruebas, con carpetas espejo de `lib/` por feature. Los tests del flujo de casos de uso van en la carpeta `flows/` de cada feature:
+
+| Carpeta | Qué prueba | Base de datos | Necesita dispositivo |
+|---|---|---|---|
+| `test/` | Casos de uso reales vía `sl` y tests unitarios de dominio | SQLite en memoria, nueva en cada test | No |
+| `integration_test/` | Evento de la UI → caso de uso → resultado | Archivo `databaseName` de `.env.test` | Sí (móvil por defecto; escritorio de la PC si no hay ninguno conectado) |
+
+- Los tests de integración necesitan el archivo `.env.test` con `ENVIRONMENT=test` y un `databaseName` distinto al de desarrollo.
+- `integration_test/app_test.dart` es el único punto de entrada: reúne todos los flujos para compilar la app una sola vez.
+- En el CI (solo si el PR cambia código), los tests de `test/` corren en todos los PR y los de integración al apuntar a `develop` (Linux) y `production` (Linux y emulador Android); ver [Validaciones CI por Nivel de Rama](CONTRIBUTING.MD#-validaciones-ci-por-nivel-de-rama).
+- `E2E_TIMEOUT_SECONDS` (opcional en `.env.test`) cambia la espera máxima de `pumpUntil`; por defecto 10 s, en CI 30 s.
+- Las reglas de calidad de los tests, incluidas las keys para localizar widgets, están en [Criterios de Calidad para Tests](.docs/quality/quality-presentation-criteria-tests.md).
 
 ---
 
@@ -54,60 +123,34 @@ Puedes auditar el proyecto de forma manual ejecutando los siguientes comandos:
    - `dart format .`: Formatea todo el código del proyecto al estándar oficial de 80 caracteres de Dart.
 
 3. **Validación de Commits**
-   - El proyecto utiliza Convencional Commits controlados por `commitlint.yaml`. Los commits serán bloqueados automáticamente por Husky si no respetan el formato `<tipo>(<scope>): <mensaje>`.
+   - El proyecto utiliza Conventional Commits controlados por `commitlint.yaml`. Los commits serán bloqueados automáticamente por Husky si no respetan el formato `<tipo>(<scope>): <mensaje>`.
 
 ```bash
 # Ejemplos de uso manual:
 dart format .
 flutter analyze
+flutter test
 ```
 
-## ⚙️ Configuración de `.vscode`
+---
 
-El proyecto está fuertemente ligado a la configuración del formateador nativo de Dart y a la organización automática de imports, por lo que es **altamente recomendable** crear de forma local el archivo `.vscode/settings.json` en la raíz del proyecto y agregarle la siguiente configuración. Esto permitirá que tu editor se integre perfectamente al guardar.
+## ⚙️ Configuración del Editor (Zero-Config con `.vscode`)
 
-```json
-{
-  // 1. Configuración global para archivos que NO son Dart (JSON, Markdown, YAML, etc.)
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.formatOnSave": true,
-  "editor.tabSize": 2,
-  "editor.insertSpaces": true,
+El repositorio incluye la carpeta `.vscode/` versionada directamente para ofrecer una experiencia lista para codificar desde el primer minuto:
 
-  // 2. Configuración específica y exclusiva para Dart/Flutter
-  "[dart]": {
-    // Reemplazamos Prettier por el formateador oficial de Dart solo aquí
-    "editor.defaultFormatter": "Dart-Code.dart-code",
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": {
-      "source.fixAll": "explicit",
-      "source.organizeImports": "explicit"
-    }
-  },
+- **`launch.json`**: Perfiles de arranque y debug con `F5` mapeados a las variables de entorno correspondientes.
+- **`settings.json`**:
+  - Formateo automático al guardar (`formatOnSave`).
+  - Organización automática de imports (`source.organizeImports`) y auto-fixes de Dart.
+  - Formateador por defecto configurado (`Dart-Code` para `.dart`, `Prettier` para JSON/YAML/Markdown).
+  - Guías visuales de UI de Flutter (`previewFlutterUiGuides`).
+  - Anidamiento visual de archivos (`File Nesting`) para agrupar `.env*`, archivos autogenerados (`.g.dart`, `.freezed.dart`), configs y documentación.
+- **`extensions.json`**: Extensiones recomendadas que VS Code sugerirá instalar al abrir el workspace:
+  - **Esenciales:** `dart-code.flutter`, `dart-code.dart-code`, `esbenp.prettier-vscode`.
+  - **Productividad:** `ErrorLens`, `GitLens`, `Better Comments`, `Pubspec Assist`, `Material Icon Theme`, etc.
 
-  // 3. Herramientas visuales de Flutter
-  "dart.previewFlutterUiGuides": true,
+---
 
-  // 4. File Nesting adaptado al ecosistema
-  "explorer.fileNesting.enabled": true,
-  "explorer.fileNesting.expand": false,
-  "explorer.fileNesting.patterns": {
-    "*.dart": "${capture}.g.dart, ${capture}.freezed.dart, ${capture}.part.dart",
-    "pubspec.yaml": "pubspec.lock, analysis_options.yaml, .metadata, pubspec_overrides.yaml, build.yaml",
-    "package.json": "pnpm-lock.yaml, nest-cli.json, tsconfig*.json",
-    "README.md": "CONTRIBUTING.md, LICENSE, CHANGELOG.md",
-    ".env.template": ".env*",
-    "Dockerfile": "docker*.yml, .dockerignore, Dockerfile.*"
-  }
-}
-```
+## 📚 Documentación
 
-Para que esta configuración funcione correctamente, asegúrate de tener instaladas las siguientes extensiones oficiales en VS Code:
-
-- **Flutter** (`dart-code.flutter`)
-- **Dart** (`dart-code.dart-code`)
-- **Prettier - Code formatter** (`esbenp.prettier-vscode`) _(Para formatear archivos JSON, YAML y Markdown)_
-
-## Documentación
-
-La documentación adicional técnica, de arquitectura y manuales de usuario se encuentra en la carpeta [.docs](.docs/).
+La documentación adicional técnica, de arquitectura y manuales de usuario se encuentra en la carpeta [.docs/](.docs/).

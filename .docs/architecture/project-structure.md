@@ -13,8 +13,43 @@ lib/
 ├── main.dart                       # Punto de entrada y orquestador principal
 ├── core/                           # ⚙️ El "Núcleo" Global (Plomería)
 ├── shared/                         # 🛠️ UI y utilidades compartidas
-└── modules/                        # 🏗️ Macro-Dominios de Negocio
+├── modules/                        # 🏗️ Macro-Dominios de Negocio
+└── dev_tools/                      # 🌱 Herramientas solo de desarrollo (seeders de escenarios)
 ```
+
+### 🌱 `dev_tools/` (solo desarrollo)
+
+Carga la base de **dev** con escenarios de prueba (`make dev SCENARIO=<id>`). Comandos y escenarios disponibles: [Escenarios de desarrollo](../dev-tools/seed-scenarios.md).
+
+```text
+lib/dev_tools/
+└── seeders/
+    ├── dev_seeder.dart              # runDevSeeder(): solo con ENVIRONMENT=dev y SEED_SCENARIO; borra la base de dev y carga el escenario
+    ├── dev_scenario.dart            # DevScenario { id, ticket, description, seed }
+    ├── dev_scenarios_registry.dart  # ÚNICA lista de escenarios
+    ├── primitives/                  # una pieza por entidad (seed_user.dart, seed_pet.dart); solo inserta
+    └── scenarios/<módulo>/[<submódulo>/]<tema>_scenarios.dart   # espejo de lib/modules/
+```
+
+- **IDs** `<tema>.<escenario>` en kebab-case (ej. `pet-progression.max-level`); cada escenario declara su `ticket` y su `description`.
+- Todo escenario se registra en `dev_scenarios_registry.dart`; los IDs repetidos o desconocidos detienen el arranque y muestran en el log los disponibles.
+- Las primitivas reciben parámetros; los valores de negocio viven en el escenario. Insertan directo en la base con los mappers de infraestructura de cada módulo.
+- **Dependencia en un solo sentido:** solo `main.dart` importa `dev_tools/`; `core/`, `shared/` y `modules/` nunca lo importan. Los seeders de `test/helpers/` son independientes.
+
+Fuera de `lib/`, las pruebas replican esta misma organización por feature:
+
+```text
+test/                               # 🧪 Casos de uso vía sl + SQLite en memoria (sin UI)
+├── helpers/                        # DI de prueba, seeders, lectura de la base y matchers
+└── modules/<módulo>/[<submódulo>/]
+    └── flows/                      # Tests de flujo de casos de uso (<flujo>_flow_test.dart)
+integration_test/                   # 📱 Evento de UI → caso de uso → resultado (en dispositivo)
+├── app_test.dart                   # Punto de entrada único
+├── helpers/                        # Arranque de la app de prueba y esperas
+└── modules/<módulo>/flows/
+```
+
+Reglas: [Criterios de Calidad para Tests](../quality/quality-presentation-criteria-tests.md). Procedimiento: [`.agents/skills/create-use-case-test/SKILL.md`](../../.agents/skills/create-use-case-test/SKILL.md).
 
 ---
 
@@ -153,3 +188,40 @@ lib/
         │   └── presentation/
         └── game_engine_module.dart # 🚪 API Pública del módulo Game Engine
 ```
+
+---
+
+## 🧠 Principios Arquitectónicos y Reglas de Flujo (Guía Práctica)
+
+Para mantener la aplicación escalable y que el código sea predecible, todo el equipo debe respetar cómo viaja la información. Dado que Tracknner es temporalmente una app "Offline-First" (nuestra base de datos local SQLite actúa como nuestro propio servidor), **debemos separar las validaciones en 3 niveles estrictos.** 
+
+Si no sabes dónde escribir una validación, utiliza esta guía:
+
+### Nivel 1: Validaciones de Estructura y Formato (Capa de DTOs)
+* **¿Quién es el responsable?** Los DTOs (Data Transfer Objects) y sus Validadores.
+* **¿Qué se valida aquí?** La forma cruda de los datos. 
+  * ¿El texto está vacío?
+  * ¿El nombre tiene menos de 3 caracteres?
+  * ¿El correo tiene un arroba (`@`)?
+  * ¿El dato recibido es un número válido?
+* **Regla estricta:** Estas validaciones ocurren en la frontera, justo antes de que el dato ingrese al Caso de Uso. Si el dato tiene mala forma, se rechaza inmediatamente.
+
+### Nivel 2: Validaciones de Reglas de Negocio Centrales (Capa de Casos de Uso / Dominio)
+* **¿Quién es el responsable?** Los Casos de Uso (Capa de Aplicación) o las Entidades/Servicios (Capa de Dominio).
+* **¿Qué se valida aquí?** El comportamiento, algoritmos y reglas del "juego" o la aplicación en sí.
+  * Cálculos matemáticos (ej. algoritmo para subir de nivel a la mascota según la experiencia).
+  * Lógica transaccional de la app (ej. verificar si el usuario tiene suficientes `virtualCoins` antes de permitirle comprar un ítem en la tienda).
+  * Mapeo de roles o permisos internos del usuario.
+* **Reglas que necesitan datos guardados** (ej. sumar XP al nivel actual de la mascota): el cálculo se escribe como **funciones puras de nivel superior** en `domain/services/` (ej. `progression_rules.dart`), sin inyección. El `LocalDatasource`, que simula el backend, lee los datos, **importa y aplica** la función y guarda el resultado. Un futuro `RemoteDatasource` no la usa: el backend calcula y devuelve el resultado. Así el contrato del datasource, el repositorio, el caso de uso y la DI no cambian al migrar, y la presentación puede reutilizar la misma función (ej. `requiredExperienceFor` para la barra de progreso).
+* **⛔ REGLA DE ORO:** Un Caso de Uso **NUNCA** debe consultar a la base de datos (a través de un `QueryRepository`) para verificar si un registro ya existe (como comprobar nombres duplicados) antes de guardarlo. Esa NO es una regla del negocio móvil, es una restricción de la base de datos.
+
+### Nivel 3: Validaciones de Integridad de Datos (Capa de Infraestructura / Datasource)
+* **¿Quién es el responsable?** El Datasource (Nuestra capa de Infraestructura que simula ser el Backend).
+* **¿Qué se valida aquí?** Restricciones de CRUD y conflictos con datos existentes en la base de datos.
+  * ¿El nombre de usuario que intento registrar ya está ocupado por otro?
+  * ¿El ID de la mascota que intento actualizar realmente existe en la base de datos?
+* **Mecanismo:** El Datasource es el guardián de los datos. Antes de hacer un `insert` o `update`, el Datasource hace un `query` rápido de verificación (o confía en las restricciones `UNIQUE` de SQLite). Si detecta un conflicto, detiene la operación y lanza un error (`CustomError.badRequest`), el cual viaja de regreso hasta la UI.
+
+> **💡 ¿Por qué dividimos esto de forma tan estricta? (El Principio Abierto/Cerrado)**
+> Imagina que el día de mañana Tracknner conecta un Backend real con una API en la nube. 
+> Gracias a esta separación, nuestro Backend se encargará de las validaciones del **Nivel 3** (devolverá un error HTTP 400 si el nombre ya existe). Nosotros solo tendremos que crear un nuevo `ApiDatasource` en la capa de Infraestructura. **Los Casos de Uso (Nivel 2) y los DTOs (Nivel 1) no sufrirán ni una sola modificación.**

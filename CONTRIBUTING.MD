@@ -2,9 +2,12 @@
 
 ¡Gracias por contribuir a este proyecto! Este documento describe las convenciones, arquitectura y flujos de trabajo que seguimos para mantener un desarrollo organizado, ágil y de alta calidad técnica en nuestra aplicación móvil multiplataforma.
 
-Para ayudarnos a mantener el código impecable y altamente estandarizado, **te invitamos a leer detenidamente** nuestros documentos principales de estilo antes de escribir tu primera línea de código. ¡Son tu mejor guía para evitar rechazos en los PRs!
-👉 [Criterios de Calidad de Código](QUALITY_CRITERIA.md)
-👉 [Estructura de Arquitectura Limpia](.docs/structure.md)
+Para ayudarnos a mantener el código impecable y altamente estandarizado, **te invitamos a leer detenidamente** nuestros documentos principales de estilo y arquitectura antes de escribir tu primera línea de código. ¡Son tu mejor guía para evitar rechazos en los PRs!
+👉 [Criterios de Calidad de Código](.docs/quality/quality-criteria.md)
+👉 [Criterios de Calidad para la Capa de Presentación (UI & Widgets)](.docs/quality/quality-presentation-criteria.md)
+👉 [Criterios de Calidad para Tests (`test/` & `integration_test/`)](.docs/quality/quality-presentation-criteria-tests.md)
+👉 [Estructura de Arquitectura Limpia](.docs/architecture/project-structure.md)
+👉 [Diseño de Economía y Progresión](.docs/economy-work.md): reglas de negocio de monedas, XP, niveles, precios y recompensas. Es la fuente de verdad antes de tocar billetera, mascota, misiones o tienda.
 
 ---
 
@@ -13,7 +16,7 @@ Para ayudarnos a mantener el código impecable y altamente estandarizado, **te i
 Antes de comenzar a codificar, asegúrate de tener:
 
 - **Git** instalado y configurado.
-- **Flutter SDK** instalado (en el canal `stable`).
+- **Flutter SDK** 3.47.6 instalado (canal `stable`), la misma versión fijada en el CI (`.github/actions/setup-flutter/action.yml`).
 - **VS Code** con las extensiones oficiales de Flutter y Dart, y el archivo `.vscode/settings.json` configurado.
 - **Husky y Commitlint** habilitados localmente. **IMPORTANTE:** Tras tu primer `flutter pub get`, inicializa los hooks nativos ejecutando:
   ```bash
@@ -80,11 +83,17 @@ Al abrir un Pull Request, el pipeline de GitHub Actions ejecuta validaciones pro
 | dart format (estilo de código)        |      ✅       |       ✅       |        ✅         |        ✅        |
 | flutter analyze (calidad y tipos)     |      ✅       |       ✅       |        ✅         |        ✅        |
 | Reglas de Arquitectura Limpia         |      ❌       |       ✅       |        ✅         |        ✅        |
+| Tests de `test/` (casos de uso)       |      ✅       |       ✅       |        ✅         |        ✅        |
 | Compilación (build apk)               |      ❌       |       ❌       |        ✅         |        ✅        |
-| Testing (flutter test)                |      ❌       |       ❌       |        ✅         |        ✅        |
+| Tests de integración (Linux desktop)  |      ❌       |       ❌       |        ✅         |        ✅        |
+| Tests de integración (emulador Android) |    ❌       |       ❌       |        ❌         |        ✅        |
 
 > **¿Por qué esta progresión?**
-> En ramas de trabajo (`feat/`) priorizamos la velocidad de iteración asegurando formato (80 caracteres) y tipado estricto. La compilación de los binarios (APK/iOS) es pesada y toma tiempo, por lo que solo se ejecuta cuando consolidamos una fase hacia `develop` o `production` para garantizar que la app realmente corre.
+> En ramas de trabajo (`feat/`) priorizamos la velocidad de iteración asegurando formato, tipado estricto y los tests de casos de uso, que tardan segundos. La compilación de los binarios (APK/iOS) y los tests de integración son pesados, por lo que solo se ejecutan cuando consolidamos hacia `develop` o `production`; el emulador Android, el más costoso, queda solo para `production`.
+
+> **Tests y build solo cuando cambia código:** los jobs de tests y compilación se saltan si el PR no modifica archivos que los afecten (`.dart`, `pubspec.*`, `assets/`, `android/`, `linux/`, `analysis_options.yaml`, `Makefile` o el propio workflow). Un PR que solo cambia documentación pasa únicamente formato, análisis y título.
+
+> **Check obligatorio:** cada validación es un job independiente que corre en paralelo. El job final **`Validate PR`** (el que exigen los rulesets) reúne sus resultados: falla si alguno falló o se canceló, y trata los saltados como correctos.
 
 ---
 
@@ -100,7 +109,7 @@ type(scope): imperative description
 
 - Todo en minúsculas.
 - Sin punto final.
-- Describe qué hace el commit (ej. `feat(iam): add login screen`).
+- Describe qué hace el commit (ej. `feat(profile): add user form`).
 
 ### Tipos permitidos
 
@@ -113,20 +122,19 @@ type(scope): imperative description
 
 ### Scopes permitidos
 
-Scope Carpeta
-
----
-
-- **core**: `lib/core/`
-- **shared**: `lib/shared/`
-- **profile**: `lib/modules/profile/`
-- **activity**: `lib/modules/activity/`
-- **game-engine**: `lib/modules/game_engine/`
-- **deps**: Dependencias (pubspec.yaml)
-- **tools**: Scripts y herramientas
-- **docs**: Archivos `.md` y documentación
-- **root**: Configuración principal
-- **ci**: GitHub Actions, Husky, CI
+| Scope | Carpeta / Contexto |
+|---|---|
+| **core** | `lib/core/` |
+| **shared** | `lib/shared/` |
+| **profile** | `lib/modules/profile/` |
+| **activity** | `lib/modules/activity/` |
+| **game-engine** | `lib/modules/game_engine/` |
+| **test** | Cualquier archivo dentro de `test/` o `integration_test/` |
+| **deps** | Dependencias (`pubspec.yaml`) |
+| **tools** | Scripts y herramientas |
+| **docs** | Archivos `.md` y documentación |
+| **root** | Configuración principal |
+| **ci** | GitHub Actions, Husky, CI |
 
 ### Ejemplos válidos
 
@@ -135,24 +143,30 @@ git commit -m "feat(activity): create gps tracker component"
 git commit -m "fix(shared): resolve text formatting"
 git commit -m "docs(root): update contributing guide"
 git commit -m "chore(ci): update commitlint configuration"
+git commit -m "feat(test): add pet coins flow tests"
 ```
 
 ---
 
 ## 📏 Estándares de Código y Arquitectura
 
-Tu código debe respetar el `analysis_options.yaml` en modo estricto. De lo contrario, el CI fallará:
+Tu código debe respetar el `analysis_options.yaml` en modo estricto. De lo contrario, el CI y Husky fallarán:
 
 1. **Clean Architecture:** La capa de Dominio no debe conocer a Flutter (`package:flutter`). Mantenla en Dart puro. La capa de Presentación y de Datos se comunican exclusivamente a través del Dominio.
-2. **Importaciones Absolutas:** Prohibido usar rutas relativas para salir de tu módulo (`../../`). Utiliza siempre Package Imports: `import 'package:mi_app/shared/theme.dart';`.
-3. **Tipado Estricto:** Está estrictamente prohibido el uso de `dynamic` y todos los métodos deben tener un tipo de retorno declarado.
-4. **Cero Advertencias:** Todo el código debe estar libre de "blue lines" (warnings).
+2. **Criterios de Presentación (UI & Widgets):** Cumplimiento obligatorio de la Stepdown Rule, widgets en clases dedicadas (`StatelessWidget`/`StatefulWidget`), extracción de elementos estáticos fuera de `build()` y liberación de controladores con `dispose()` ([Ver detalles](.docs/quality/quality-presentation-criteria.md)).
+3. **Importaciones Relativas (`prefer_relative_imports`):** Dentro del código fuente de `lib/`, se deben usar importaciones relativas ordenadas (`directives_ordering`) para mantener la cohesión y modularidad interna (ej. `import '../../domain/entities/user.dart';`).
+4. **Tipado Estricto:** Está estrictamente prohibido el uso de `dynamic` (`avoid_dynamic_calls: error`), con tipado fuerte activado (`strict-casts`, `strict-inference`, `strict-raw-types`) y retorno explícito en todo método o función (`always_declare_return_types: error`).
+5. **Constructores Limpios:** Uso obligatorio de inicialización formal directa (`prefer_initializing_formals: true`, ej. `MyClass({required this._field})`) y el constructor principal sin nombre siempre debe ubicarse antes de los constructores nombrados (`sort_unnamed_constructors_first: true`).
+6. **Comas Finales Obligatorias (`require_trailing_commas`):** Toda lista de parámetros multilínea, colección o árbol de widgets debe terminar con una coma final (`,`) para forzar el formateo en cascada de Dart.
+7. **Control de Flujo con Llaves:** Siempre usar llaves `{}` en `if`, `else`, `for` y `while` (`curly_braces_in_flow_control_structures: error`).
+8. **Parámetros Booleanos Nombrados:** Prohibido pasar booleanos posicionales (`avoid_positional_boolean_parameters: true`); deben ser siempre nombrados (ej. `setLoading({required bool isLoading})`).
+9. **Cero Advertencias:** Todo el código debe pasar `dart analyze --fatal-infos --fatal-warnings` sin observaciones.
 
 ---
 
 ## 📝 Convención de Pull Requests
 
-- **Título:** Semantic commit (`feat(iam): diseño inicial de la pantalla de login`).
+- **Título:** Semantic commit (`feat(profile): diseño inicial de la pantalla de login`).
 - **Cuerpo:** Obligatorio enlazar el ticket en la sección "Resolves" (ej. `Resolves #5`) para automatizar el Kanban.
 - **Destino:** Los PRs diarios deben apuntar a la rama `phase/` activa.
 
@@ -189,6 +203,7 @@ Tu código debe respetar el `analysis_options.yaml` en modo estricto. De lo cont
 ## ✅ Checklist antes de solicitar un Code Review
 
 - [ ] Entendí los Criterios de Aceptación del ticket Kanban.
+- [ ] Apliqué los [Criterios de Calidad](.docs/quality/quality-criteria.md), [Criterios de Presentación](.docs/quality/quality-presentation-criteria.md) y, si agregué o cambié tests, los [Criterios de Tests](.docs/quality/quality-presentation-criteria-tests.md).
 - [ ] Ejecuté `dart format .` o guardé en VS Code para ordenar el código.
 - [ ] Ejecuté `flutter analyze` y solucioné todos los infos/warnings.
 - [ ] El nombre de mi rama sigue la estructura con el ID del ticket al final.
