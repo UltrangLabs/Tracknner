@@ -8,7 +8,7 @@ Aplicación móvil multiplataforma desarrollada con **Flutter** y **Dart** bajo 
 
 ## 📋 Requisitos Previos
 
-- Es **estrictamente necesario** tener instalado el [Flutter SDK](https://docs.flutter.dev/get-started/install) (v3.24+) en tu sistema y configurado en tu PATH.
+- Es **estrictamente necesario** tener instalado el [Flutter SDK](https://docs.flutter.dev/get-started/install) (**v3.47.6**, la misma versión fijada en el CI en `.github/actions/setup-flutter/action.yml`) en tu sistema y configurado en tu PATH.
 - Asegúrate de que no haya problemas en tu entorno ejecutando `flutter doctor`.
 - **IMPORTANTE:** Para contribuir al proyecto, es indispensable leer el archivo [CONTRIBUTING.MD](CONTRIBUTING.MD), así como los [Criterios de Calidad de Código](.docs/quality/quality-criteria.md), los [Criterios de Calidad para Presentación (UI & Widgets)](.docs/quality/quality-presentation-criteria.md) y los [Criterios de Calidad para Tests](.docs/quality/quality-presentation-criteria-tests.md).
 

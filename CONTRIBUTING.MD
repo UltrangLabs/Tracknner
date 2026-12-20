@@ -15,7 +15,7 @@ Para ayudarnos a mantener el código impecable y altamente estandarizado, **te i
 Antes de comenzar a codificar, asegúrate de tener:
 
 - **Git** instalado y configurado.
-- **Flutter SDK** instalado (en el canal `stable`).
+- **Flutter SDK** 3.47.6 instalado (canal `stable`), la misma versión fijada en el CI (`.github/actions/setup-flutter/action.yml`).
 - **VS Code** con las extensiones oficiales de Flutter y Dart, y el archivo `.vscode/settings.json` configurado.
 - **Husky y Commitlint** habilitados localmente. **IMPORTANTE:** Tras tu primer `flutter pub get`, inicializa los hooks nativos ejecutando:
   ```bash
