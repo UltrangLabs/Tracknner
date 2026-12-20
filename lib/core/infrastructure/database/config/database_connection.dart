@@ -146,6 +146,10 @@ class DatabaseConnection implements LocalDbClient {
   }
 
   Future<String> _resolveDatabasePath() async {
+    if (databaseName == inMemoryDatabasePath) {
+      return inMemoryDatabasePath;
+    }
+
     final Directory documentsDirectory =
         await getApplicationDocumentsDirectory();
 
