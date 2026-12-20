@@ -1,7 +1,7 @@
 import '../../../../../core/domain/types/unknown_type.dart';
 import '../../../../../core/domain/use_cases/interfaces/structure_use_case.dart';
+import '../../domain/entities/pet_progress.dart';
 import '../../domain/repositories/pet_repository.dart';
-import '../../domain/services/progression_rules.dart';
 import '../dtos/in/user_amount_dto.dart';
 
 typedef ExecuteAddExperienceUseCase = Future<PetProgress> Function(
