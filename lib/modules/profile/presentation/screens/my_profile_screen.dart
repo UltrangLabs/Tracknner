@@ -165,6 +165,7 @@ class _ProfileContent extends StatelessWidget {
             level: pet.level,
             experience: pet.experience,
             requiredExperience: requiredExperienceFor(pet.level),
+            isMaxLevel: isMaxLevel(pet.level),
           ),
           SizedBox(height: kProfileLayoutDimensions.spacingLarge),
           DailyMissionCard(

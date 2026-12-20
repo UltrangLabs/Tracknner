@@ -107,6 +107,7 @@ const kProfileStrings = (
   companionSubtitle: 'TU COMPAÑERO DE CARRERA',
   levelTitle: 'Corredor constante',
   xpTitle: 'XP',
+  maxLevelLabel: 'MAX',
   feedButtonTitle: 'Alimentar',
   feedCost: '10',
   bulletSeparator: '•',
