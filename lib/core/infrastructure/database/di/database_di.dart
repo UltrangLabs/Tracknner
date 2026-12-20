@@ -6,7 +6,7 @@ import '../models/pet_model.dart';
 import '../models/running_session_model.dart';
 import '../models/user_model.dart';
 
-Future<void> initDatabaseDi() async {
+Future<void> initDatabaseDi(String databaseName) async {
   final databaseConnection = DatabaseConnection(
     models: [
       UserModel(),
@@ -14,10 +14,14 @@ Future<void> initDatabaseDi() async {
       DailyMissionModel(),
       RunningSessionModel(),
     ],
+    databaseName: databaseName,
   );
 
   await databaseConnection.initForDesktop();
   await databaseConnection.connect();
 
-  sl.registerSingleton<LocalDbClient>(databaseConnection);
+  sl.registerSingleton<LocalDbClient>(
+    databaseConnection,
+    dispose: (_) => databaseConnection.disconnect(),
+  );
 }

@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:running/core/di/app_di.dart';
+import 'package:running/core/infrastructure/config/app_envs.dart';
+import 'package:running/core/infrastructure/database/config/database_connection.dart';
+import 'package:running/core/presentation/routers/app_router.dart';
+import 'package:running/main.dart' show MyApp;
+
+typedef SeedDatabase = Future<void> Function();
+
+const String _testEnvironment = 'test';
+
+void useIntegrationTestApp() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  tearDown(resetAppDependencies);
+}
+
+Future<void> pumpTestApp(WidgetTester tester, {SeedDatabase? seed}) async {
+  _validateTestEnvironment();
+
+  await resetAppDependencies();
+  await _deleteTestDatabase();
+  await initAppDependencies(AppEnvs.databaseName);
+  await seed?.call();
+
+  await tester.pumpWidget(MyApp(router: createAppRouter()));
+}
+
+void _validateTestEnvironment() {
+  AppEnvs.validateRequired();
+
+  if (AppEnvs.currentEnv != _testEnvironment) {
+    throw TestFailure(
+      'Los tests de integración borran la base "${AppEnvs.databaseName}": '
+      'ejecútalos con --dart-define-from-file=.env.test '
+      '(ENVIRONMENT=$_testEnvironment).',
+    );
+  }
+}
+
+Future<void> _deleteTestDatabase() async {
+  final connection = DatabaseConnection(
+    models: const [],
+    databaseName: AppEnvs.databaseName,
+  );
+
+  await connection.initForDesktop();
+  await connection.deleteFromDisk();
+}

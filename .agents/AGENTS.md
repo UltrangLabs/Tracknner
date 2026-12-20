@@ -47,6 +47,29 @@ Cada módulo o submódulo sigue una estructura de capas estricta:
 5. **`di/`**: Inyección de dependencias específica del módulo o submódulo (`init*Di()`) registrando DB, esquemas, validadores, datasources, repositorios, use cases y actions/controllers.
 6. **`*_module.dart`**: Archivo de fachada que define la **API pública** del macro-dominio. Ningún módulo externo debe acceder a detalles privados internos de otro módulo saltándose esta API.
 
+### 1.3. Tests (`test/` e `integration_test/`)
+Ambas carpetas son un espejo de `lib/` por feature, con los tests de flujo de casos de uso en `flows/`:
+- **`test/`**: casos de uso reales vía `sl` con SQLite en memoria, sin dispositivo; también tests unitarios de dominio puro.
+- **`integration_test/`**: evento de la UI → caso de uso → resultado, en un dispositivo. Punto de entrada único: `integration_test/app_test.dart`.
+
+```text
+test/helpers/                     # useTestDependencies, seeders, database_reader, matchers de CustomError
+test/modules/<módulo>/.../flows/<flujo>_flow_test.dart
+integration_test/app_test.dart    # registra el main() de cada flujo
+integration_test/helpers/         # useIntegrationTestApp, pumpTestApp, pumpUntil*, tapVisible
+integration_test/modules/<módulo>/flows/<flujo>_flow_test.dart
+```
+
+Convenciones obligatorias en `integration_test/`:
+- **Entorno aislado:** se ejecuta con `--dart-define-from-file=.env.test` (`ENVIRONMENT=test` y un `databaseName` propio). `pumpTestApp` se niega a correr fuera de `ENVIRONMENT=test`.
+- **Base de datos de prueba inyectada:** cada `testWidgets` arranca con `pumpTestApp(tester, seed: ...)`, que reinicia la DI, borra la base de prueba, inicializa las dependencias reales con ella, ejecuta los seeders y monta `MyApp` con un router nuevo.
+- **`WidgetTester`:** interactuar con `tester.enterText` (comprobando que el texto llegó) y `tapVisible`; verificar primero la base (`database_reader.dart`) y después la pantalla.
+- **Esperas:** `pumpUntilFound` / `pumpUntil` mientras haya un spinner indeterminado; `pumpAndSettle` solo tras animaciones finitas (carrusel, entrada de un modal) y siempre antes de interactuar con un modal recién abierto.
+- **Keys obligatorias:** los widgets se localizan solo con `enum <Módulo>Keys implements LocalKey` (`find.byKey(ProfileKeys.userFormNameField)`), nunca por texto visible. Prohibido `Key('…')`/`ValueKey('…')` con literales.
+- **Ejecución:** `make test-e2e` (móvil conectado o, si no hay, el escritorio); en CI corre sin ventana (`xvfb-run` / emulador `-no-window`).
+
+Reglas completas: [`quality-presentation-criteria-tests.md`](../.docs/quality/quality-presentation-criteria-tests.md). Procedimiento y plantillas: [`.agents/skills/create-use-case-test/SKILL.md`](skills/create-use-case-test/SKILL.md).
+
 ---
 
 ## 2. 🚨 Manejo Estricto de Errores (`CustomError`)
@@ -253,3 +276,4 @@ Antes de dar por finalizada cualquier tarea en el código:
 4. **Cumplir con `CustomError`:** Nunca capturar y ocultar errores ni lanzar excepciones genéricas.
 5. **Verificar el Formato y Linter:** Comprobar que no se violen las reglas de `analysis_options.yaml` (tipado de retornos, comas finales, sin `dynamic`, imports relativos, constructores sin nombre primero).
 6. **Preservar la Documentación:** No alterar comentarios ni documentaciones existentes a menos que el usuario lo solicite.
+7. **Tests:** Al crear o modificar un caso de uso, agregar o actualizar sus tests en `test/` (y en `integration_test/` si una pantalla lo dispara) siguiendo la skill `create-use-case-test`, y verificar con `flutter test` (y `make test-e2e` si cambió la UI).

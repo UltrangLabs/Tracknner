@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import 'core/di/app_di.dart';
 import 'core/infrastructure/adapters/logger_adapter.dart' as logger_adapter;
 import 'core/infrastructure/config/app_envs.dart';
-import 'core/infrastructure/database/di/database_di.dart';
 import 'core/presentation/routers/app_router.dart';
-import 'modules/activity/activity_module.dart';
-import 'modules/game_engine/game_engine_module.dart';
-import 'modules/profile/di/profile_di.dart';
 import 'shared/theme/app_theme.dart';
 
 void main() async {
@@ -15,17 +13,15 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   logger_adapter.logCyanBold('Starting application...');
-  await initDatabaseDi();
-  initProfileDi();
-  initPetCoreDi();
-  initMissionsDi();
-  initTrackingDi();
+  await initAppDependencies(AppEnvs.databaseName);
 
-  runApp(const MyApp());
+  runApp(MyApp(router: createAppRouter()));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final GoRouter router;
+
+  const MyApp({super.key, required this.router});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +29,7 @@ class MyApp extends StatelessWidget {
       title: 'Tracknner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme().theme(),
-      routerConfig: appRouter,
+      routerConfig: router,
     );
   }
 }

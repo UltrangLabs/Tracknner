@@ -5,6 +5,7 @@
 Para ayudarnos a mantener el código impecable y altamente estandarizado, **te invitamos a leer detenidamente** nuestros documentos principales de estilo y arquitectura antes de escribir tu primera línea de código. ¡Son tu mejor guía para evitar rechazos en los PRs!
 👉 [Criterios de Calidad de Código](.docs/quality/quality-criteria.md)
 👉 [Criterios de Calidad para la Capa de Presentación (UI & Widgets)](.docs/quality/quality-presentation-criteria.md)
+👉 [Criterios de Calidad para Tests (`test/` & `integration_test/`)](.docs/quality/quality-presentation-criteria-tests.md)
 👉 [Estructura de Arquitectura Limpia](.docs/architecture/project-structure.md)
 
 ---
@@ -14,7 +15,7 @@ Para ayudarnos a mantener el código impecable y altamente estandarizado, **te i
 Antes de comenzar a codificar, asegúrate de tener:
 
 - **Git** instalado y configurado.
-- **Flutter SDK** instalado (en el canal `stable`).
+- **Flutter SDK** 3.47.6 instalado (canal `stable`), la misma versión fijada en el CI (`.github/actions/setup-flutter/action.yml`).
 - **VS Code** con las extensiones oficiales de Flutter y Dart, y el archivo `.vscode/settings.json` configurado.
 - **Husky y Commitlint** habilitados localmente. **IMPORTANTE:** Tras tu primer `flutter pub get`, inicializa los hooks nativos ejecutando:
   ```bash
@@ -81,11 +82,17 @@ Al abrir un Pull Request, el pipeline de GitHub Actions ejecuta validaciones pro
 | dart format (estilo de código)        |      ✅       |       ✅       |        ✅         |        ✅        |
 | flutter analyze (calidad y tipos)     |      ✅       |       ✅       |        ✅         |        ✅        |
 | Reglas de Arquitectura Limpia         |      ❌       |       ✅       |        ✅         |        ✅        |
+| Tests de `test/` (casos de uso)       |      ✅       |       ✅       |        ✅         |        ✅        |
 | Compilación (build apk)               |      ❌       |       ❌       |        ✅         |        ✅        |
-| Testing (flutter test)                |      ❌       |       ❌       |        ✅         |        ✅        |
+| Tests de integración (Linux desktop)  |      ❌       |       ❌       |        ✅         |        ✅        |
+| Tests de integración (emulador Android) |    ❌       |       ❌       |        ❌         |        ✅        |
 
 > **¿Por qué esta progresión?**
-> En ramas de trabajo (`feat/`) priorizamos la velocidad de iteración asegurando formato y tipado estricto. La compilación de los binarios (APK/iOS) es pesada y toma tiempo, por lo que solo se ejecuta cuando consolidamos una fase hacia `develop` o `production` para garantizar que la app realmente corre.
+> En ramas de trabajo (`feat/`) priorizamos la velocidad de iteración asegurando formato, tipado estricto y los tests de casos de uso, que tardan segundos. La compilación de los binarios (APK/iOS) y los tests de integración son pesados, por lo que solo se ejecutan cuando consolidamos hacia `develop` o `production`; el emulador Android, el más costoso, queda solo para `production`.
+
+> **Tests y build solo cuando cambia código:** los jobs de tests y compilación se saltan si el PR no modifica archivos que los afecten (`.dart`, `pubspec.*`, `assets/`, `android/`, `linux/`, `analysis_options.yaml`, `Makefile` o el propio workflow). Un PR que solo cambia documentación pasa únicamente formato, análisis y título.
+
+> **Check obligatorio:** cada validación es un job independiente que corre en paralelo. El job final **`Validate PR`** (el que exigen los rulesets) reúne sus resultados: falla si alguno falló o se canceló, y trata los saltados como correctos.
 
 ---
 
@@ -121,6 +128,7 @@ type(scope): imperative description
 | **profile** | `lib/modules/profile/` |
 | **activity** | `lib/modules/activity/` |
 | **game-engine** | `lib/modules/game_engine/` |
+| **test** | Cualquier archivo dentro de `test/` o `integration_test/` |
 | **deps** | Dependencias (`pubspec.yaml`) |
 | **tools** | Scripts y herramientas |
 | **docs** | Archivos `.md` y documentación |
@@ -134,6 +142,7 @@ git commit -m "feat(activity): create gps tracker component"
 git commit -m "fix(shared): resolve text formatting"
 git commit -m "docs(root): update contributing guide"
 git commit -m "chore(ci): update commitlint configuration"
+git commit -m "feat(test): add pet coins flow tests"
 ```
 
 ---
@@ -193,7 +202,7 @@ Tu código debe respetar el `analysis_options.yaml` en modo estricto. De lo cont
 ## ✅ Checklist antes de solicitar un Code Review
 
 - [ ] Entendí los Criterios de Aceptación del ticket Kanban.
-- [ ] Apliqué los [Criterios de Calidad](.docs/quality/quality-criteria.md) y [Criterios de Presentación](.docs/quality/quality-presentation-criteria.md).
+- [ ] Apliqué los [Criterios de Calidad](.docs/quality/quality-criteria.md), [Criterios de Presentación](.docs/quality/quality-presentation-criteria.md) y, si agregué o cambié tests, los [Criterios de Tests](.docs/quality/quality-presentation-criteria-tests.md).
 - [ ] Ejecuté `dart format .` o guardé en VS Code para ordenar el código.
 - [ ] Ejecuté `flutter analyze` y solucioné todos los infos/warnings.
 - [ ] El nombre de mi rama sigue la estructura con el ID del ticket al final.

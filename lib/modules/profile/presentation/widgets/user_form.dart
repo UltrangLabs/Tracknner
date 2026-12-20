@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_theme.dart';
 import '../../domain/dtos/in/create_user_dto.dart';
 import '../constants/profile_constants.dart';
+import '../constants/profile_keys.dart';
 import '../controllers/profile_controller.dart';
 import 'pet_carousel_banner.dart';
 
@@ -80,6 +81,7 @@ class _UserFormState extends State<UserForm> {
           if (controller.errorMessage != null) ...[
             Text(
               controller.errorMessage!,
+              key: ProfileKeys.userFormError,
               style: const TextStyle(
                 color: inputErrorColor,
                 fontSize: 13.0,
@@ -219,6 +221,7 @@ class _NameInputField extends StatelessWidget {
         Text(kUserFormStrings.nameLabel, style: _labelStyle),
         SizedBox(height: kProfileLayoutDimensions.spacingTiny),
         TextField(
+          key: ProfileKeys.userFormNameField,
           controller: controller,
           focusNode: focusNode,
           onChanged: onChanged,
@@ -277,6 +280,7 @@ class _SubmitButton extends StatelessWidget {
       height: kUserFormDimensions.submitButtonHeight,
       width: double.infinity,
       child: ElevatedButton(
+        key: ProfileKeys.userFormSubmitButton,
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
           foregroundColor: whiteColor,

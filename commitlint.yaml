@@ -20,6 +20,7 @@ rules:
         profile,
         activity,
         game-engine,
+        test,
       ]
   scope-case: [2, always, kebab-case]
   scope-empty: [1, never]
