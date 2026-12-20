@@ -10,7 +10,7 @@ Aplicación móvil multiplataforma desarrollada con **Flutter** y **Dart** bajo 
 
 - Es **estrictamente necesario** tener instalado el [Flutter SDK](https://docs.flutter.dev/get-started/install) (v3.24+) en tu sistema y configurado en tu PATH.
 - Asegúrate de que no haya problemas en tu entorno ejecutando `flutter doctor`.
-- **IMPORTANTE:** Para contribuir al proyecto, es indispensable leer el archivo [CONTRIBUTING.MD](CONTRIBUTING.MD), así como los [Criterios de Calidad de Código](.docs/quality/quality-criteria.md) y los [Criterios de Calidad para Presentación (UI & Widgets)](.docs/quality/quality-presentation-criteria.md).
+- **IMPORTANTE:** Para contribuir al proyecto, es indispensable leer el archivo [CONTRIBUTING.MD](CONTRIBUTING.MD), así como los [Criterios de Calidad de Código](.docs/quality/quality-criteria.md), los [Criterios de Calidad para Presentación (UI & Widgets)](.docs/quality/quality-presentation-criteria.md) y los [Criterios de Calidad para Tests](.docs/quality/quality-presentation-criteria-tests.md).
 
 ---
 
@@ -46,7 +46,9 @@ El proyecto incluye la configuración predefinida en `.vscode/launch.json`. En V
 1. Ve al panel de **Run and Debug** (`Ctrl+Shift+D` en Windows/Linux o `Cmd+Shift+D` en macOS).
 2. Selecciona una configuración del menú desplegable:
    - **🚀 Tracknner (Dev):** Ejecuta `lib/main.dart` apuntando a `.env.dev`.
-   - **🧪 Tracknner (Integration Tests):** Ejecuta `integration_test/app_test.dart` con `.env.test`.
+   - **🧪 Tracknner (Unit Tests):** Ejecuta todos los tests de `test/` (casos de uso con SQLite en memoria, sin dispositivo).
+   - **🧪 Tracknner (Integration Tests):** Ejecuta `integration_test/app_test.dart` con `.env.test` en el dispositivo seleccionado en la barra de estado de VS Code (aquí no hay detección automática: selecciona el móvil antes de lanzar).
+   - **🧪 Tracknner (All Tests):** Lanza las dos configuraciones de tests anteriores a la vez.
 3. Presiona **`F5`** para iniciar en modo depuración (debugging) con breakpoints y Hot Reload activos.
 
 ### 2. Desde la Terminal (Vía Makefile - Opcional)
@@ -54,10 +56,17 @@ El proyecto incluye la configuración predefinida en `.vscode/launch.json`. En V
 Si utilizas terminal y cuentas con **GNU Make** instalado (nativo en Linux/macOS, o instalable en Windows vía `winget install GnuWin32.Make` o `choco install make`):
 
 ```bash
-make dev       # Inicia la app con --dart-define-from-file=.env.dev
-make test      # Ejecuta pruebas de integración con --dart-define-from-file=.env.test
-make coverage  # Genera reporte de cobertura lcov y HTML
+make dev        # Inicia la app con --dart-define-from-file=.env.dev
+make test-unit  # Ejecuta los tests de test/ (sin dispositivo)
+make test-e2e   # Ejecuta los tests de integration_test/ con .env.test en el primer móvil conectado
+make test       # Ejecuta test-unit y después test-e2e
+make coverage   # Genera reporte de cobertura lcov y HTML
+
+# Integración en un dispositivo concreto (ver `flutter devices`)
+make test-e2e DEVICE=emulator-5554
 ```
+
+`make test-e2e` busca el primer dispositivo móvil conectado (Android o iOS, físico o emulador). Si no encuentra ninguno, muestra una advertencia para que conectes uno y ejecuta los tests en el escritorio de tu PC (Windows, Linux o macOS). En Windows, ejecuta `make` desde Git Bash: la receta usa `sh`, `grep` y `cut`.
 
 ### 3. Ejecución Manual (CLI de Flutter)
 
@@ -67,9 +76,32 @@ También puedes correr los comandos directamente usando el CLI de Flutter:
 # Ejecutar en desarrollo
 flutter run --dart-define-from-file=.env.dev
 
-# Ejecutar tests de integración
-flutter test integration_test/app_test.dart --dart-define-from-file=.env.test
+# Ejecutar tests unitarios y de casos de uso (test/)
+flutter test
+
+# Ejecutar tests de integración (integration_test/) en un dispositivo (id de `flutter devices`)
+flutter test integration_test/app_test.dart --dart-define-from-file=.env.test -d <id-del-dispositivo>
+
+# Ejecutar todos
+flutter test && flutter test integration_test/app_test.dart --dart-define-from-file=.env.test -d <id-del-dispositivo>
 ```
+
+---
+
+## 🧪 Tests
+
+El proyecto tiene dos niveles de pruebas, con carpetas espejo de `lib/` por feature. Los tests del flujo de casos de uso van en la carpeta `flows/` de cada feature:
+
+| Carpeta | Qué prueba | Base de datos | Necesita dispositivo |
+|---|---|---|---|
+| `test/` | Casos de uso reales vía `sl` y tests unitarios de dominio | SQLite en memoria, nueva en cada test | No |
+| `integration_test/` | Evento de la UI → caso de uso → resultado | Archivo `databaseName` de `.env.test` | Sí (móvil por defecto; escritorio de la PC si no hay ninguno conectado) |
+
+- Los tests de integración necesitan el archivo `.env.test` con `ENVIRONMENT=test` y un `databaseName` distinto al de desarrollo.
+- `integration_test/app_test.dart` es el único punto de entrada: reúne todos los flujos para compilar la app una sola vez.
+- En el CI (solo si el PR cambia código), los tests de `test/` corren en todos los PR y los de integración al apuntar a `develop` (Linux) y `production` (Linux y emulador Android); ver [Validaciones CI por Nivel de Rama](CONTRIBUTING.MD#-validaciones-ci-por-nivel-de-rama).
+- `E2E_TIMEOUT_SECONDS` (opcional en `.env.test`) cambia la espera máxima de `pumpUntil`; por defecto 10 s, en CI 30 s.
+- Las reglas de calidad de los tests, incluidas las keys para localizar widgets, están en [Criterios de Calidad para Tests](.docs/quality/quality-presentation-criteria-tests.md).
 
 ---
 
@@ -93,6 +125,7 @@ Puedes auditar el proyecto de forma manual ejecutando los siguientes comandos:
 # Ejemplos de uso manual:
 dart format .
 flutter analyze
+flutter test
 ```
 
 ---
