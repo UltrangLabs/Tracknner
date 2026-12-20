@@ -13,8 +13,28 @@ lib/
 ├── main.dart                       # Punto de entrada y orquestador principal
 ├── core/                           # ⚙️ El "Núcleo" Global (Plomería)
 ├── shared/                         # 🛠️ UI y utilidades compartidas
-└── modules/                        # 🏗️ Macro-Dominios de Negocio
+├── modules/                        # 🏗️ Macro-Dominios de Negocio
+└── dev_tools/                      # 🌱 Herramientas solo de desarrollo (seeders de escenarios)
 ```
+
+### 🌱 `dev_tools/` (solo desarrollo)
+
+Carga la base de **dev** con escenarios de prueba (`make dev SCENARIO=<id>`). Comandos y escenarios disponibles: [Escenarios de desarrollo](../dev-tools/seed-scenarios.md).
+
+```text
+lib/dev_tools/
+└── seeders/
+    ├── dev_seeder.dart              # runDevSeeder(): solo con ENVIRONMENT=dev y SEED_SCENARIO; borra la base de dev y carga el escenario
+    ├── dev_scenario.dart            # DevScenario { id, ticket, description, seed }
+    ├── dev_scenarios_registry.dart  # ÚNICA lista de escenarios
+    ├── primitives/                  # una pieza por entidad (seed_user.dart, seed_pet.dart); solo inserta
+    └── scenarios/<módulo>/[<submódulo>/]<tema>_scenarios.dart   # espejo de lib/modules/
+```
+
+- **IDs** `<tema>.<escenario>` en kebab-case (ej. `pet-progression.max-level`); cada escenario declara su `ticket` y su `description`.
+- Todo escenario se registra en `dev_scenarios_registry.dart`; los IDs repetidos o desconocidos detienen el arranque y muestran en el log los disponibles.
+- Las primitivas reciben parámetros; los valores de negocio viven en el escenario. Insertan directo en la base con los mappers de infraestructura de cada módulo.
+- **Dependencia en un solo sentido:** solo `main.dart` importa `dev_tools/`; `core/`, `shared/` y `modules/` nunca lo importan. Los seeders de `test/helpers/` son independientes.
 
 Fuera de `lib/`, las pruebas replican esta misma organización por feature:
 
@@ -192,6 +212,7 @@ Si no sabes dónde escribir una validación, utiliza esta guía:
   * Cálculos matemáticos (ej. algoritmo para subir de nivel a la mascota según la experiencia).
   * Lógica transaccional de la app (ej. verificar si el usuario tiene suficientes `virtualCoins` antes de permitirle comprar un ítem en la tienda).
   * Mapeo de roles o permisos internos del usuario.
+* **Reglas que necesitan datos guardados** (ej. sumar XP al nivel actual de la mascota): el cálculo se escribe como **funciones puras de nivel superior** en `domain/services/` (ej. `progression_rules.dart`), sin inyección. El `LocalDatasource`, que simula el backend, lee los datos, **importa y aplica** la función y guarda el resultado. Un futuro `RemoteDatasource` no la usa: el backend calcula y devuelve el resultado. Así el contrato del datasource, el repositorio, el caso de uso y la DI no cambian al migrar, y la presentación puede reutilizar la misma función (ej. `requiredExperienceFor` para la barra de progreso).
 * **⛔ REGLA DE ORO:** Un Caso de Uso **NUNCA** debe consultar a la base de datos (a través de un `QueryRepository`) para verificar si un registro ya existe (como comprobar nombres duplicados) antes de guardarlo. Esa NO es una regla del negocio móvil, es una restricción de la base de datos.
 
 ### Nivel 3: Validaciones de Integridad de Datos (Capa de Infraestructura / Datasource)

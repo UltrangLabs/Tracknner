@@ -3,8 +3,8 @@ import '../../domain/datasources/pet_datasource.dart';
 import '../../domain/dtos/in/ensure_user_pet_dto.dart';
 import '../../domain/dtos/in/user_amount_dto.dart';
 import '../../domain/entities/pet.dart';
+import '../../domain/entities/pet_progress.dart';
 import '../../domain/repositories/pet_repository.dart';
-import '../../domain/services/progression_rules.dart';
 
 class PetRepositoryImpl implements PetRepository {
   final PetDatasource _petDatasource;

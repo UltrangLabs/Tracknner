@@ -46,6 +46,7 @@ El proyecto incluye la configuración predefinida en `.vscode/launch.json`. En V
 1. Ve al panel de **Run and Debug** (`Ctrl+Shift+D` en Windows/Linux o `Cmd+Shift+D` en macOS).
 2. Selecciona una configuración del menú desplegable:
    - **🚀 Tracknner (Dev):** Ejecuta `lib/main.dart` apuntando a `.env.dev`.
+   - **🌱 Seed: <escenario>:** Igual que Dev, pero borra la base de dev y la carga con un escenario de prueba (ver [escenarios de desarrollo](.docs/dev-tools/seed-scenarios.md)).
    - **🧪 Tracknner (Unit Tests):** Ejecuta todos los tests de `test/` (casos de uso con SQLite en memoria, sin dispositivo).
    - **🧪 Tracknner (Integration Tests):** Ejecuta `integration_test/app_test.dart` con `.env.test` en el dispositivo seleccionado en la barra de estado de VS Code (aquí no hay detección automática: selecciona el móvil antes de lanzar).
    - **🧪 Tracknner (All Tests):** Lanza las dos configuraciones de tests anteriores a la vez.
@@ -57,6 +58,7 @@ Si utilizas terminal y cuentas con **GNU Make** instalado (nativo en Linux/macOS
 
 ```bash
 make dev        # Inicia la app con --dart-define-from-file=.env.dev
+make dev SCENARIO=pet-progression.near-level-up  # Borra la base de dev y carga un escenario de prueba
 make test-unit  # Ejecuta los tests de test/ (sin dispositivo)
 make test-e2e   # Ejecuta los tests de integration_test/ con .env.test en el primer móvil conectado
 make test       # Ejecuta test-unit y después test-e2e
@@ -67,6 +69,8 @@ make test-e2e DEVICE=emulator-5554
 ```
 
 `make test-e2e` busca el primer dispositivo móvil conectado (Android o iOS, físico o emulador). Si no encuentra ninguno, muestra una advertencia para que conectes uno y ejecuta los tests en el escritorio de tu PC (Windows, Linux o macOS). En Windows, ejecuta `make` desde Git Bash: la receta usa `sh`, `grep` y `cut`.
+
+`make dev SCENARIO=<id>` carga la base de dev con un usuario y una mascota con avance (solo con `ENVIRONMENT=dev`). Los escenarios disponibles y sus comandos están en [Escenarios de desarrollo](.docs/dev-tools/seed-scenarios.md).
 
 ### 3. Ejecución Manual (CLI de Flutter)
 

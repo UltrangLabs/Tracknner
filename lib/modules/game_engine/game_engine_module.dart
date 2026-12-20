@@ -12,6 +12,7 @@ export 'pet_core/di/pet_core_di.dart';
 export 'pet_core/domain/dtos/in/ensure_user_pet_dto.dart';
 export 'pet_core/domain/dtos/in/user_amount_dto.dart';
 export 'pet_core/domain/entities/pet.dart';
+export 'pet_core/domain/entities/pet_progress.dart';
 export 'pet_core/domain/services/progression_rules.dart';
 
 class GameEngineModule {}

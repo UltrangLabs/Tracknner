@@ -5,8 +5,8 @@ import '../../../../../core/infrastructure/adapters/uuid_adapter.dart';
 import '../../domain/constants/base_pet_values.dart';
 import '../../domain/dtos/in/ensure_user_pet_dto.dart';
 import '../../domain/entities/pet.dart';
+import '../../domain/entities/pet_progress.dart';
 import '../../domain/mappers/pet_mapper.dart';
-import '../../domain/services/progression_rules.dart';
 
 class PetMapperImpl implements PetMapper {
   final GenerateUuIdV4 _generateUuIdV4;

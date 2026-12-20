@@ -7,12 +7,14 @@ class PetProgressSection extends StatelessWidget {
   final int level;
   final int experience;
   final int requiredExperience;
+  final bool isMaxLevel;
 
   const PetProgressSection({
     super.key,
     required this.level,
     required this.experience,
     required this.requiredExperience,
+    required this.isMaxLevel,
   });
 
   @override
@@ -24,6 +26,7 @@ class PetProgressSection extends StatelessWidget {
         _XpProgressBar(
           experience: experience,
           requiredExperience: requiredExperience,
+          isMaxLevel: isMaxLevel,
         ),
         SizedBox(height: kProfileLayoutDimensions.spacingDefault),
         const _FeedActionButton(),
@@ -99,13 +102,28 @@ class _XpProgressBar extends StatelessWidget {
     color: textSecondaryColor,
   );
 
+  static const double _fullProgress = 1.0;
+  static const double _emptyProgress = 0.0;
+
   final int experience;
   final int requiredExperience;
+  final bool isMaxLevel;
 
   const _XpProgressBar({
     required this.experience,
     required this.requiredExperience,
+    required this.isMaxLevel,
   });
+
+  String get _valueLabel => isMaxLevel
+      ? kProfileStrings.maxLevelLabel
+      : experienceLabel(experience: experience, goal: requiredExperience);
+
+  // Limitado a [0, 1]: una mascota creada con la fórmula anterior puede tener
+  // más XP que el requisito actual hasta su siguiente ganancia de XP.
+  double get _progress => isMaxLevel
+      ? _fullProgress
+      : (experience / requiredExperience).clamp(_emptyProgress, _fullProgress);
 
   @override
   Widget build(BuildContext context) {
@@ -115,17 +133,14 @@ class _XpProgressBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(kProfileStrings.xpTitle, style: _xpTitleStyle),
-            Text(
-              experienceLabel(experience: experience, goal: requiredExperience),
-              style: _xpValueStyle,
-            ),
+            Text(_valueLabel, style: _xpValueStyle),
           ],
         ),
         SizedBox(height: kProfileLayoutDimensions.spacingTiny),
         ClipRRect(
           borderRadius: _barRadius,
           child: LinearProgressIndicator(
-            value: experience / requiredExperience,
+            value: _progress,
             minHeight: _barHeight,
             backgroundColor: progressBarBackgroundColor,
             valueColor: const AlwaysStoppedAnimation<Color>(primaryColor),

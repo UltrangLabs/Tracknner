@@ -1,7 +1,7 @@
 import '../../../../../core/domain/types/unknown_type.dart';
 import '../dtos/in/ensure_user_pet_dto.dart';
 import '../entities/pet.dart';
-import '../services/progression_rules.dart';
+import '../entities/pet_progress.dart';
 
 abstract class PetMapper {
   Pet fromDbToEntity(Unknown dbData);
