@@ -1,3 +1,8 @@
+# Escenario de desarrollo para make dev (lib/dev_tools/seeders/). Vacío: la app
+# conserva sus datos. Con valor: borra la base de dev y carga el escenario.
+# Ejemplo: make dev SCENARIO=pet-progression.near-level-up
+SCENARIO ?=
+
 # Dispositivo para test-e2e. Vacío: primer móvil conectado (Android/iOS) y,
 # si no hay ninguno, el escritorio de la PC (Windows, Linux o macOS).
 # Ejemplo: make test-e2e DEVICE=emulator-5554
@@ -18,7 +23,7 @@ endif
 .PHONY: dev test test-unit test-e2e coverage
 
 dev:
-	flutter run --dart-define-from-file=.env.dev
+	flutter run --dart-define-from-file=.env.dev $(if $(SCENARIO),--dart-define=SEED_SCENARIO=$(SCENARIO))
 
 test: test-unit test-e2e
 
