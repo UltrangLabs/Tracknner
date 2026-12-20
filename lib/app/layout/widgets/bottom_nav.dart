@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/presentation/routers/config/menu_items.dart';
-import '../theme/app_theme.dart';
+import '../../../shared/theme/app_theme.dart';
+import '../../router/config/menu_items.dart';
 
 class BottomNav extends StatelessWidget {
   static const BoxDecoration _containerDecoration = BoxDecoration(

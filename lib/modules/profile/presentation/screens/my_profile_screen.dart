@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../app/router/constants/routes_path_constant.dart';
 import '../../../../core/di/injection_container.dart';
-import '../../../../core/presentation/routers/constants/routes_path_constant.dart';
-
 import '../../../../shared/theme/app_theme.dart';
 import '../../../../shared/widgets/window_modal.dart';
-
 import '../../../game_engine/game_engine_module.dart';
-
 import '../../domain/entities/user_entity.dart';
-
 import '../constants/profile_constants.dart';
 import '../constants/profile_keys.dart';
 import '../controllers/profile_controller.dart';

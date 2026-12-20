@@ -1,4 +1,4 @@
-import '../../core/di/app_di.dart';
+import '../../app/di/app_di.dart';
 import '../../core/domain/errors/custom_error.dart';
 import '../../core/infrastructure/adapters/logger_adapter.dart' as log_adapter;
 import '../../core/infrastructure/config/app_envs.dart';
