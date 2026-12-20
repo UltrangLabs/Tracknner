@@ -66,7 +66,7 @@ Convenciones obligatorias en `integration_test/`:
 - **`WidgetTester`:** interactuar con `tester.enterText` (comprobando que el texto llegó) y `tapVisible`; verificar primero la base (`database_reader.dart`) y después la pantalla.
 - **Esperas:** `pumpUntilFound` / `pumpUntil` mientras haya un spinner indeterminado; `pumpAndSettle` solo tras animaciones finitas (carrusel, entrada de un modal) y siempre antes de interactuar con un modal recién abierto.
 - **Keys obligatorias:** los widgets se localizan solo con `enum <Módulo>Keys implements LocalKey` (`find.byKey(ProfileKeys.userFormNameField)`), nunca por texto visible. Prohibido `Key('…')`/`ValueKey('…')` con literales.
-- **Ejecución:** `make test-e2e` (móvil conectado o, si no hay, el escritorio); en CI corre sin ventana (`xvfb-run` / emulador `-no-window`).
+- **Ejecución:** `make test-e2e` (móvil conectado o, si no hay, el escritorio); en CI corre sin ventana (`xvfb-run` / emulador `-no-window`). En Android corre por Gradle (`FlutterTestRunner` / `connectedDebugAndroidTest`, reporte JUnit XML en `build/app/outputs/androidTest-results/`); en escritorio e iOS, con `flutter test`. En un Android físico usa siempre `make test-e2e`, no la configuración del IDE.
 
 Reglas completas: [`quality-presentation-criteria-tests.md`](../.docs/quality/quality-presentation-criteria-tests.md). Procedimiento y plantillas: [`.agents/skills/create-use-case-test/SKILL.md`](skills/create-use-case-test/SKILL.md).
 

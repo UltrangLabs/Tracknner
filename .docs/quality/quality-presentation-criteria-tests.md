@@ -159,6 +159,11 @@ ElevatedButton(key: const ValueKey('submit'), onPressed: _onSubmit, child: label
 - Todo flujo nuevo se registra en `integration_test/app_test.dart`; si no, `make test-e2e` no lo ejecuta.
 - `make test-e2e` apunta a `app_test.dart`, no a la carpeta: si apuntara a la carpeta, cada flujo correría dos veces.
 
+### 6.6. Ejecución
+- **Android:** `make test-e2e` corre por Gradle (`FlutterTestRunner` + `connectedDebugAndroidTest`, puente en `android/app/src/androidTest/`). El reporte es JUnit XML en `build/app/outputs/androidTest-results/`; no hay salida en vivo por test ni `TEST_ARGS`.
+- **Escritorio e iOS:** `make test-e2e` usa `flutter test` (salida en vivo; `TEST_ARGS` admite `--file-reporter`). Para iterar rápido, `make test-e2e DEVICE=linux` (o `windows` / `macos`).
+- **IDE (`🧪 Tracknner (Integration Tests)`):** usa `flutter test` a través del VM Service; sirve en escritorio y en emuladores AOSP. En un Android físico usa `make test-e2e`: algunos fabricantes relanzan `MainActivity` tras instalar el APK y `flutter test` se queda esperando sin terminar.
+
 ---
 
 ## 7. 🧰 Helpers
