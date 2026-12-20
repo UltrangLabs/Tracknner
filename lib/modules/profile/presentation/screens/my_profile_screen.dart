@@ -13,6 +13,7 @@ import '../../../game_engine/game_engine_module.dart';
 import '../../domain/entities/user_entity.dart';
 
 import '../constants/profile_constants.dart';
+import '../constants/profile_keys.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/daily_mission_card.dart';
 import '../widgets/pet_avatar.dart';
@@ -62,12 +63,16 @@ class _ProfileBodyState extends State<_ProfileBody> {
 
     if (controller.isLoading || !controller.hasCheckedAccount) {
       return const Center(
+        key: ProfileKeys.myProfileLoading,
         child: CircularProgressIndicator(color: primaryColor),
       );
     }
 
     if (controller.errorMessage != null) {
-      return _ProfileError(message: controller.errorMessage!);
+      return _ProfileError(
+        key: ProfileKeys.myProfileError,
+        message: controller.errorMessage!,
+      );
     }
 
     final user = controller.data;
@@ -79,7 +84,12 @@ class _ProfileBodyState extends State<_ProfileBody> {
       return const SizedBox.expand();
     }
 
-    return _ProfileContent(user: user, pet: pet, mission: mission);
+    return _ProfileContent(
+      key: ProfileKeys.myProfileContent,
+      user: user,
+      pet: pet,
+      mission: mission,
+    );
   }
 
   void _scheduleUserFormModal(ProfileController controller) {
@@ -108,7 +118,7 @@ class _ProfileError extends StatelessWidget {
 
   final String message;
 
-  const _ProfileError({required this.message});
+  const _ProfileError({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +143,7 @@ class _ProfileContent extends StatelessWidget {
   final DailyMission mission;
 
   const _ProfileContent({
+    super.key,
     required this.user,
     required this.pet,
     required this.mission,

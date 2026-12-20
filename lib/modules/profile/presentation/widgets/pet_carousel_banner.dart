@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/theme/app_theme.dart';
 import '../constants/profile_constants.dart';
+import '../constants/profile_keys.dart';
 
 class PetCarouselBanner extends StatefulWidget {
   final String selectedPetImage;
@@ -82,6 +83,7 @@ class _PetCarouselBannerState extends State<PetCarouselBanner> {
                     left: kProfileLayoutDimensions.spacingSmall,
                   ),
                   child: _NavigationArrowButton(
+                    key: ProfileKeys.userFormPreviousPetButton,
                     icon: Icons.chevron_left_rounded,
                     tooltip: kUserFormStrings.previousPetTooltip,
                     onPressed: _onPrevious,
@@ -104,6 +106,7 @@ class _PetCarouselBannerState extends State<PetCarouselBanner> {
                     right: kProfileLayoutDimensions.spacingSmall,
                   ),
                   child: _NavigationArrowButton(
+                    key: ProfileKeys.userFormNextPetButton,
                     icon: Icons.chevron_right_rounded,
                     tooltip: kUserFormStrings.nextPetTooltip,
                     onPressed: _onNext,
@@ -210,6 +213,7 @@ class _NavigationArrowButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   const _NavigationArrowButton({
+    super.key,
     required this.icon,
     required this.tooltip,
     required this.onPressed,
