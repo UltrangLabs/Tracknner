@@ -14,36 +14,94 @@ void main() {
   ExecuteAddExperienceUseCase addExperience() =>
       sl<ExecuteAddExperienceUseCase>();
 
+  Future<void> expectStoredProgress(
+    Pet pet, {
+    required int level,
+    required int experience,
+  }) async {
+    final storedPet = await readPetByUser(pet.userId);
+    expect(storedPet?.level, level);
+    expect(storedPet?.experience, experience);
+  }
+
   group('AddExperience', () {
     test('accumulates experience without leveling up', () async {
       final user = await seedUser();
-      await seedPet(owner: user, level: 1, experience: 20);
+      final pet = await seedPet(owner: user, level: 1, experience: 20);
 
       final progress = await addExperience()({
         'userId': user.id.value,
         'amount': 50,
       });
 
-      expect(progress, (level: 1, experience: 70));
-      final storedPet = await readPetByUser(user.id);
-      expect(storedPet?.level, 1);
-      expect(storedPet?.experience, 70);
+      expect(progress, (level: 1, experience: 70, levelsGained: 0));
+      await expectStoredProgress(pet, level: 1, experience: 70);
     });
 
-    test('levels up several times and persists the remainder', () async {
+    test('levels up exactly when reaching the requirement', () async {
       final user = await seedUser();
-      await seedPet(owner: user);
+      final pet = await seedPet(owner: user);
 
-      // Nivel 1 requiere 100 y nivel 2 requiere 200: 350 = 100 + 200 + 50.
       final progress = await addExperience()({
         'userId': user.id.value,
-        'amount': 350,
+        'amount': 100,
       });
 
-      expect(progress, (level: 3, experience: 50));
-      final storedPet = await readPetByUser(user.id);
-      expect(storedPet?.level, 3);
-      expect(storedPet?.experience, 50);
+      expect(progress, (level: 2, experience: 0, levelsGained: 1));
+      await expectStoredProgress(pet, level: 2, experience: 0);
+    });
+
+    test('levels up and persists the remainder', () async {
+      final user = await seedUser();
+      final pet = await seedPet(owner: user, level: 1, experience: 80);
+
+      final progress = await addExperience()({
+        'userId': user.id.value,
+        'amount': 50,
+      });
+
+      expect(progress, (level: 2, experience: 30, levelsGained: 1));
+      await expectStoredProgress(pet, level: 2, experience: 30);
+    });
+
+    test('levels up several times in a single call', () async {
+      final user = await seedUser();
+      final pet = await seedPet(owner: user);
+
+      // 300 = 100 (nivel 1 → 2) + 150 (nivel 2 → 3) + 50 de remanente.
+      final progress = await addExperience()({
+        'userId': user.id.value,
+        'amount': 300,
+      });
+
+      expect(progress, (level: 3, experience: 50, levelsGained: 2));
+      await expectStoredProgress(pet, level: 3, experience: 50);
+    });
+
+    test('stops at the max level and persists it', () async {
+      final user = await seedUser();
+      final pet = await seedPet(owner: user, level: 29, experience: 1490);
+
+      final progress = await addExperience()({
+        'userId': user.id.value,
+        'amount': 500,
+      });
+
+      expect(progress, (level: 30, experience: 0, levelsGained: 1));
+      await expectStoredProgress(pet, level: 30, experience: 0);
+    });
+
+    test('ignores experience at the max level without failing', () async {
+      final user = await seedUser();
+      final pet = await seedPet(owner: user, level: 30, experience: 0);
+
+      final progress = await addExperience()({
+        'userId': user.id.value,
+        'amount': 50,
+      });
+
+      expect(progress, (level: 30, experience: 0, levelsGained: 0));
+      await expectStoredProgress(pet, level: 30, experience: 0);
     });
 
     test('fails when the user has no pet', () async {
@@ -57,14 +115,18 @@ void main() {
 
     test('rejects a non-positive amount', () async {
       final user = await seedUser();
-      await seedPet(owner: user, experience: 20);
+      final pet = await seedPet(owner: user, experience: 20);
 
+      await expectLater(
+        addExperience()({'userId': user.id.value, 'amount': 0}),
+        throwsValidationError('amount'),
+      );
       await expectLater(
         addExperience()({'userId': user.id.value, 'amount': -5}),
         throwsValidationError('amount'),
       );
 
-      expect((await readPetByUser(user.id))?.experience, 20);
+      await expectStoredProgress(pet, level: 1, experience: 20);
     });
   });
 }
