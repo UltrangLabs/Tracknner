@@ -4,10 +4,15 @@
 #
 # La rigurosidad escala conforme el código se acerca a producción:
 #
-#   feat → feat       : Dart Format, Flutter Analyze (Tipos, Naming, Calidad)
+#   todas las ramas   : Flujo de ramas, título del PR, Dart Format, Flutter Analyze
+#                       + Tests de test/ (casos de uso, SQLite en memoria)
 #   feat → phase      : (Reservado para validación de arquitectura en el futuro)
-#   phase → develop   : + Tests y Build (Compilación)
-#   develop → prod    : (Validación final)
+#   → develop         : + Tests de integración en Linux desktop + Build APK
+#   develop → prod    : + Tests de integración en emulador Android
+#
+# Los jobs de tests y build solo corren si el PR cambia archivos que los
+# afectan (ver job `changes`). El job final "Validate PR" es el required status
+# check de los rulesets: corre siempre y trata los jobs saltados como correctos.
 #
 # ============================================================================
 
@@ -29,19 +34,30 @@ concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  # Variables de .env.test para integration_test/ (el archivo no está versionado).
+  TEST_ENV_FILE: |
+    ENVIRONMENT=test
+    databaseName=tracknner_test.sqlite
+    E2E_TIMEOUT_SECONDS=30
+
 jobs:
-  ci:
-    name: Validate PR
+  # ── Calidad: flujo de ramas, título, formato y análisis ────────────────
+
+  quality:
+    name: Quality
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     permissions:
       contents: read
       pull-requests: write
 
     steps:
-      # ── Branch Flow Validation ─────────────────────────────────────────
-
       - name: Validate Branch Flow Strategy
         run: |
           BASE_REF="${{ github.base_ref }}"
@@ -64,23 +80,13 @@ jobs:
             fi
           fi
 
-      # ── Setup Flutter ──────────────────────────────────────────────────
-
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      # ── PR Title (Semantic) ────────────────────────────────────────────
+        uses: ./.github/actions/setup-flutter
 
       - name: Validate PR title
         uses: amannn/action-semantic-pull-request@v5
@@ -94,7 +100,7 @@ jobs:
             style
             refactor
             chore
-          scopes: |            
+          scopes: |
             deps
             tools
             docs
@@ -105,10 +111,9 @@ jobs:
             profile
             activity
             game-engine
+            test
           requireScope: false
           subjectPattern: ^(?=.{1,120}$)[a-zA-Z].+$
-
-      # ── PR Auto-Labeler ────────────────────────────────────────────────
 
       - name: Automatically label PR
         uses: actions/labeler@v5
@@ -116,25 +121,238 @@ jobs:
           configuration-path: .github/labeler.yml
           sync-labels: false
 
-      # ── Nivel 1: Base (TODAS las ramas) ────────────────────────────────
-      # Formato estricto y análisis estático (sintaxis, tipos estricto, variables sin uso)
-
       - name: Code Formatting (Dart Format)
         run: dart format --set-exit-if-changed .
 
       - name: Static Analysis (Flutter Analyze)
         run: flutter analyze --fatal-infos --fatal-warnings
 
-      # ── Nivel 2: phase → develop (+ Build + Tests) ─────────────────────
+  # ── Detección de cambios que afectan a tests y build ───────────────────
 
-      - name: Run Tests
-        if: >-
-          github.base_ref == 'develop'
-          || github.base_ref == 'production'
-        run: flutter test
+  changes:
+    name: Detect Code Changes
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+
+    steps:
+      - name: Filter changed files
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            code:
+              - '**/*.dart'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - 'assets/**'
+              - 'android/**'
+              - 'linux/**'
+              - 'analysis_options.yaml'
+              - 'Makefile'
+              - '.github/workflows/ci-pr.yml'
+              - '.github/actions/**'
+
+  # ── Tests de test/ (todas las ramas) ───────────────────────────────────
+
+  unit-tests:
+    name: Unit Tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Run tests (test/)
+        run: make test-unit TEST_ARGS="--file-reporter json:build/reports/unit-tests.json"
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-tests-report
+          path: build/reports/
+
+  # ── Tests de integración en Linux desktop (→ develop, → production) ────
+
+  e2e-linux:
+    name: Integration Tests (Linux)
+    needs: changes
+    if: >-
+      needs.changes.outputs.code == 'true'
+      && (github.base_ref == 'develop' || github.base_ref == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev libsqlite3-dev xvfb
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Create .env.test
+        run: |
+          printf '%s' "$TEST_ENV_FILE" > .env.test
+          mkdir -p "$HOME/Documents"
+
+      - name: Run integration tests (Linux)
+        run: >-
+          xvfb-run -a make test-e2e DEVICE=linux
+          TEST_ARGS="--file-reporter json:build/reports/e2e-linux.json"
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-linux-report
+          path: build/reports/
+
+  # ── Build APK (→ develop, → production) ────────────────────────────────
+
+  build-apk:
+    name: Build APK
+    needs: changes
+    if: >-
+      needs.changes.outputs.code == 'true'
+      && (github.base_ref == 'develop' || github.base_ref == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
 
       - name: Build Android APK
-        if: >-
-          github.base_ref == 'develop'
-          || github.base_ref == 'production'
         run: flutter build apk --debug
+
+  # ── Tests de integración en emulador Android (develop → production) ────
+
+  e2e-android:
+    name: Integration Tests (Android)
+    needs: changes
+    if: >-
+      needs.changes.outputs.code == 'true'
+      && github.base_ref == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      API_LEVEL: 34
+      EMULATOR_OPTIONS: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Create .env.test
+        run: printf '%s' "$TEST_ENV_FILE" > .env.test
+
+      - name: Cache AVD
+        id: avd-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-x86_64-google_apis
+
+      - name: Create AVD snapshot for caching
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: ${{ env.EMULATOR_OPTIONS }}
+          disable-animations: false
+          script: echo "AVD snapshot generated for caching."
+
+      - name: Run integration tests (Android)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save ${{ env.EMULATOR_OPTIONS }}
+          disable-animations: true
+          script: make test-e2e DEVICE=emulator-5554 TEST_ARGS="--file-reporter json:build/reports/e2e-android.json"
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-android-report
+          path: build/reports/
+
+  # ── Required status check de los rulesets ──────────────────────────────
+
+  validate-pr:
+    name: Validate PR
+    needs: [quality, changes, unit-tests, e2e-linux, build-apk, e2e-android]
+    if: always() && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTS"
+
+          if [[ "$RESULTS" == *failure* || "$RESULTS" == *cancelled* ]]; then
+            echo "❌ Al menos un job falló o se canceló."
+            exit 1
+          fi
+
+          echo "✅ Todos los jobs pasaron o se saltaron por nivel/cambios."

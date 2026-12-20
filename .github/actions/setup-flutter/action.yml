@@ -1,0 +1,15 @@
+name: Setup Flutter
+description: Instala Flutter stable con caché y descarga las dependencias del proyecto.
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: 'stable'
+        cache: true
+
+    - name: Install dependencies
+      shell: bash
+      run: flutter pub get
