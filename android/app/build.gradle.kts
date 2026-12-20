@@ -27,6 +27,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -46,4 +47,16 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // integration_test pulls androidx.test with open ranges into the app runtime;
+    // align it with the androidTest versions so consistent resolution passes.
+    constraints {
+        implementation("androidx.test:runner:1.7.0")
+        implementation("androidx.test:rules:1.7.0")
+    }
+
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:rules:1.7.0")
 }
