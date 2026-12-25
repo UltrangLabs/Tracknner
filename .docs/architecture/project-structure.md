@@ -34,7 +34,7 @@ lib/dev_tools/
 
 - **IDs** `<tema>.<escenario>` en kebab-case (ej. `pet-progression.max-level`); cada escenario declara su `ticket` y su `description`.
 - Todo escenario se registra en `dev_scenarios_registry.dart`; los IDs repetidos o desconocidos detienen el arranque y muestran en el log los disponibles.
-- Las primitivas reciben parámetros; los valores de negocio viven en el escenario. Insertan directo en la base usando solo la API pública de cada módulo (`<módulo>_module.dart`), nunca sus archivos internos.
+- Las primitivas reciben parámetros; los valores de negocio viven en el escenario. **Excepción deliberada:** `dev_tools/` y `test/` pueden importar modelos de tabla y mappers internos de un módulo para insertar directo en SQLite, sin obligar a que `<módulo>_module.dart` exponga infraestructura interna.
 - **Dependencia en un solo sentido:** solo `main.dart` importa `dev_tools/`; `core/`, `shared/` y `modules/` nunca lo importan. Los seeders de `test/helpers/` son independientes.
 
 Fuera de `lib/`, las pruebas replican esta misma organización por feature:
@@ -54,19 +54,26 @@ Reglas: [Criterios de Calidad para Tests](../quality/quality-presentation-criter
 
 ---
 
-## 🧩 App (Ensamblado)
+## 🧩 App (Ensamblado y Orquestación)
 
-Une los módulos: es el **único lugar que importa todos los `*_module.dart`**. No contiene reglas de negocio, ni casos de uso, ni tablas: solo el cableado de la DI y la capa de presentación que reúne pantallas de varios módulos. Si algo de `app/` necesita lógica, esa lógica pertenece a un módulo, que la expone por su API pública.
+Une los módulos: es el **único lugar que importa todos los `*_module.dart`**. No contiene reglas de negocio, ni entidades propias, ni tablas de base de datos; su responsabilidad es:
+
+1. **Cableado:** DI global (`app/di`), navegación (`app/router`) y layout base (`app/layout`).
+2. **Composición visual:** pantallas esqueleto que reúnen widgets exportados por varios módulos (p. ej. `app/home/`).
+3. **Orquestación multi-módulo:** coordinadores delgados para flujos que cruzan dos o más módulos y requieren secuencia o navegación (p. ej. `app/onboarding/`, que crea el usuario en `profile` y luego adopta la mascota en `pet`, o el cierre de carrera, que recibe el fin de `activity`, invoca a `gamification/rewards` y navega al resumen).
+
+> **Límite sano:** si un coordinador en `app/` empieza a hacer cálculos de negocio o a persistir datos propios, esa lógica pertenece a un módulo.
 
 ```text
 lib/app/
-├── di/                         # 🔜 Llama a XModule.register() de cada módulo y a la DI de core
-├── router/                     # 🔜 GoRouter: rutas y sus constantes; las pantallas salen de cada *_module.dart
-├── layout/                     # 🔜 Layout principal y barra inferior (salen de shared/)
-└── home/                       # 🔜 Pantalla de inicio: esqueleto con espacios que llenan pet, gamification y profile
+├── di/                         # Llama a XModule.register(), conecta avisos simples y la DI de core
+├── router/                     # GoRouter: rutas y constantes; las pantallas salen de cada *_module.dart
+├── layout/                     # Layout principal y barra inferior
+├── onboarding/                 # 🔜 Flujo de alta: coordina account (profile) + selección inicial (pet)
+└── home/                       # Pantalla de inicio: esqueleto con espacios que llenan pet, gamification y profile
 ```
 
-Cada milestone solo agrega aquí una o dos líneas (registrar su módulo, su ruta o un widget en un espacio), así que los conflictos entre fases son triviales.
+Cada milestone solo agrega aquí unas pocas líneas (registrar su módulo, su ruta, un widget en un espacio o conectar un flujo), manteniendo triviales los conflictos entre fases.
 
 ---
 
@@ -80,15 +87,14 @@ lib/core/
 ├── domain/
 │   ├── errors/                 # CustomError y sus tipos
 │   ├── types/                  # Tipos base (p. ej. AppUuid)
-│   ├── use_cases/              # Contrato base de los casos de uso
-│   └── events/                 # 🔜 EventBus y contratos de eventos entre módulos (RunFinished…)
+│   └── use_cases/              # Contrato base de los casos de uso
 ├── infrastructure/
 │   ├── adapters/               # Reloj (GetCurrentTime), UUID, logger, validador
 │   ├── config/                 # Variables de entorno (AppEnvs)
 │   └── database/
 │       ├── config/             # Conexión SQLite
-│       ├── interfaces/         # LocalDbClient, DatabaseModel
-│       ├── migrations/         # 🔜 Ejecutor de migraciones y tabla schema_migrations (sin tablas de negocio)
+│       ├── interfaces/         # LocalDbClient, DatabaseMigration
+│       ├── migrations/         # Ejecutor de migraciones (MigrationRunner) y tabla schema_migrations (sin tablas de negocio)
 │       └── di/                 # Registro de la conexión en sl
 └── presentation/
     ├── controllers/            # BaseController (State Middleware)
@@ -123,28 +129,28 @@ Cada módulo corresponde a una **épica** de los requerimientos ([`.docs/tracknn
 
 | Feature | Alcance | REQ / HU |
 |---|---|---|
-| `account` | Crear usuario y comprobar si existe; pantalla de alta | — · **MVP** |
+| `account` | Crear usuario y comprobar si existe; campo de nombre del alta (la pantalla de alta la coordina `app/onboarding/`) | — · **MVP** |
 | `wallet` | Saldo de monedas; sumar y descontar de forma atómica; widget del saldo para el inicio | REQ-2.4, 3.3 · **MVP** |
 
 ### 🏃 `activity` (Épica 1: Motor de Actividad Física)
 
-**Responsabilidad:** registrar el esfuerzo físico. Es «ciego» al juego: no conoce monedas, misiones ni mascota. Al finalizar una carrera emite `RunFinished`.
+**Responsabilidad:** registrar el esfuerzo físico. Es «ciego» al juego: no conoce monedas, misiones ni mascota. Al finalizar una carrera guarda la sesión y notifica a `app/` mediante el callback de UI `onRunFinished` (con los datos de la sesión) para que `app/` coordine el cierre.
 
 | Feature | Alcance | REQ / HU |
 |---|---|---|
-| `tracking` | Iniciar, pausar, reanudar y finalizar; cronómetro; sesión activa persistida; guardado de la sesión finalizada; pantalla de sesión activa (con espacio `extraCards` para tarjetas de otros módulos) | HU 1.1 · REQ-1.1, 1.2, 1.6 · **MVP** |
+| `tracking` | Iniciar, pausar, reanudar y finalizar; cronómetro; sesión activa persistida; guardado de la sesión finalizada; pantalla de sesión activa (con espacio `extraCards` para tarjetas de otros módulos y callback `onRunFinished` hacia `app/`) | HU 1.1 · REQ-1.1, 1.2, 1.6 · **MVP** |
 | `history` | Lista de sesiones (más reciente arriba) y detalle | HU 1.4 · REQ-1.8 · **MVP** |
 | `metrics` | GPS, distancia, ritmo (`min/km`) y mapa de la ruta | HU 1.2 · REQ-1.3, 1.4, 1.5 |
 | `sync` | Sincronización con la nube | HU 1.3 · REQ-1.7 |
 
 ### 🎯 `gamification` (Épica 2: Gamificación y Misiones)
 
-**Responsabilidad:** convertir el ejercicio en objetivos y recompensas. Escucha `RunFinished`; nunca importa `activity`. Exporta las tarjetas de misión y racha, que `app/` coloca en el inicio y en la sesión activa.
+**Responsabilidad:** convertir el ejercicio en objetivos y recompensas. Nunca importa `activity`. Expone la validación de misiones, el cálculo de monedas, la pantalla de resumen post-carrera y las tarjetas de misión y racha, que `app/` coordina y coloca en el inicio y en la sesión activa.
 
 | Feature | Alcance | REQ / HU |
 |---|---|---|
 | `missions` | `MissionFactory` (tipo y dificultad), validación por tipo (Strategy), misión del día por fecha local y su tarjeta | HU 2.1 · REQ-2.1, 2.2, 2.3 · **MVP** |
-| `rewards` | Escucha `RunFinished`, valida la misión, calcula monedas (multiplicadores y tope diario de [`economy-work.md`](../economy-work.md)), acredita en `wallet` y muestra el resumen post-carrera | HU 2.2 · REQ-2.4 · **MVP** |
+| `rewards` | Expone el caso de uso de cierre de carrera (valida la misión, calcula monedas con multiplicadores y tope diario de [`economy-work.md`](../economy-work.md), y acredita en `wallet`) y la pantalla de resumen post-carrera que `app/` muestra al coordinar el cierre | HU 2.2 · REQ-2.4 · **MVP** |
 | `streaks` | Días consecutivos, multiplicador y cofres por hito, y su tarjeta | HU 2.3 · REQ-2.5, 2.6 |
 | `notifications` | Recordatorio local si la misión sigue pendiente | HU 2.4 · REQ-2.7 |
 
@@ -154,10 +160,9 @@ Cada módulo corresponde a una **épica** de los requerimientos ([`.docs/tracknn
 
 | Feature | Alcance | REQ / HU |
 |---|---|---|
-| `pet_core` | Estado, progresión y evolución; widgets del avatar y la barra de XP | HU 3.1 · REQ-3.1, 3.6 · **MVP** |
-| `feeding` | Botón «Alimentar»: gasta monedas y suma XP (sin inventario) | HU 3.3 · REQ-3.5 · **MVP** |
-| `store` | Catálogo y compra atómica | HU 3.2 · REQ-3.2, 3.3 |
-| `inventory` | Ítems comprados sin usar | REQ-3.4 |
+| `pet_core` | Estado, progresión, evolución, acción básica «Alimentar» (MVP: gasta monedas y suma XP), avatar y barra de XP | HU 3.1, 3.3 · REQ-3.1, 3.5, 3.6 · **MVP** |
+| `store` | Catálogo y compra atómica (cuando entre la tienda, la alimentación con ítems se separa aquí o en `inventory`) | HU 3.2 · REQ-3.2, 3.3 |
+| `inventory` | Ítems comprados sin usar y consumo sobre la mascota | REQ-3.4, 3.5 |
 | `wardrobe` | Equipar y desequipar accesorios | HU 3.4 · REQ-3.7 |
 
 ### 💰 `monetization` (Épica 4: Monetización y Premium)
@@ -193,28 +198,41 @@ core/, shared/ ──► (ningún módulo)
 1. **Un módulo de negocio solo importa `core/`, `shared/` y `profile`** (este último por `profile_module.dart`).
 2. **`profile` es compartido:** los demás lo importan, pero **él no importa ningún otro módulo**.
 3. **Un módulo de negocio nunca importa otro módulo de negocio.**
-4. **Comunicación por eventos:** el contrato del evento vive en `core/domain/events/`; un módulo lo emite y otro lo escucha sin conocerse. Ejemplo: `activity` emite `RunFinished` → `gamification` lo escucha, valida la misión, acredita las monedas mediante `profile/wallet` y emite `RewardGranted` → `activity` guarda las monedas ganadas en la sesión.
+4. **Comunicación entre módulos (dos mecanismos, según el caso):**
+   * **Reacción silenciosa de datos (callback en `app/di`):** cuando un módulo solo debe avisar a otro que algo ocurrió sin coordinar pantallas ni navegación, declara en su API pública un `typedef` con tipos de `core` o Dart (p. ej. `typedef OnMissionCompleted = Future<void> Function(AppUuid userId);` para reprogramar o cancelar un recordatorio local), lo recibe en su `register()`, y `app/di` lo conecta con la función del módulo receptor.
+   * **Flujo secuencial o con navegación (coordinador en `app/`):** cuando una acción de usuario involucra validar entradas de dos módulos, encadenar llamadas en orden o navegar a una pantalla de otro módulo (p. ej. alta con mascota en `app/onboarding/` o cierre de carrera `activity` → `gamification/rewards` + resumen), se coordina en un controlador ligero dentro de `app/`. Así se evita guardar estado oculto en memoria o encadenar callbacks artificiales.
 5. **Pantallas con contenido de varios módulos (composición):** la pantalla declara espacios para widgets (p. ej. `ActiveSessionScreen(extraCards: [...])`) y `app/` los rellena con widgets exportados por otros módulos. La pantalla no sabe de dónde vienen.
-6. **`<módulo>_module.dart` es la API pública:** `app/`, `dev_tools/` y los otros módulos solo importan de ahí; nadie importa archivos internos de otro módulo.
+6. **`<módulo>_module.dart` es la API pública:** `app/` y los otros módulos solo importan de ahí; nadie importa archivos internos de otro módulo. **Única excepción:** `lib/dev_tools/` y `test/` pueden importar modelos de tabla y mappers internos para sembrar la base de datos de prueba sin contaminar la API pública del módulo.
 
 ### Entre features del mismo módulo
 
 7. **Una feature puede importar a otra, pero se evita lo más posible.** Cuando haga falta, lo hace por su `di/` o los contratos de su `domain/`, nunca por archivos de `infrastructure/` o `presentation/`.
-8. **Sin dependencias circulares:** si `rewards` importa `missions`, `missions` no importa `rewards`. Si las dos necesitan lo mismo, eso baja a una feature más básica del módulo o pasa a ser un evento.
+8. **Sin dependencias circulares:** si `rewards` importa `missions`, `missions` no importa `rewards`. Si las dos necesitan lo mismo, eso baja a una feature más básica del módulo o pasa a ser un aviso (regla 4).
 
 ### Base de datos
 
 9. **Cada feature es dueña de sus tablas y migraciones** (`<feature>/infrastructure/database/`); `core/` solo tiene la conexión y el ejecutor de migraciones.
-10. **Migraciones con id propio:** se nombran `<módulo>.<feature>.<nnn>` (p. ej. `pet.feeding.001`) y se registran en la tabla `schema_migrations`, en lugar de usar el número de versión único de `sqflite`. Así dos milestones en paralelo no chocan por la versión.
+10. **Migraciones con id propio:** se nombran `<módulo>.<feature>.<nnn>` (p. ej. `activity.tracking.001`) y se registran en la tabla `schema_migrations`, en lugar de usar el número de versión único de `sqflite`. Así dos milestones en paralelo no chocan por la versión.
+
+### Reglas duras vs. reglas blandas
+
+| Reglas duras (vigiladas por `dependency_rules_test.dart`) | Reglas blandas (criterio pragmático por ticket) |
+|---|---|
+| `core/` y `shared/` nunca importan módulos | Qué subcarpetas crear dentro de una feature (solo las necesarias) |
+| `profile` no importa ningún otro módulo de negocio | Cuándo dividir un caso de uso en una nueva feature del mismo módulo |
+| Ningún módulo de negocio importa a otro módulo de negocio | Elegir entre callback en `app/di` o coordinador en `app/` según si hay UI/navegación |
+| `app/` y los módulos solo importan `*_module.dart` (nunca archivos internos) | Cuándo usar *slots* (`extraCards`) vs. componer la pantalla en `app/` |
+| Sin ciclos entre módulos ni entre features de un mismo módulo | Acceso directo de `dev_tools/` y `test/` a tablas/mappers internos |
 
 ## 🚀 Módulos, Milestones y Fases
 
 Cada milestone de GitHub corresponde a una **macro funcionalidad** y tiene su rama `phase/<n>-<nombre>`, de la que salen las ramas de sus tickets. La estructura busca que, durante una fase, el desarrollo se concentre en **un solo módulo de negocio** (y cualquiera de sus features), sin saltar entre carpetas de otros módulos. Así varios milestones avanzan en paralelo sin choques.
 
-- Cualquier fase puede editar `core/`, `shared/`, `dev_tools/` y la configuración del repositorio (`.github/`, `Makefile`, documentación), p. ej. agregar un evento o un widget genérico.
+- Cualquier fase puede editar `core/`, `shared/`, `dev_tools/` y la configuración del repositorio (`.github/`, `Makefile`, documentación), p. ej. agregar un widget genérico.
 - En `app/`, una fase solo conecta su módulo: registrarlo en la DI, agregar su ruta o colocar sus widgets en un espacio.
+- El coordinador en `app/` de un flujo que cruza módulos (p. ej. el cierre de carrera `activity` → `gamification`) lo escribe el milestone que completa el flujo, cuando ya existe la API pública de los módulos que usa. Así queda claro de quién es y no bloquea a los milestones en paralelo.
 - Si dos milestones trabajan el **mismo módulo** a la vez, cada uno lo hace en su propia feature; solo comparten `<módulo>_module.dart` (líneas de `export`).
-- Si una fase necesita cambiar **otro módulo de negocio**, es señal de que falta un evento, un espacio de composición o una función en `profile`.
+- Si una fase necesita cambiar **otro módulo de negocio**, es señal de que falta un aviso, un coordinador en `app/`, un espacio de composición o una función en `profile`.
 
 ---
 
@@ -227,9 +245,10 @@ lib/
 ├── main.dart                                 # arranque: entorno, base de datos, DI y runApp
 │
 ├── app/                                      # 🧩 Ensamblado: el único lugar que conoce todos los módulos
-│   ├── di/                                   # llama a XModule.register() de cada módulo y a la DI de core
+│   ├── di/                                   # llama a XModule.register(), conecta avisos simples y la DI de core
 │   ├── router/                               # GoRouter: rutas y constantes de rutas; pantallas desde cada *_module.dart
 │   ├── layout/                               # layout principal y barra inferior
+│   ├── onboarding/                           # flujo de alta: coordina account (profile) + selección de mascota (pet)
 │   └── home/                                 # pantalla de inicio: esqueleto con espacios que llenan pet, gamification y profile
 │
 ├── core/                                     # ⚙️ Infraestructura base, sin nada de negocio
@@ -237,14 +256,13 @@ lib/
 │   ├── domain/
 │   │   ├── errors/                           # CustomError y sus tipos
 │   │   ├── types/                            # tipos base (AppUuid, UnknownType)
-│   │   ├── use_cases/                        # contrato base de los casos de uso
-│   │   └── events/                           # EventBus y contratos de eventos entre módulos (RunFinished…)
+│   │   └── use_cases/                        # contrato base de los casos de uso
 │   ├── infrastructure/
 │   │   ├── adapters/                         # reloj, UUID, logger, validador
 │   │   ├── config/                           # variables de entorno (AppEnvs)
 │   │   └── database/
 │   │       ├── config/                       # conexión SQLite
-│   │       ├── interfaces/                   # LocalDbClient, DatabaseModel
+│   │       ├── interfaces/                   # LocalDbClient, DatabaseMigration
 │   │       ├── migrations/                   # ejecutor de migraciones y tabla schema_migrations
 │   │       └── di/                           # registro de la conexión en sl
 │   └── presentation/
@@ -259,13 +277,13 @@ lib/
 │
 ├── dev_tools/                                # 🌱 Solo desarrollo; solo main.dart lo importa
 │   └── seeders/
-│       ├── primitives/<módulo>/              # una pieza por entidad; usa la API pública del módulo
+│       ├── primitives/<módulo>/              # una pieza por entidad; puede importar tablas y mappers internos (excepción de la regla 6)
 │       └── scenarios/<módulo>/<feature>/     # escenarios de prueba, espejo de modules/
 │
 └── modules/                                  # 🏗️ Un módulo por épica
     │
     ├── profile/                              # 👤 Compartido: lo importan todos, él no importa a nadie
-    │   ├── account/                          # crear usuario y comprobar si existe; pantalla de alta
+    │   ├── account/                          # crear usuario y comprobar si existe; campo de nombre del alta
     │   ├── wallet/                           # saldo de monedas: sumar y descontar de forma atómica; widget del saldo
     │   └── profile_module.dart               # 🚪 API pública
     │
@@ -278,14 +296,13 @@ lib/
     │
     ├── gamification/                         # 🎯 Épica 2: objetivos y recompensas
     │   ├── missions/                         # misión del día, validación por tipo; tarjeta de misión
-    │   ├── rewards/                          # escucha RunFinished, calcula y acredita monedas; resumen post-carrera
+    │   ├── rewards/                          # cierre de carrera: valida la misión, calcula y acredita monedas; pantalla de resumen post-carrera
     │   ├── streaks/                          # días consecutivos e hitos; tarjeta de racha
     │   ├── notifications/                    # (post-MVP) recordatorio si la misión sigue pendiente
     │   └── gamification_module.dart
     │
     ├── pet/                                  # 🐾 Épica 3: mascota virtual y gasto de monedas
-    │   ├── pet_core/                         # estado, XP, nivel y evolución; widgets del avatar y la barra de XP
-    │   ├── feeding/                          # botón «Alimentar»: gasta monedas y suma XP
+    │   ├── pet_core/                         # estado, XP, nivel, evolución y «Alimentar» (MVP); widgets de avatar y barra de XP
     │   ├── store/                            # (post-MVP) catálogo y compra
     │   ├── inventory/                        # (post-MVP) ítems sin usar
     │   ├── wardrobe/                         # (post-MVP) accesorios
@@ -317,7 +334,9 @@ Cada feature sigue la misma plantilla de capas:
 └── di/                                       # registro de la feature en sl
 ```
 
-> **Estado actual vs. objetivo:** hoy existen `profile` (sin dividir en features, con widgets de mascota y misión, e importando `game_engine`), `activity/tracking`, `game_engine/missions` y `game_engine/pet_core` (que también contiene la billetera). El router y la DI de la app están en `core/`, el layout y el dashboard en `shared/`, y los modelos de tablas en `core/infrastructure/database/models/`. La migración a esta estructura (crear `app/`, dividir `profile` en `account` y `wallet`, separar `game_engine` en `gamification` y `pet`, mover las tablas a sus features con migraciones por id, y crear el `EventBus`) es un milestone propio, sin cambios de comportamiento.
+> **Capas bajo demanda:** la plantilla muestra las carpetas disponibles, **no obliga a crearlas vacías**. Si una feature no tiene tabla propia (p. ej. `rewards` o `wallet` cuando reutilizan tablas existentes), simplemente omite `infrastructure/database/`. Solo se separa una nueva feature dentro de un módulo cuando su tamaño o su propia tabla lo justifiquen.
+
+> **Estado actual vs. objetivo:** hoy existen `profile` (sin dividir en features, con widgets de mascota y misión, e importando `game_engine`), `activity/tracking`, `game_engine/missions` y `game_engine/pet_core` (que también contiene la billetera). El router y la DI de la app están en `core/`, el layout y el dashboard en `shared/`, y los modelos de tablas en `core/infrastructure/database/models/`. La migración a esta estructura (crear `app/`, dividir `profile` en `account` y `wallet`, separar `game_engine` en `gamification` y `pet`, mover las tablas a sus features con migraciones por id) es un milestone propio, sin cambios de comportamiento.
 
 ---
 
