@@ -277,3 +277,4 @@ Antes de dar por finalizada cualquier tarea en el código:
 5. **Verificar el Formato y Linter:** Comprobar que no se violen las reglas de `analysis_options.yaml` (tipado de retornos, comas finales, sin `dynamic`, imports relativos, constructores sin nombre primero).
 6. **Preservar la Documentación:** No alterar comentarios ni documentaciones existentes a menos que el usuario lo solicite.
 7. **Tests:** Al crear o modificar un caso de uso, agregar o actualizar sus tests en `test/` (y en `integration_test/` si una pantalla lo dispara) siguiendo la skill `create-use-case-test`, y verificar con `flutter test` (y `make test-e2e` si cambió la UI).
+8. **Commits sin coautoría de agentes:** los mensajes de commit no llevan la línea `Co-Authored-By` ni otra atribución a un agente de IA (por ejemplo, `Co-Authored-By: Claude …`), aunque la herramienta del agente la agregue por defecto. Los Pull Requests tampoco llevan esa atribución.
