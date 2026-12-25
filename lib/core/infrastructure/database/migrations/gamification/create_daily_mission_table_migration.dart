@@ -1,4 +1,4 @@
-import '../interfaces/database_migration.dart';
+import '../../interfaces/database_migration.dart';
 
 class CreateDailyMissionTableMigration implements DatabaseMigration {
   @override

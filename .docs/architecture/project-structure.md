@@ -34,7 +34,7 @@ lib/dev_tools/
 
 - **IDs** `<tema>.<escenario>` en kebab-case (ej. `pet-progression.max-level`); cada escenario declara su `ticket` y su `description`.
 - Todo escenario se registra en `dev_scenarios_registry.dart`; los IDs repetidos o desconocidos detienen el arranque y muestran en el log los disponibles.
-- Las primitivas reciben parámetros; los valores de negocio viven en el escenario. **Excepción deliberada:** `dev_tools/` y `test/` pueden importar modelos de tabla y mappers internos de un módulo para insertar directo en SQLite, sin obligar a que `<módulo>_module.dart` exponga infraestructura interna.
+- Las primitivas reciben parámetros; los valores de negocio viven en el escenario. **Excepción deliberada:** `dev_tools/` y `test/` pueden importar mappers internos de un módulo para insertar directo en SQLite, sin obligar a que `<módulo>_module.dart` exponga infraestructura interna.
 - **Dependencia en un solo sentido:** solo `main.dart` importa `dev_tools/`; `core/`, `shared/` y `modules/` nunca lo importan. Los seeders de `test/helpers/` son independientes.
 
 Fuera de `lib/`, las pruebas replican esta misma organización por feature:
@@ -94,7 +94,7 @@ lib/core/
 │   └── database/
 │       ├── config/             # Conexión SQLite
 │       ├── interfaces/         # LocalDbClient, DatabaseMigration
-│       ├── migrations/         # Ejecutor de migraciones (MigrationRunner) y tabla schema_migrations (sin tablas de negocio)
+│       ├── migrations/         # MigrationRunner, tabla schema_migrations y una carpeta por módulo con sus migraciones (<módulo>/create_<tabla>_table_migration.dart)
 │       └── di/                 # Registro de la conexión en sl
 └── presentation/
     ├── controllers/            # BaseController (State Middleware)
@@ -202,7 +202,7 @@ core/, shared/ ──► (ningún módulo)
    * **Reacción silenciosa de datos (callback en `app/di`):** cuando un módulo solo debe avisar a otro que algo ocurrió sin coordinar pantallas ni navegación, declara en su API pública un `typedef` con tipos de `core` o Dart (p. ej. `typedef OnMissionCompleted = Future<void> Function(AppUuid userId);` para reprogramar o cancelar un recordatorio local), lo recibe en su `register()`, y `app/di` lo conecta con la función del módulo receptor.
    * **Flujo secuencial o con navegación (coordinador en `app/`):** cuando una acción de usuario involucra validar entradas de dos módulos, encadenar llamadas en orden o navegar a una pantalla de otro módulo (p. ej. alta con mascota en `app/onboarding/` o cierre de carrera `activity` → `gamification/rewards` + resumen), se coordina en un controlador ligero dentro de `app/`. Así se evita guardar estado oculto en memoria o encadenar callbacks artificiales.
 5. **Pantallas con contenido de varios módulos (composición):** la pantalla declara espacios para widgets (p. ej. `ActiveSessionScreen(extraCards: [...])`) y `app/` los rellena con widgets exportados por otros módulos. La pantalla no sabe de dónde vienen.
-6. **`<módulo>_module.dart` es la API pública:** `app/` y los otros módulos solo importan de ahí; nadie importa archivos internos de otro módulo. **Única excepción:** `lib/dev_tools/` y `test/` pueden importar modelos de tabla y mappers internos para sembrar la base de datos de prueba sin contaminar la API pública del módulo.
+6. **`<módulo>_module.dart` es la API pública:** `app/` y los otros módulos solo importan de ahí; nadie importa archivos internos de otro módulo. **Única excepción:** `lib/dev_tools/` y `test/` pueden importar mappers internos para sembrar la base de datos de prueba sin contaminar la API pública del módulo.
 
 ### Entre features del mismo módulo
 
@@ -211,7 +211,7 @@ core/, shared/ ──► (ningún módulo)
 
 ### Base de datos
 
-9. **Cada feature es dueña de sus tablas y migraciones** (`<feature>/infrastructure/database/`); `core/` solo tiene la conexión y el ejecutor de migraciones.
+9. **Todas las tablas y migraciones viven en `core/infrastructure/database/migrations/`**, en una carpeta por módulo dueño (`<módulo>/create_<tabla>_table_migration.dart`). Así el esquema completo y sus relaciones se revisan en un solo lugar; agregar una tabla es un archivo nuevo más una línea en `database_di.dart`.
 10. **Migraciones con id propio:** se nombran `<módulo>.<feature>.<nnn>` (p. ej. `activity.tracking.001`) y se registran en la tabla `schema_migrations`, en lugar de usar el número de versión único de `sqflite`. Así dos milestones en paralelo no chocan por la versión.
 
 ### Reglas duras vs. reglas blandas
@@ -222,13 +222,13 @@ core/, shared/ ──► (ningún módulo)
 | `profile` no importa ningún otro módulo de negocio | Cuándo dividir un caso de uso en una nueva feature del mismo módulo |
 | Ningún módulo de negocio importa a otro módulo de negocio | Elegir entre callback en `app/di` o coordinador en `app/` según si hay UI/navegación |
 | `app/` y los módulos solo importan `*_module.dart` (nunca archivos internos) | Cuándo usar *slots* (`extraCards`) vs. componer la pantalla en `app/` |
-| Sin ciclos entre módulos ni entre features de un mismo módulo | Acceso directo de `dev_tools/` y `test/` a tablas/mappers internos |
+| Sin ciclos entre módulos ni entre features de un mismo módulo | Acceso directo de `dev_tools/` y `test/` a mappers internos |
 
 ## 🚀 Módulos, Milestones y Fases
 
 Cada milestone de GitHub corresponde a una **macro funcionalidad** y tiene su rama `phase/<n>-<nombre>`, de la que salen las ramas de sus tickets. La estructura busca que, durante una fase, el desarrollo se concentre en **un solo módulo de negocio** (y cualquiera de sus features), sin saltar entre carpetas de otros módulos. Así varios milestones avanzan en paralelo sin choques.
 
-- Cualquier fase puede editar `core/`, `shared/`, `dev_tools/` y la configuración del repositorio (`.github/`, `Makefile`, documentación), p. ej. agregar un widget genérico.
+- Cualquier fase puede editar `core/`, `shared/`, `dev_tools/` y la configuración del repositorio (`.github/`, `Makefile`, documentación), p. ej. agregar un widget genérico o una migración en `core/infrastructure/database/migrations/<módulo>/`.
 - En `app/`, una fase solo conecta su módulo: registrarlo en la DI, agregar su ruta o colocar sus widgets en un espacio.
 - El coordinador en `app/` de un flujo que cruza módulos (p. ej. el cierre de carrera `activity` → `gamification`) lo escribe el milestone que completa el flujo, cuando ya existe la API pública de los módulos que usa. Así queda claro de quién es y no bloquea a los milestones en paralelo.
 - Si dos milestones trabajan el **mismo módulo** a la vez, cada uno lo hace en su propia feature; solo comparten `<módulo>_module.dart` (líneas de `export`).
@@ -263,7 +263,7 @@ lib/
 │   │   └── database/
 │   │       ├── config/                       # conexión SQLite
 │   │       ├── interfaces/                   # LocalDbClient, DatabaseMigration
-│   │       ├── migrations/                   # ejecutor de migraciones y tabla schema_migrations
+│   │       ├── migrations/                   # ejecutor, schema_migrations y <módulo>/ con las migraciones de ese módulo
 │   │       └── di/                           # registro de la conexión en sl
 │   └── presentation/
 │       ├── controllers/                      # BaseController (ChangeNotifier)
@@ -277,7 +277,7 @@ lib/
 │
 ├── dev_tools/                                # 🌱 Solo desarrollo; solo main.dart lo importa
 │   └── seeders/
-│       ├── primitives/<módulo>/              # una pieza por entidad; puede importar tablas y mappers internos (excepción de la regla 6)
+│       ├── primitives/<módulo>/              # una pieza por entidad; puede importar mappers internos (excepción de la regla 6)
 │       └── scenarios/<módulo>/<feature>/     # escenarios de prueba, espejo de modules/
 │
 └── modules/                                  # 🏗️ Un módulo por épica
@@ -325,7 +325,6 @@ Cada feature sigue la misma plantilla de capas:
 │   ├── use_cases/                            # casos de uso
 │   └── dtos/  validators/                    # entrada y su validación
 ├── infrastructure/
-│   ├── database/                             # modelos de tabla y migraciones de la feature
 │   └── datasources/  repositories/  mappers/ # implementaciones
 ├── presentation/
 │   ├── controllers/                          # BaseController de la feature
@@ -334,9 +333,9 @@ Cada feature sigue la misma plantilla de capas:
 └── di/                                       # registro de la feature en sl
 ```
 
-> **Capas bajo demanda:** la plantilla muestra las carpetas disponibles, **no obliga a crearlas vacías**. Si una feature no tiene tabla propia (p. ej. `rewards` o `wallet` cuando reutilizan tablas existentes), simplemente omite `infrastructure/database/`. Solo se separa una nueva feature dentro de un módulo cuando su tamaño o su propia tabla lo justifiquen.
+> **Capas bajo demanda:** la plantilla muestra las carpetas disponibles, **no obliga a crearlas vacías**. Por ejemplo, una feature sin pantallas omite `presentation/`, y una que solo tiene reglas puras puede no tener `infrastructure/`. Solo se separa una nueva feature dentro de un módulo cuando su tamaño o su propia tabla lo justifiquen.
 
-> **Estado actual vs. objetivo:** hoy existen `profile` (sin dividir en features, con widgets de mascota y misión, e importando `game_engine`), `activity/tracking`, `game_engine/missions` y `game_engine/pet_core` (que también contiene la billetera). El router y la DI de la app están en `core/`, el layout y el dashboard en `shared/`, y los modelos de tablas en `core/infrastructure/database/models/`. La migración a esta estructura (crear `app/`, dividir `profile` en `account` y `wallet`, separar `game_engine` en `gamification` y `pet`, mover las tablas a sus features con migraciones por id) es un milestone propio, sin cambios de comportamiento.
+> **Estado actual vs. objetivo:** hoy existen `profile` (sin dividir en features, con widgets de mascota y misión, e importando `game_engine`), `activity/tracking`, `game_engine/missions` y `game_engine/pet_core` (que también contiene la billetera). El router y la DI de la app están en `core/`, el layout y el dashboard en `shared/`. La migración a esta estructura (crear `app/`, dividir `profile` en `account` y `wallet`, separar `game_engine` en `gamification` y `pet`) es un milestone propio, sin cambios de comportamiento.
 
 ---
 

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
 import 'package:running/core/infrastructure/database/interfaces/database_migration.dart';
 import 'package:running/core/infrastructure/database/migrations/migration_runner.dart';
-import 'package:running/core/infrastructure/database/models/create_user_table_migration.dart';
+import 'package:running/core/infrastructure/database/migrations/profile/create_user_table_migration.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';

@@ -6,7 +6,6 @@
   - changed-files:
       - any-glob-to-any-file:
           - 'lib/core/infrastructure/database/**/*'
-          - 'lib/modules/**/infrastructure/database/**/*'
 
 '🧠 Lógica de Negocio':
   - changed-files:
