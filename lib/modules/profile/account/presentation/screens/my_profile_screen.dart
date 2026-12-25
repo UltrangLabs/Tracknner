@@ -7,6 +7,7 @@ import '../../../../../core/di/injection_container.dart';
 import '../../../../../shared/theme/app_theme.dart';
 import '../../../../../shared/widgets/window_modal.dart';
 import '../../../../game_engine/game_engine_module.dart';
+import '../../../../pet/pet_module.dart';
 import '../../domain/entities/user_entity.dart';
 import '../constants/profile_constants.dart';
 import '../constants/profile_keys.dart';

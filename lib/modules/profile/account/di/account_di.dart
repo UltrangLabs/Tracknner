@@ -3,6 +3,7 @@ import '../../../../core/infrastructure/adapters/validator_adapter.dart';
 import '../../../../core/infrastructure/database/interfaces/local_db_client.dart';
 
 import '../../../game_engine/game_engine_module.dart';
+import '../../../pet/pet_module.dart';
 import '../application/use_cases/create_user_use_case.dart';
 import '../application/use_cases/get_user_already_have_an_account_use_case.dart';
 

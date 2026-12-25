@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
 import 'package:running/core/domain/use_cases/interfaces/structure_use_case.dart';
-import 'package:running/modules/game_engine/game_engine_module.dart';
+import 'package:running/modules/pet/pet_module.dart';
 import 'package:running/modules/profile/account/application/use_cases/create_user_use_case.dart';
 import 'package:running/modules/profile/account/application/use_cases/get_user_already_have_an_account_use_case.dart';
 import 'package:running/modules/profile/account/domain/constants/base_user_values.dart';

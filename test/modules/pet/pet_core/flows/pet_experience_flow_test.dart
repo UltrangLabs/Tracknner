@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
-import 'package:running/modules/game_engine/game_engine_module.dart';
+import 'package:running/modules/pet/pet_module.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
 import '../../../../helpers/database_reader.dart';
