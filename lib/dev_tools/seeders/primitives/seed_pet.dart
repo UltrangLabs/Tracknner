@@ -3,8 +3,8 @@ import '../../../core/infrastructure/adapters/uuid_adapter.dart';
 import '../../../core/infrastructure/database/interfaces/local_db_client.dart';
 import '../../../modules/game_engine/game_engine_module.dart';
 import '../../../modules/game_engine/pet_core/infrastructure/mappers/pet_mapper.dart';
-import '../../../modules/profile/domain/entities/user_entity.dart';
-import '../../../modules/profile/presentation/constants/profile_constants.dart';
+import '../../../modules/profile/account/domain/entities/user_entity.dart';
+import '../../../modules/profile/account/presentation/constants/profile_constants.dart';
 
 const String _petTable = 'Pet';
 

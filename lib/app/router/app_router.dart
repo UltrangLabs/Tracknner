@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
 
-import '../../modules/profile/presentation/screens/my_profile_screen.dart';
+import '../../modules/profile/account/presentation/screens/my_profile_screen.dart';
 import '../home/dashboard_screen.dart';
 import '../layout/main_layout_screen.dart';
 import 'constants/routes_path_constant.dart';

@@ -3,9 +3,9 @@ import 'package:running/core/infrastructure/adapters/uuid_adapter.dart';
 import 'package:running/core/infrastructure/database/interfaces/local_db_client.dart';
 import 'package:running/modules/game_engine/game_engine_module.dart';
 import 'package:running/modules/game_engine/pet_core/infrastructure/mappers/pet_mapper.dart';
-import 'package:running/modules/profile/domain/entities/user_entity.dart';
-import 'package:running/modules/profile/infrastructure/mappers/user_mapper.dart';
-import 'package:running/modules/profile/presentation/constants/profile_constants.dart';
+import 'package:running/modules/profile/account/domain/entities/user_entity.dart';
+import 'package:running/modules/profile/account/infrastructure/mappers/user_mapper.dart';
+import 'package:running/modules/profile/account/presentation/constants/profile_constants.dart';
 
 const String _userTable = 'User';
 const String _petTable = 'Pet';

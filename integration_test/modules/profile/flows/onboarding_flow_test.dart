@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:running/modules/profile/presentation/constants/profile_constants.dart';
-import 'package:running/modules/profile/presentation/constants/profile_keys.dart';
+import 'package:running/modules/profile/account/presentation/constants/profile_constants.dart';
+import 'package:running/modules/profile/account/presentation/constants/profile_keys.dart';
 
 import '../../../../test/helpers/database_reader.dart';
 import '../../../helpers/pump_helpers.dart';
