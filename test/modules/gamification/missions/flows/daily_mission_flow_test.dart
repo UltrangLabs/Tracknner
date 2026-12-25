@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/use_cases/interfaces/structure_use_case.dart';
-import 'package:running/modules/game_engine/game_engine_module.dart';
+import 'package:running/modules/gamification/gamification_module.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
 import '../../../../helpers/test_dependencies.dart';

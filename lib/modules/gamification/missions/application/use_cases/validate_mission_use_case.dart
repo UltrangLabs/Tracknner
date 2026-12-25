@@ -22,7 +22,7 @@ class ValidateMissionUseCase implements UseCaseStructure<MissionResult, int> {
             path: 'completedDurationSeconds',
           ),
         ],
-        path: 'modules.game_engine.missions.validate_mission',
+        path: 'modules.gamification.missions.validate_mission',
       );
     }
 

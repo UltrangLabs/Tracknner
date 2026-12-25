@@ -1,7 +1,7 @@
 import '../../../../../core/domain/types/unknown_type.dart';
 import '../../../../../core/domain/use_cases/interfaces/structure_use_case.dart';
 import '../../../../../core/presentation/controllers/base_controller.dart';
-import '../../../../game_engine/game_engine_module.dart';
+import '../../../../gamification/gamification_module.dart';
 import '../../../../pet/pet_module.dart';
 import '../../application/use_cases/create_user_use_case.dart';
 import '../../application/use_cases/get_user_already_have_an_account_use_case.dart';

@@ -7,7 +7,6 @@ typedef ExecuteGetDailyMissionUseCase = Future<DailyMission> Function(
 
 class GetDailyMissionUseCase
     implements UseCaseStructure<DailyMission, NoParams> {
-  // Meta estática del MVP: 15 minutos.
   static const int _targetDurationSeconds = 900;
 
   @override
