@@ -41,9 +41,7 @@ void main() {
           final user = await seedUser();
           await seedRunSession(
             owner: user,
-            startedAt: DateTime.now().toUtc().subtract(
-              const Duration(hours: 3),
-            ),
+            startedAt: _startOfTodayUtc(),
             activeDuration: const Duration(minutes: 25),
           );
         })
@@ -77,11 +75,27 @@ void main() {
       expect(find.byKey(HistoryKeys.historyScreen), findsOneWidget);
     });
 
-    testWidgets('the Carrera tab shows the last run', (tester) async {
+    testWidgets('the Carrera tab shows today runs under Empezar', (
+      tester,
+    ) async {
       await seedOneRun(tester);
       await pumpApp(tester, kRoutesPath.carrera);
 
-      expect(find.byKey(HistoryKeys.lastRunSummary), findsOneWidget);
+      final Finder todayRuns = find.byKey(HistoryKeys.todayRunsSummary);
+      expect(todayRuns, findsOneWidget);
+      expect(
+        tester.getTopLeft(todayRuns).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byKey(TrackingKeys.startButton)).dy,
+        ),
+      );
     });
   });
+}
+
+/// Un minuto después de la medianoche local: siempre es «hoy», aunque el test
+/// corra justo después de medianoche.
+DateTime _startOfTodayUtc() {
+  final DateTime now = DateTime.now();
+  return DateTime(now.year, now.month, now.day, 0, 1).toUtc();
 }

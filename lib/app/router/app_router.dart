@@ -68,7 +68,9 @@ StatefulShellBranch _buildCarreraBranch(ValueNotifier<int> runFinishedSignal) {
         builder: (context, state) => RunReadyScreen(
           onRunInProgress: () => context.go(kRoutesPath.carreraSesion),
           companionBuilder: buildRunCompanion,
-          extraCards: [LastRunSummary(refreshSignal: runFinishedSignal)],
+          belowStartButton: [
+            TodayRunsSummary(refreshSignal: runFinishedSignal),
+          ],
         ),
         routes: [_buildActiveSessionRoute(runFinishedSignal)],
       ),

@@ -18,17 +18,15 @@ const kHistoryStrings = (
 
 String coinsValueFor(int coins) => '+$coins';
 
-String lastRunLineFor({required String elapsed, required String timeAgo}) =>
-    'Última carrera: $elapsed · $timeAgo';
+// Today's runs under the start button
+const kTodayRunsStrings = (title: 'Hoy');
 
-// Relative time
-const kTimeAgoStrings = (justNow: 'hace un momento', yesterday: 'ayer');
+String todayTotalFor(String totalElapsed) => '$totalElapsed en total';
 
-String minutesAgoFor(int minutes) => 'hace $minutes min';
+String moreTodayRunsFor(int hiddenRuns) => '+$hiddenRuns más';
 
-String hoursAgoFor(int hours) => 'hace $hours h';
-
-String daysAgoFor(int days) => 'hace $days días';
+/// Carreras de hoy que se listan antes de resumir el resto en «+N más».
+const int kTodayRunsVisibleLimit = 3;
 
 // Dates in Spanish, indexed by DateTime.weekday - 1 and DateTime.month - 1
 const List<String> kWeekdayNames = [
@@ -71,7 +69,8 @@ const kHistoryDimensions = (
   emptyIconSize: 56.0,
   mapHeight: 180.0,
   mapIconSize: 40.0,
-  lastRunIconSize: 18.0,
+  todayIconSize: 16.0,
+  todayRowSpacing: 6.0,
   badgeHorizontalPadding: 10.0,
   badgeVerticalPadding: 4.0,
   badgeRadius: 999.0,

@@ -19,7 +19,7 @@ void main() {
   final Finder historyScreen = find.byKey(HistoryKeys.historyScreen);
   final Finder historyList = find.byKey(HistoryKeys.historyList);
   final Finder detailScreen = find.byKey(HistoryKeys.detailScreen);
-  final Finder lastRunSummary = find.byKey(HistoryKeys.lastRunSummary);
+  final Finder todayRuns = find.byKey(HistoryKeys.todayRunsSummary);
   final Finder readyScreen = find.byKey(TrackingKeys.readyScreen);
 
   Finder tab(String route) => find.descendant(
@@ -58,16 +58,25 @@ void main() {
       await openTab(tester, kRoutesPath.historia);
       await pumpUntilFound(tester, find.byKey(HistoryKeys.historyEmpty));
 
-      // «Carrera» no muestra «Última carrera» sin carreras.
+      // «Carrera» no muestra las carreras de hoy si no hay ninguna.
       await openTab(tester, kRoutesPath.carrera);
       await pumpUntilFound(tester, readyScreen);
-      expect(lastRunSummary, findsNothing);
+      expect(todayRuns, findsNothing);
     });
 
     testWidgets(
       'lista las carreras de la más reciente, con la mascota, y abre el detalle',
       (tester) async {
         final DateTime now = DateTime.now().toUtc();
+        final DateTime localNow = DateTime.now();
+        // Un minuto después de la medianoche local: siempre es «hoy».
+        final DateTime startOfToday = DateTime(
+          localNow.year,
+          localNow.month,
+          localNow.day,
+          0,
+          1,
+        ).toUtc();
         await startApp(
           tester,
           seed: () async {
@@ -86,22 +95,23 @@ void main() {
             );
             await seedRunSession(
               owner: user,
-              startedAt: now.subtract(const Duration(days: 1)),
+              startedAt: startOfToday,
               activeDuration: const Duration(minutes: 40),
               pet: pet,
             );
           },
         );
 
-        // «Última carrera» en la pestaña «Carrera».
+        // «Carrera» lista solo la carrera de hoy, debajo de «Empezar».
         await openTab(tester, kRoutesPath.carrera);
-        await pumpUntilFound(tester, lastRunSummary);
+        await pumpUntilFound(tester, todayRuns);
         expect(
-          find.descendant(
-            of: lastRunSummary,
-            matching: find.textContaining('40:00'),
-          ),
+          find.descendant(of: todayRuns, matching: find.text('40:00')),
           findsOneWidget,
+        );
+        expect(
+          find.descendant(of: todayRuns, matching: find.text('30:00')),
+          findsNothing,
         );
 
         // Historial: de la más reciente a la más antigua, mascota en dos.
@@ -173,8 +183,8 @@ void main() {
         await tapVisible(tester, find.byKey(TrackingKeys.backButton));
         await pumpUntilFound(tester, readyScreen);
 
-        // «Carrera» ya muestra la última carrera.
-        await pumpUntilFound(tester, lastRunSummary);
+        // «Carrera» ya lista la carrera de hoy.
+        await pumpUntilFound(tester, todayRuns);
 
         // El historial se recargó con la carrera nueva y su mascota.
         await openTab(tester, kRoutesPath.historia);

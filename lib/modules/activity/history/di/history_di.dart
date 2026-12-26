@@ -11,9 +11,9 @@ import '../domain/dtos/in/get_run_detail_dto.dart';
 import '../infrastructure/datasources/query_run_history_local_datasource.dart';
 import '../infrastructure/mappers/run_record_mapper.dart';
 import '../infrastructure/repositories/query_run_history_repository.dart';
-import '../presentation/controllers/last_run_controller.dart';
 import '../presentation/controllers/run_detail_controller.dart';
 import '../presentation/controllers/run_history_controller.dart';
+import '../presentation/controllers/today_runs_controller.dart';
 
 void initHistoryDi() {
   //* Dependencies
@@ -70,9 +70,9 @@ void initHistoryDi() {
   sl.registerFactory<RunDetailController>(
     () => RunDetailController(getRunDetail: getRunDetail.execute),
   );
-  sl.registerFactory<LastRunController>(
-    () => LastRunController(
-      getLatestRun: getLatestRun.execute,
+  sl.registerFactory<TodayRunsController>(
+    () => TodayRunsController(
+      getRunHistory: getRunHistory.execute,
       getCurrentTime: sl<GetCurrentTime>(),
     ),
   );
