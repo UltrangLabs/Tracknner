@@ -17,15 +17,15 @@ class FinishRunSessionUseCase
   @override
   Future<RunSession> execute(ActiveRunSession activeSession) async {
     final endedAt = _getCurrentTime().toUtc();
+    final segments = closeTimeline(session: activeSession, endedAt: endedAt);
 
     return RunSession(
       id: activeSession.id,
+      userId: activeSession.userId,
       startedAt: activeSession.startedAt,
       endedAt: endedAt,
-      duration: calculateActiveDuration(
-        segments: closeTimeline(session: activeSession, endedAt: endedAt),
-        now: endedAt,
-      ),
+      duration: calculateActiveDuration(segments: segments, now: endedAt),
+      segments: segments,
     );
   }
 }

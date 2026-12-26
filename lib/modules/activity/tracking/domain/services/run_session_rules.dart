@@ -58,6 +58,22 @@ List<SessionSegment> closeTimeline({
   ];
 }
 
+/// Valida que la hora en que el corredor tocó una acción ([at]) no sea
+/// futura. La hora se captura al tocar el botón para que, si el guardado
+/// falla y el corredor reintenta, la acción conserve su hora original.
+void validateNotInFuture({
+  required DateTime at,
+  required DateTime now,
+  required String field,
+}) {
+  if (at.isAfter(now)) {
+    throw CustomError.badRequest(
+      payload: [(message: 'La hora no puede ser futura', path: field)],
+      path: _errorPath,
+    );
+  }
+}
+
 /// Tiempo activo de la carrera: la suma de los tramos activos, sin pausas.
 /// Un tramo abierto cuenta hasta [now].
 Duration calculateActiveDuration({
@@ -82,6 +98,7 @@ ActiveRunSession _switchSegment({
 
   return ActiveRunSession(
     id: session.id,
+    userId: session.userId,
     segments: [
       ...session.segments.take(session.segments.length - 1),
       session.currentSegment.closeAt(at),

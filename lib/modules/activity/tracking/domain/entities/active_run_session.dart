@@ -6,9 +6,14 @@ import 'session_segment.dart';
 /// último tramo está abierto y define el estado de la carrera.
 class ActiveRunSession {
   final AppUuid id;
+  final AppUuid userId;
   final List<SessionSegment> segments;
 
-  const ActiveRunSession({required this.id, required this.segments});
+  const ActiveRunSession({
+    required this.id,
+    required this.userId,
+    required this.segments,
+  });
 
   DateTime get startedAt => segments.first.startedAt;
 

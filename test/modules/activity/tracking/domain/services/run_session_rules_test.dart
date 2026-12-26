@@ -15,6 +15,7 @@ void main() {
   ActiveRunSession runningSession() {
     return ActiveRunSession(
       id: AppUuid('session-id'),
+      userId: AppUuid('user-id'),
       segments: startTimeline(startedAt),
     );
   }
@@ -145,6 +146,30 @@ void main() {
         () => closeTimeline(
           session: runningSession(),
           endedAt: minutesAfterStart(-1),
+        ),
+        throwsValidationError('endedAt'),
+      );
+    });
+  });
+
+  group('validateNotInFuture', () {
+    test('accepts an instant before or equal to now', () {
+      expect(
+        () => validateNotInFuture(
+          at: minutesAfterStart(5),
+          now: minutesAfterStart(5),
+          field: 'endedAt',
+        ),
+        returnsNormally,
+      );
+    });
+
+    test('rejects an instant after now', () {
+      expect(
+        () => validateNotInFuture(
+          at: minutesAfterStart(6),
+          now: minutesAfterStart(5),
+          field: 'endedAt',
         ),
         throwsValidationError('endedAt'),
       );

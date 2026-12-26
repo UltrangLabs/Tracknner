@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/di/injection_container.dart';
-import 'package:running/core/domain/use_cases/interfaces/structure_use_case.dart';
+import 'package:running/core/domain/types/app_uuid.dart';
 import 'package:running/core/infrastructure/adapters/uuid_adapter.dart';
 import 'package:running/modules/activity/activity_module.dart';
 
@@ -17,7 +17,7 @@ void main() {
 
   group('StartRunSession → FinishRunSession', () {
     test('finishes the same session with a consistent duration', () async {
-      final activeSession = await startRunSession()(const NoParams());
+      final activeSession = await startRunSession()(AppUuid('user-id'));
 
       final session = await finishRunSession()(activeSession);
 
@@ -30,8 +30,8 @@ void main() {
     });
 
     test('starts each session with a different id', () async {
-      final first = await startRunSession()(const NoParams());
-      final second = await startRunSession()(const NoParams());
+      final first = await startRunSession()(AppUuid('user-id'));
+      final second = await startRunSession()(AppUuid('user-id'));
 
       expect(first.id, isNot(second.id));
     });
@@ -39,6 +39,7 @@ void main() {
     test('rejects finishing a session that starts in the future', () async {
       final futureSession = ActiveRunSession(
         id: generateUuidV4(),
+        userId: AppUuid('user-id'),
         segments: startTimeline(
           DateTime.now().toUtc().add(const Duration(hours: 1)),
         ),
