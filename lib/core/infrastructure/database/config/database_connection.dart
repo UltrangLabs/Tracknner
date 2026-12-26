@@ -8,6 +8,7 @@ import '../../adapters/logger_adapter.dart' as log_adapter;
 import '../interfaces/database_migration.dart';
 import '../interfaces/local_db_client.dart';
 import '../migrations/migration_runner.dart';
+import 'sqflite_db_client.dart';
 
 class DatabaseConnection implements LocalDbClient {
   final List<DatabaseMigration> migrations;
@@ -57,12 +58,11 @@ class DatabaseConnection implements LocalDbClient {
     int? limit,
     int? offset,
   }) {
-    return _db.query(
+    return _client.query(
       table,
       distinct: distinct,
       columns: columns,
-      where: conditions?.where,
-      whereArgs: conditions?.whereArgs,
+      conditions: conditions,
       groupBy: groupBy,
       having: having,
       orderBy: orderBy,
@@ -73,16 +73,12 @@ class DatabaseConnection implements LocalDbClient {
 
   @override
   Future<List<DbValues>> rawQuery(String sql, [List<Object?>? arguments]) {
-    return _db.rawQuery(sql, arguments);
+    return _client.rawQuery(sql, arguments);
   }
 
   @override
   Future<int> insert(String table, DbValues values) {
-    return _db.insert(
-      table,
-      values,
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    return _client.insert(table, values);
   }
 
   @override
@@ -91,36 +87,32 @@ class DatabaseConnection implements LocalDbClient {
     DbValues values, {
     DbConditionParams? conditions,
   }) {
-    return _db.update(
-      table,
-      values,
-      where: conditions?.where,
-      whereArgs: conditions?.whereArgs,
-    );
+    return _client.update(table, values, conditions: conditions);
   }
 
   @override
   Future<int> delete(String table, {DbConditionParams? conditions}) {
-    return _db.delete(
-      table,
-      where: conditions?.where,
-      whereArgs: conditions?.whereArgs,
-    );
+    return _client.delete(table, conditions: conditions);
   }
 
   @override
   Future<int> rawInsert(String sql, [List<Object?>? arguments]) {
-    return _db.rawInsert(sql, arguments);
+    return _client.rawInsert(sql, arguments);
   }
 
   @override
   Future<int> rawUpdate(String sql, [List<Object?>? arguments]) {
-    return _db.rawUpdate(sql, arguments);
+    return _client.rawUpdate(sql, arguments);
   }
 
   @override
   Future<int> rawDelete(String sql, [List<Object?>? arguments]) {
-    return _db.rawDelete(sql, arguments);
+    return _client.rawDelete(sql, arguments);
+  }
+
+  @override
+  Future<T> transaction<T>(Future<T> Function(LocalDbClient txn) action) {
+    return _client.transaction(action);
   }
 
   Future<void> disconnect() async {
@@ -150,11 +142,13 @@ class DatabaseConnection implements LocalDbClient {
     return join(documentsDirectory.path, databaseName);
   }
 
-  Database get _db {
-    if (_sqliteInstance == null) {
+  SqfliteDbClient get _client {
+    final Database? db = _sqliteInstance;
+
+    if (db == null) {
       throw Exception('Database not initialized. Call connect() first.');
     }
 
-    return _sqliteInstance!;
+    return SqfliteDbClient(db);
   }
 }

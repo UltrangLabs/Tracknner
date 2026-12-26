@@ -1,6 +1,8 @@
 import '../../../di/injection_container.dart';
 import '../config/database_connection.dart';
 import '../interfaces/local_db_client.dart';
+import '../migrations/activity/create_active_run_session_table_migration.dart';
+import '../migrations/activity/create_run_session_segment_table_migration.dart';
 import '../migrations/activity/create_running_session_table_migration.dart';
 import '../migrations/gamification/create_daily_mission_table_migration.dart';
 import '../migrations/pet/create_pet_table_migration.dart';
@@ -13,6 +15,8 @@ Future<void> initDatabaseDi(String databaseName) async {
       CreatePetTableMigration(),
       CreateDailyMissionTableMigration(),
       CreateRunningSessionTableMigration(),
+      CreateActiveRunSessionTableMigration(),
+      CreateRunSessionSegmentTableMigration(),
     ],
     databaseName: databaseName,
   );

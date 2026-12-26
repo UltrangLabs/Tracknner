@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/errors/codes_error.dart';
 import '../../domain/errors/custom_error.dart';
+import '../../domain/errors/user_error_messages.dart';
+import '../../infrastructure/adapters/logger_adapter.dart' as log_adapter;
 
 typedef ValidationErrorMap = Map<String, String>;
 
@@ -78,8 +80,13 @@ abstract class BaseController<T> extends ChangeNotifier {
       } else {
         setError(error.message);
       }
-    } catch (e) {
-      setError(e.toString());
+    } catch (error, stackTrace) {
+      log_adapter.logRedBold(
+        'Unexpected error in a controller',
+        error,
+        stackTrace,
+      );
+      setError(kUserErrorMessages.unexpected);
     }
   }
 }
