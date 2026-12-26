@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
+import '../../../../../shared/utils/format_elapsed.dart';
 import '../../domain/entities/run_session.dart';
 import '../constants/tracking_constants.dart';
 import '../constants/tracking_keys.dart';
-import '../utils/format_elapsed.dart';
 
 /// Estado mínimo al terminar, mientras nadie más reaccione a la carrera.
 class RunFinishedView extends StatelessWidget {
