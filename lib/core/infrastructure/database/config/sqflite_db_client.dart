@@ -1,6 +1,7 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../domain/errors/custom_error.dart';
+import '../../../domain/errors/error_logger.dart';
 import '../interfaces/local_db_client.dart';
 import 'database_error_translator.dart';
 
@@ -8,8 +9,9 @@ import 'database_error_translator.dart';
 /// transaction, so the same operations work inside and outside of one.
 class SqfliteDbClient implements LocalDbClient {
   final DatabaseExecutor _executor;
+  final ErrorLogger _errorLogger;
 
-  SqfliteDbClient(this._executor);
+  SqfliteDbClient({required this._executor, required this._errorLogger});
 
   @override
   Future<List<DbValues>> query(
@@ -104,7 +106,10 @@ class SqfliteDbClient implements LocalDbClient {
 
     return switch (executor) {
       Database() => _guard(
-        () => executor.transaction((txn) => action(SqfliteDbClient(txn))),
+        () => executor.transaction(
+          (txn) =>
+              action(SqfliteDbClient(executor: txn, errorLogger: _errorLogger)),
+        ),
       ),
       _ => action(this),
     };
@@ -115,8 +120,17 @@ class SqfliteDbClient implements LocalDbClient {
   Future<T> _guard<T>(Future<T> Function() operation) async {
     try {
       return await operation();
-    } on DatabaseException catch (error) {
-      throw translateDatabaseError(error);
+    } on DatabaseException catch (error, stackTrace) {
+      final CustomError customError = translateDatabaseError(error);
+
+      _errorLogger.record(
+        error,
+        stackTrace,
+        source: ErrorSource.database,
+        shownMessage: customError.message,
+      );
+
+      throw customError;
     }
   }
 }

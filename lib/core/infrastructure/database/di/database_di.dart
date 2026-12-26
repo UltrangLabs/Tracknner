@@ -1,4 +1,5 @@
 import '../../../di/injection_container.dart';
+import '../../../domain/errors/error_logger.dart';
 import '../config/database_connection.dart';
 import '../interfaces/local_db_client.dart';
 import '../migrations/activity/create_active_run_session_table_migration.dart';
@@ -8,8 +9,12 @@ import '../migrations/gamification/create_daily_mission_table_migration.dart';
 import '../migrations/pet/create_pet_table_migration.dart';
 import '../migrations/profile/create_user_table_migration.dart';
 
-Future<void> initDatabaseDi(String databaseName) async {
+Future<void> initDatabaseDi({
+  required String databaseName,
+  required ErrorLogger errorLogger,
+}) async {
   final databaseConnection = DatabaseConnection(
+    errorLogger: errorLogger,
     migrations: [
       CreateUserTableMigration(),
       CreatePetTableMigration(),

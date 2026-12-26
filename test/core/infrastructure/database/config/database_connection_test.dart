@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
 import 'package:running/core/domain/errors/custom_error.dart';
+import 'package:running/core/domain/errors/error_logger.dart';
 import 'package:running/core/domain/errors/user_error_messages.dart';
 import 'package:running/core/infrastructure/database/config/database_connection.dart';
 import 'package:running/core/infrastructure/database/interfaces/database_migration.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../../../../helpers/fake_error_logger.dart';
 
 class _CreateItemTableMigration implements DatabaseMigration {
   @override
@@ -18,6 +21,7 @@ class _CreateItemTableMigration implements DatabaseMigration {
 
 void main() {
   late DatabaseConnection connection;
+  late FakeErrorLogger errorLogger;
 
   Future<int> countItems() async {
     final rows = await connection.query('Item');
@@ -26,9 +30,11 @@ void main() {
   }
 
   setUp(() async {
+    errorLogger = FakeErrorLogger();
     connection = DatabaseConnection(
       migrations: [_CreateItemTableMigration()],
       databaseName: inMemoryDatabasePath,
+      errorLogger: errorLogger,
     );
     await connection.initForDesktop();
     await connection.connect();
@@ -54,6 +60,12 @@ void main() {
               ),
         ),
       );
+
+      final record = errorLogger.records.single;
+
+      expect(record.error, isA<DatabaseException>());
+      expect(record.source, ErrorSource.database);
+      expect(record.shownMessage, kUserErrorMessages.storage);
     });
 
     test('keeps a CustomError thrown inside a transaction', () async {
@@ -72,6 +84,7 @@ void main() {
       );
 
       expect(await countItems(), 0);
+      expect(errorLogger.records, isEmpty);
     });
   });
 

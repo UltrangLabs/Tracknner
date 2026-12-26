@@ -2,7 +2,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../domain/errors/custom_error.dart';
 import '../../../domain/errors/user_error_messages.dart';
-import '../../adapters/logger_adapter.dart' as log_adapter;
 
 const String _errorPath = 'core.infrastructure.database';
 
@@ -10,11 +9,9 @@ const String _errorPath = 'core.infrastructure.database';
 const int _sqliteFull = 13;
 
 /// Traduce un error del driver a un [CustomError] con un mensaje seguro para
-/// el usuario. El error original, que puede contener SQL y datos, solo se
-/// registra en el log de depuración.
+/// el usuario. No registra nada: el error original, que puede contener SQL y
+/// datos, lo registra quien lo atrapa con un `ErrorLogger`.
 CustomError translateDatabaseError(DatabaseException error) {
-  log_adapter.logRedBold('Database operation failed', error);
-
   return CustomError.internalServer(
     message: databaseErrorMessage(error.getResultCode()),
     path: _errorPath,

@@ -3,21 +3,45 @@ import 'package:go_router/go_router.dart';
 
 import 'app/di/app_di.dart';
 import 'app/router/app_router.dart';
+import 'core/domain/errors/error_logger.dart';
+import 'core/infrastructure/adapters/error_logger_adapter.dart';
 import 'core/infrastructure/adapters/logger_adapter.dart' as logger_adapter;
 import 'core/infrastructure/config/app_envs.dart';
+import 'core/infrastructure/errors/global_error_handler.dart';
 import 'dev_tools/seeders/dev_seeder.dart';
 import 'shared/theme/app_theme.dart';
+import 'shared/widgets/app_error_fallback.dart';
+import 'shared/widgets/startup_error_app.dart';
 
-void main() async {
-  AppEnvs.validateRequired();
-
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  logger_adapter.logCyanBold('Starting application...');
-  await initAppDependencies(AppEnvs.databaseName);
-  await runDevSeeder();
+  final ErrorLogger errorLogger = ErrorLoggerAdapter();
+  installGlobalErrorHandler(
+    logger: errorLogger,
+    fallbackBuilder: (_) => const AppErrorFallback(),
+  );
 
-  runApp(MyApp(router: createAppRouter()));
+  await _startApp(errorLogger);
+}
+
+/// Arranca la app. Si falla (p. ej. la base no abre), registra el error y
+/// muestra una pantalla que permite reintentar, en lugar de cerrarse.
+Future<void> _startApp(ErrorLogger errorLogger) async {
+  try {
+    AppEnvs.validateRequired();
+
+    logger_adapter.logCyanBold('Starting application...');
+    await initAppDependencies(AppEnvs.databaseName, errorLogger: errorLogger);
+    await runDevSeeder();
+
+    runApp(MyApp(router: createAppRouter()));
+  } catch (error, stackTrace) {
+    errorLogger.record(error, stackTrace, source: ErrorSource.startup);
+    await resetAppDependencies();
+
+    runApp(StartupErrorApp(onRetry: () => _startApp(errorLogger)));
+  }
 }
 
 class MyApp extends StatelessWidget {

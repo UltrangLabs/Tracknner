@@ -4,6 +4,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_common_ffi.dart';
 
+import '../../../domain/errors/error_logger.dart';
 import '../../adapters/logger_adapter.dart' as log_adapter;
 import '../interfaces/database_migration.dart';
 import '../interfaces/local_db_client.dart';
@@ -13,10 +14,15 @@ import 'sqflite_db_client.dart';
 class DatabaseConnection implements LocalDbClient {
   final List<DatabaseMigration> migrations;
   final String databaseName;
+  final ErrorLogger _errorLogger;
 
   Database? _sqliteInstance;
 
-  DatabaseConnection({required this.migrations, required this.databaseName});
+  DatabaseConnection({
+    required this.migrations,
+    required this.databaseName,
+    required this._errorLogger,
+  });
 
   Future<void> initForDesktop() async {
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
@@ -149,6 +155,6 @@ class DatabaseConnection implements LocalDbClient {
       throw Exception('Database not initialized. Call connect() first.');
     }
 
-    return SqfliteDbClient(db);
+    return SqfliteDbClient(executor: db, errorLogger: _errorLogger);
   }
 }
