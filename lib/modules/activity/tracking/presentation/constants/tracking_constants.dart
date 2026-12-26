@@ -14,8 +14,10 @@ const kTrackingStrings = (
   slideNowLabel: 'Desliza para desbloquear',
   retryLabel: 'Reintentar',
   finishedTitle: 'Carrera finalizada',
+  finishedSubtitle: 'Tu carrera quedó guardada',
   backLabel: 'Volver',
   holdHint: 'Mantén presionado',
+  retryHint: 'Vuelve a intentar la última acción',
 );
 
 // How long each control must be held before it acts
@@ -35,4 +37,13 @@ const kTrackingDimensions = (
   unlockThreshold: 0.85,
   holdRingWidth: 4.0,
   slideTrackHeight: 64.0,
+  timerLetterSpacing: -2.0,
+  elapsedLabelLetterSpacing: 2.0,
+  chipRadius: 20.0,
+  bannerRadius: 16.0,
+  bannerBorderWidth: 1.0,
+  finishedIconSize: 56.0,
 );
+
+// Refresh rate of the live timer
+const kTrackingDurations = (timerTick: Duration(seconds: 1));
