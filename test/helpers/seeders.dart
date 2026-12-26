@@ -1,6 +1,8 @@
 import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/infrastructure/adapters/uuid_adapter.dart';
 import 'package:running/core/infrastructure/database/interfaces/local_db_client.dart';
+import 'package:running/dev_tools/seeders/primitives/activity/seed_run_session.dart';
+import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/pet/pet_core/infrastructure/mappers/pet_mapper.dart';
 import 'package:running/modules/pet/pet_module.dart';
 import 'package:running/modules/profile/account/domain/entities/user_entity.dart';
@@ -53,4 +55,22 @@ Future<Pet> seedPet({
   );
 
   return pet;
+}
+
+/// Una carrera ya finalizada, con el mismo formato que una real. Con
+/// [pausedDuration], corre la mitad, pausa y corre el resto.
+Future<RunSession> seedRunSession({
+  required User owner,
+  required DateTime startedAt,
+  required Duration activeDuration,
+  Duration pausedDuration = Duration.zero,
+  int earnedCoins = 0,
+}) {
+  return seedDevRunSession(
+    owner: owner,
+    startedAt: startedAt,
+    activeDuration: activeDuration,
+    pausedDuration: pausedDuration,
+    earnedCoins: earnedCoins,
+  );
 }

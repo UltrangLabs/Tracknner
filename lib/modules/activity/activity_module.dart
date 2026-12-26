@@ -1,6 +1,12 @@
 // 🚪 API Pública del módulo Activity
+import 'history/di/history_di.dart';
 import 'tracking/di/tracking_di.dart';
 
+export 'history/application/use_cases/get_latest_run_use_case.dart';
+export 'history/application/use_cases/get_run_detail_use_case.dart';
+export 'history/application/use_cases/get_run_history_use_case.dart';
+export 'history/domain/dtos/in/get_run_detail_dto.dart';
+export 'history/domain/entities/run_record.dart';
 export 'tracking/application/use_cases/finish_run_session_use_case.dart';
 export 'tracking/application/use_cases/get_active_run_session_use_case.dart';
 export 'tracking/application/use_cases/pause_run_session_use_case.dart';
@@ -31,4 +37,5 @@ export 'tracking/presentation/screens/run_ready_screen.dart';
 /// Registra en `sl` las features del módulo.
 void registerActivityModule() {
   initTrackingDi();
+  initHistoryDi();
 }

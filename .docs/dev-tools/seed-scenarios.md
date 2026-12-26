@@ -28,8 +28,19 @@ También hay un launcher por escenario en VS Code: `🌱 Seed: <id>`.
 
 ---
 
+## Historial de carreras (#38)
+
+Un usuario con su mascota y carreras ya finalizadas. Cada carrera con pausa corre la mitad de su tiempo, pausa y corre el resto.
+
+| Escenario | Estado inicial | Qué permite probar | Comando |
+|---|---|---|---|
+| `run-history.several-runs` | 5 carreras de las últimas horas hasta hace una semana, con pausas y monedas distintas | Lista del historial, orden y detalle | `make dev SCENARIO=run-history.several-runs` |
+| `run-history.latest-today` | Una carrera de 25:00 de hace 2 h | Línea «Última carrera» de la pestaña «Carrera» | `make dev SCENARIO=run-history.latest-today` |
+
+---
+
 ## Agregar un escenario
 
-1. Crearlo en `lib/dev_tools/seeders/scenarios/<módulo>/<feature>/<tema>_scenarios.dart` (p. ej. `scenarios/pet/pet_core/pet_progression_scenarios.dart`), con ID `<tema>.<escenario>`, su `ticket` y su `description`. Para insertar datos usa las primitivas de `lib/dev_tools/seeders/primitives/<módulo>/` (`profile/seed_user.dart`, `pet/seed_pet.dart`); si falta una, agrégala ahí. Pueden importar mappers internos del módulo (excepción de la regla 6).
+1. Crearlo en `lib/dev_tools/seeders/scenarios/<módulo>/<feature>/<tema>_scenarios.dart` (p. ej. `scenarios/pet/pet_core/pet_progression_scenarios.dart`), con ID `<tema>.<escenario>`, su `ticket` y su `description`. Para insertar datos usa las primitivas de `lib/dev_tools/seeders/primitives/<módulo>/` (`profile/seed_user.dart`, `pet/seed_pet.dart`, `activity/seed_run_session.dart`); si falta una, agrégala ahí. Pueden importar mappers internos del módulo (excepción de la regla 6).
 2. Registrarlo en `lib/dev_tools/seeders/dev_scenarios_registry.dart`.
 3. Agregar su launcher en `.vscode/launch.json` y su fila en este archivo.

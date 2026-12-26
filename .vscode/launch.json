@@ -79,6 +79,26 @@
       ]
     },
     {
+      "name": "🌱 Seed: run-history.several-runs",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=run-history.several-runs"
+      ]
+    },
+    {
+      "name": "🌱 Seed: run-history.latest-today",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define-from-file=.env.dev",
+        "--dart-define=SEED_SCENARIO=run-history.latest-today"
+      ]
+    },
+    {
       "name": "🧪 Tracknner (Unit Tests)",
       "request": "launch",
       "type": "dart",
