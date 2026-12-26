@@ -16,3 +16,6 @@ const kRunCompanionDurations = (
   bounce: Duration(milliseconds: 350),
   celebration: Duration(milliseconds: 600),
 );
+
+// Small pet shown on the runs of the history
+const kRunPetBadgeDimensions = (avatarSize: 48.0, nameFontSize: 12.0);
