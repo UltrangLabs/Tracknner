@@ -1,32 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../../../../shared/theme/app_theme.dart';
-import '../../domain/dtos/in/create_user_dto.dart';
-import '../constants/profile_constants.dart';
-import '../constants/profile_keys.dart';
-import '../controllers/profile_controller.dart';
-import 'pet_carousel_banner.dart';
+import '../../../modules/pet/pet_module.dart';
+import '../../../modules/profile/profile_module.dart';
+import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_theme.dart';
+import '../constants/onboarding_constants.dart';
+import '../constants/onboarding_keys.dart';
+import '../controllers/onboarding_controller.dart';
 
-class UserForm extends StatefulWidget {
-  final ProfileController controller;
-  final VoidCallback? onSuccess;
+/// Formulario de alta: une el selector de mascota (`pet`) y el campo de
+/// nombre (`profile`), y delega el registro en [OnboardingController].
+class OnboardingForm extends StatefulWidget {
+  final VoidCallback onCompleted;
 
-  const UserForm({super.key, required this.controller, this.onSuccess});
+  const OnboardingForm({super.key, required this.onCompleted});
 
   @override
-  State<UserForm> createState() => _UserFormState();
+  State<OnboardingForm> createState() => _OnboardingFormState();
 }
 
-class _UserFormState extends State<UserForm> {
+class _OnboardingFormState extends State<OnboardingForm> {
   static final BorderRadius _cardRadius = BorderRadius.all(
-    Radius.circular(kUserFormDimensions.cardRadius),
+    Radius.circular(kOnboardingFormDimensions.cardRadius),
   );
 
   static final List<BoxShadow> _cardShadow = [
     BoxShadow(
       color: cardShadowColor,
-      blurRadius: kDailyMissionCardDimensions.shadowBlurRadius,
-      offset: Offset(0, kDailyMissionCardDimensions.shadowOffsetY),
+      blurRadius: kOnboardingFormDimensions.shadowBlurRadius,
+      offset: Offset(0, kOnboardingFormDimensions.shadowOffsetY),
     ),
   ];
 
@@ -37,93 +40,75 @@ class _UserFormState extends State<UserForm> {
     border: const Border.fromBorderSide(BorderSide(color: navBorderColor)),
   );
 
+  static const TextStyle _errorStyle = TextStyle(
+    color: inputErrorColor,
+    fontSize: 13.0,
+    fontWeight: FontWeight.w600,
+  );
+
   final TextEditingController _nameController = TextEditingController();
   final FocusNode _nameFocusNode = FocusNode();
 
-  String _selectedPetImage = kAvailablePets.first.imagePath;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_onControllerChanged);
-  }
-
   @override
   void dispose() {
-    widget.controller.removeListener(_onControllerChanged);
     _nameController.dispose();
     _nameFocusNode.dispose();
     super.dispose();
   }
 
-  void _onControllerChanged() {
-    setState(() {});
-  }
-
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller;
+    final controller = context.watch<OnboardingController>();
 
     return Container(
-      padding: EdgeInsets.all(kUserFormDimensions.cardPadding),
+      padding: EdgeInsets.all(kOnboardingFormDimensions.cardPadding),
       decoration: _cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           const _FormHeader(),
-          SizedBox(height: kProfileLayoutDimensions.spacingDefault),
+          SizedBox(height: kAppSpacing.spacingDefault),
           PetCarouselBanner(
-            selectedPetImage: _selectedPetImage,
-            onPetSelected: _onPetSelected,
+            selectedPetImage: controller.chosenPet.imagePath,
+            onPetSelected: controller.choosePet,
           ),
-          SizedBox(height: kProfileLayoutDimensions.spacingMedium),
+          SizedBox(height: kAppSpacing.spacingMedium),
           if (controller.errorMessage != null) ...[
             Text(
               controller.errorMessage!,
-              key: ProfileKeys.userFormError,
-              style: const TextStyle(
-                color: inputErrorColor,
-                fontSize: 13.0,
-                fontWeight: FontWeight.w600,
-              ),
+              key: OnboardingKeys.error,
+              style: _errorStyle,
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: kProfileLayoutDimensions.spacingTiny),
+            SizedBox(height: kAppSpacing.spacingTiny),
           ],
-          _NameInputField(
+          UserNameField(
             controller: _nameController,
             focusNode: _nameFocusNode,
             errorText: controller.validationErrors[CreateUserDto.nameKey],
             onChanged: (_) => controller.clearFieldError(CreateUserDto.nameKey),
           ),
-          SizedBox(height: kProfileLayoutDimensions.spacingMedium),
+          SizedBox(height: kAppSpacing.spacingMedium),
           _SubmitButton(
             isLoading: controller.isLoading,
-            onPressed: controller.isLoading ? null : _onSubmit,
+            onPressed: controller.isLoading
+                ? null
+                : () => _onSubmit(controller),
           ),
         ],
       ),
     );
   }
 
-  void _onPetSelected(String petImagePath) {
-    setState(() {
-      _selectedPetImage = petImagePath;
-    });
-  }
-
-  Future<void> _onSubmit() async {
+  Future<void> _onSubmit(OnboardingController controller) async {
     _nameFocusNode.unfocus();
-    widget.controller.choosePet(_selectedPetImage);
 
-    await widget.controller.createUser({
-      CreateUserDto.nameKey: _nameController.text.trim(),
-    });
+    await controller.submit(userName: _nameController.text.trim());
 
-    if (widget.controller.data != null && mounted) {
-      widget.onSuccess?.call();
+    if (controller.data != null && mounted) {
       Navigator.of(context, rootNavigator: true).pop();
+      widget.onCompleted();
     }
   }
 }
@@ -148,111 +133,9 @@ class _FormHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(kUserFormStrings.formTitle, style: _titleStyle),
-        SizedBox(height: kProfileLayoutDimensions.spacingMicro),
-        Text(kUserFormStrings.formSubtitle, style: _subtitleStyle),
-      ],
-    );
-  }
-}
-
-class _NameInputField extends StatelessWidget {
-  static final BorderRadius _inputRadius = BorderRadius.all(
-    Radius.circular(kUserFormDimensions.inputBorderRadius),
-  );
-
-  static final OutlineInputBorder _enabledBorder = OutlineInputBorder(
-    borderRadius: _inputRadius,
-    borderSide: BorderSide(
-      color: inputBorderColor,
-      width: kUserFormDimensions.inputBorderWidth,
-    ),
-  );
-
-  static final OutlineInputBorder _focusedBorder = OutlineInputBorder(
-    borderRadius: _inputRadius,
-    borderSide: BorderSide(
-      color: primaryColor,
-      width: kUserFormDimensions.inputBorderWidth,
-    ),
-  );
-
-  static final OutlineInputBorder _errorBorder = OutlineInputBorder(
-    borderRadius: _inputRadius,
-    borderSide: BorderSide(
-      color: inputErrorColor,
-      width: kUserFormDimensions.inputBorderWidth,
-    ),
-  );
-
-  static const TextStyle _labelStyle = TextStyle(
-    fontSize: 14.0,
-    fontWeight: FontWeight.w600,
-    color: textPrimaryColor,
-  );
-
-  static const TextStyle _hintStyle = TextStyle(
-    fontSize: 14.0,
-    color: navInactiveColor,
-  );
-
-  static const TextStyle _helperStyle = TextStyle(
-    fontSize: 12.0,
-    color: textSecondaryColor,
-  );
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final String? errorText;
-  final ValueChanged<String>? onChanged;
-
-  const _NameInputField({
-    required this.controller,
-    required this.focusNode,
-    this.errorText,
-    this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(kUserFormStrings.nameLabel, style: _labelStyle),
-        SizedBox(height: kProfileLayoutDimensions.spacingTiny),
-        TextField(
-          key: ProfileKeys.userFormNameField,
-          controller: controller,
-          focusNode: focusNode,
-          onChanged: onChanged,
-          style: const TextStyle(
-            fontSize: 15.0,
-            color: textPrimaryColor,
-            fontWeight: FontWeight.w500,
-          ),
-          decoration: InputDecoration(
-            hintText: kUserFormStrings.nameHint,
-            hintStyle: _hintStyle,
-            helperText: errorText == null ? kUserFormStrings.nameHelper : null,
-            helperStyle: _helperStyle,
-            errorText: errorText,
-            prefixIcon: Icon(
-              Icons.person_outline_rounded,
-              color: primaryColor,
-              size: kUserFormDimensions.inputIconSize,
-            ),
-            filled: true,
-            fillColor: whiteColor,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: kUserFormDimensions.inputContentPaddingHorizontal,
-              vertical: kUserFormDimensions.inputContentPaddingVertical,
-            ),
-            enabledBorder: _enabledBorder,
-            focusedBorder: _focusedBorder,
-            errorBorder: _errorBorder,
-            focusedErrorBorder: _errorBorder,
-          ),
-        ),
+        Text(kOnboardingStrings.formTitle, style: _titleStyle),
+        SizedBox(height: kAppSpacing.spacingMicro),
+        Text(kOnboardingStrings.formSubtitle, style: _subtitleStyle),
       ],
     );
   }
@@ -260,7 +143,7 @@ class _NameInputField extends StatelessWidget {
 
 class _SubmitButton extends StatelessWidget {
   static final BorderRadius _buttonRadius = BorderRadius.all(
-    Radius.circular(kUserFormDimensions.submitButtonRadius),
+    Radius.circular(kOnboardingFormDimensions.submitButtonRadius),
   );
 
   static const TextStyle _buttonTextStyle = TextStyle(
@@ -277,10 +160,10 @@ class _SubmitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: kUserFormDimensions.submitButtonHeight,
+      height: kOnboardingFormDimensions.submitButtonHeight,
       width: double.infinity,
       child: ElevatedButton(
-        key: ProfileKeys.userFormSubmitButton,
+        key: OnboardingKeys.submitButton,
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
           foregroundColor: whiteColor,
@@ -297,7 +180,10 @@ class _SubmitButton extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation<Color>(whiteColor),
                 ),
               )
-            : Text(kUserFormStrings.submitButtonText, style: _buttonTextStyle),
+            : Text(
+                kOnboardingStrings.submitButtonText,
+                style: _buttonTextStyle,
+              ),
       ),
     );
   }

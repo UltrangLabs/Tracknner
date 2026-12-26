@@ -5,7 +5,6 @@ import 'package:running/modules/pet/pet_core/infrastructure/mappers/pet_mapper.d
 import 'package:running/modules/pet/pet_module.dart';
 import 'package:running/modules/profile/account/domain/entities/user_entity.dart';
 import 'package:running/modules/profile/account/infrastructure/mappers/user_mapper.dart';
-import 'package:running/modules/profile/account/presentation/constants/profile_constants.dart';
 
 const String _userTable = 'User';
 const String _petTable = 'Pet';

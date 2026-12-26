@@ -1,19 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:running/app/home/constants/home_keys.dart';
 import 'package:running/modules/pet/pet_module.dart';
-import 'package:running/modules/profile/account/domain/entities/user_entity.dart';
-import 'package:running/modules/profile/account/presentation/constants/profile_constants.dart';
-import 'package:running/modules/profile/account/presentation/constants/profile_keys.dart';
+import 'package:running/modules/profile/profile_module.dart';
 
-import '../../../../test/helpers/database_reader.dart';
-import '../../../../test/helpers/seeders.dart';
-import '../../../helpers/pump_helpers.dart';
-import '../../../helpers/test_app.dart';
+import '../../../test/helpers/database_reader.dart';
+import '../../../test/helpers/seeders.dart';
+import '../../helpers/pump_helpers.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   useIntegrationTestApp();
 
-  final nameField = find.byKey(ProfileKeys.userFormNameField);
-  final profileContent = find.byKey(ProfileKeys.myProfileContent);
+  final nameField = find.byKey(AccountKeys.userNameField);
+  final profileContent = find.byKey(HomeKeys.content);
 
   group('Usuario que vuelve', () {
     testWidgets('carga el perfil directo sin duplicar la mascota', (

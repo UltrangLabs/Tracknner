@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
-import '../constants/profile_constants.dart';
-import '../constants/profile_keys.dart';
+import '../constants/pet_constants.dart';
+import '../constants/pet_keys.dart';
+import '../constants/pet_options.dart';
 
 class PetCarouselBanner extends StatefulWidget {
   final String selectedPetImage;
@@ -25,7 +27,7 @@ class _PetCarouselBannerState extends State<PetCarouselBanner> {
   );
 
   static final BorderRadius _cardRadius = BorderRadius.all(
-    Radius.circular(kUserFormDimensions.cardRadius),
+    Radius.circular(kPetCarouselDimensions.bannerRadius),
   );
 
   static final BoxDecoration _bannerDecoration = BoxDecoration(
@@ -66,26 +68,22 @@ class _PetCarouselBannerState extends State<PetCarouselBanner> {
 
     return Container(
       decoration: _bannerDecoration,
-      padding: EdgeInsets.symmetric(
-        vertical: kProfileLayoutDimensions.spacingDefault,
-      ),
+      padding: EdgeInsets.symmetric(vertical: kAppSpacing.spacingDefault),
       child: Column(
         children: [
           _CarouselPetInfo(pet: currentPet),
-          SizedBox(height: kProfileLayoutDimensions.spacingSmall),
+          SizedBox(height: kAppSpacing.spacingSmall),
           SizedBox(
             height: kPetCarouselDimensions.stageHeight,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(
-                    left: kProfileLayoutDimensions.spacingSmall,
-                  ),
+                  padding: EdgeInsets.only(left: kAppSpacing.spacingSmall),
                   child: _NavigationArrowButton(
-                    key: ProfileKeys.userFormPreviousPetButton,
+                    key: PetKeys.previousPetButton,
                     icon: Icons.chevron_left_rounded,
-                    tooltip: kUserFormStrings.previousPetTooltip,
+                    tooltip: kPetStrings.previousPetTooltip,
                     onPressed: _onPrevious,
                   ),
                 ),
@@ -102,20 +100,18 @@ class _PetCarouselBannerState extends State<PetCarouselBanner> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.only(
-                    right: kProfileLayoutDimensions.spacingSmall,
-                  ),
+                  padding: EdgeInsets.only(right: kAppSpacing.spacingSmall),
                   child: _NavigationArrowButton(
-                    key: ProfileKeys.userFormNextPetButton,
+                    key: PetKeys.nextPetButton,
                     icon: Icons.chevron_right_rounded,
-                    tooltip: kUserFormStrings.nextPetTooltip,
+                    tooltip: kPetStrings.nextPetTooltip,
                     onPressed: _onNext,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: kProfileLayoutDimensions.spacingSmall),
+          SizedBox(height: kAppSpacing.spacingSmall),
           _CarouselIndicators(
             currentIndex: _currentRealIndex,
             itemCount: kAvailablePets.length,
@@ -190,11 +186,11 @@ class _CarouselPetInfo extends StatelessWidget {
             vertical: kPetCarouselDimensions.badgePaddingVertical,
           ),
           decoration: _badgeDecoration,
-          child: Text(kUserFormStrings.selectedBadgeText, style: _badgeStyle),
+          child: Text(kPetStrings.selectedBadgeText, style: _badgeStyle),
         ),
-        SizedBox(height: kProfileLayoutDimensions.spacingTiny),
+        SizedBox(height: kAppSpacing.spacingTiny),
         Text(pet.name, style: _petNameStyle),
-        SizedBox(height: kProfileLayoutDimensions.spacingMicro),
+        SizedBox(height: kAppSpacing.spacingMicro),
         Text(pet.breed, style: _petBreedStyle),
       ],
     );

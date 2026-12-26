@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
-import '../constants/profile_constants.dart';
+import '../constants/pet_constants.dart';
 
 class PetProgressSection extends StatelessWidget {
   final int level;
@@ -22,13 +23,13 @@ class PetProgressSection extends StatelessWidget {
     return Column(
       children: [
         _LevelBadge(level: level),
-        SizedBox(height: kProfileLayoutDimensions.spacingCompact),
+        SizedBox(height: kAppSpacing.spacingCompact),
         _XpProgressBar(
           experience: experience,
           requiredExperience: requiredExperience,
           isMaxLevel: isMaxLevel,
         ),
-        SizedBox(height: kProfileLayoutDimensions.spacingDefault),
+        SizedBox(height: kAppSpacing.spacingDefault),
         const _FeedActionButton(),
       ],
     );
@@ -76,10 +77,8 @@ class _LevelBadge extends StatelessWidget {
           decoration: _badgeDecoration,
           child: Text(levelLabelFor(level), style: _levelTextStyle),
         ),
-        SizedBox(width: kProfileLayoutDimensions.spacingTiny),
-        Flexible(
-          child: Text(kProfileStrings.levelTitle, style: _labelTextStyle),
-        ),
+        SizedBox(width: kAppSpacing.spacingTiny),
+        Flexible(child: Text(kPetStrings.levelTitle, style: _labelTextStyle)),
       ],
     );
   }
@@ -116,7 +115,7 @@ class _XpProgressBar extends StatelessWidget {
   });
 
   String get _valueLabel => isMaxLevel
-      ? kProfileStrings.maxLevelLabel
+      ? kPetStrings.maxLevelLabel
       : experienceLabel(experience: experience, goal: requiredExperience);
 
   // Limitado a [0, 1]: una mascota creada con la fórmula anterior puede tener
@@ -132,11 +131,11 @@ class _XpProgressBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(kProfileStrings.xpTitle, style: _xpTitleStyle),
+            Text(kPetStrings.xpTitle, style: _xpTitleStyle),
             Text(_valueLabel, style: _xpValueStyle),
           ],
         ),
-        SizedBox(height: kProfileLayoutDimensions.spacingTiny),
+        SizedBox(height: kAppSpacing.spacingTiny),
         ClipRRect(
           borderRadius: _barRadius,
           child: LinearProgressIndicator(
@@ -199,21 +198,21 @@ class _FeedActionButton extends StatelessWidget {
             color: tertiaryColor,
             size: kPetProgressDimensions.feedActionIconSize,
           ),
-          SizedBox(width: kProfileLayoutDimensions.spacingTiny),
-          Text(kProfileStrings.feedButtonTitle, style: _actionTextStyle),
-          SizedBox(width: kProfileLayoutDimensions.spacingTiny),
+          SizedBox(width: kAppSpacing.spacingTiny),
+          Text(kPetStrings.feedButtonTitle, style: _actionTextStyle),
+          SizedBox(width: kAppSpacing.spacingTiny),
           Text(
-            kProfileStrings.bulletSeparator,
+            kPetStrings.bulletSeparator,
             style: const TextStyle(color: textSecondaryColor),
           ),
-          SizedBox(width: kProfileLayoutDimensions.spacingTiny),
+          SizedBox(width: kAppSpacing.spacingTiny),
           Icon(
             Icons.monetization_on_rounded,
             color: primaryColor,
             size: kPetProgressDimensions.feedCoinIconSize,
           ),
-          SizedBox(width: kProfileLayoutDimensions.spacingMicro),
-          Text(kProfileStrings.feedCost, style: _costTextStyle),
+          SizedBox(width: kAppSpacing.spacingMicro),
+          Text(kPetStrings.feedCost, style: _costTextStyle),
         ],
       ),
     );

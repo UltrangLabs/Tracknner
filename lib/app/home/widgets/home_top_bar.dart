@@ -1,23 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../shared/theme/app_theme.dart';
-import '../constants/profile_constants.dart';
+import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_theme.dart';
+import '../constants/home_constants.dart';
 
-class ProfileTopBar extends StatelessWidget {
-  static final double _logoSize = kProfileTopBarDimensions.logoSize;
-  static final double _iconSize = kProfileTopBarDimensions.logoIconSize;
-  static final double _coinIconSize = kProfileTopBarDimensions.coinIconSize;
+/// Barra superior del inicio: logo de la app y un espacio a la derecha
+/// ([trailing]) que llena otro módulo, p. ej. el saldo de `profile/wallet`.
+class HomeTopBar extends StatelessWidget {
+  static final double _logoSize = kHomeTopBarDimensions.logoSize;
+  static final double _iconSize = kHomeTopBarDimensions.logoIconSize;
 
-  static final EdgeInsets _coinPadding = EdgeInsets.symmetric(
-    horizontal: kProfileTopBarDimensions.coinHorizontalPadding,
-    vertical: kProfileTopBarDimensions.coinVerticalPadding,
-  );
-
-  static const BorderRadius _logoRadius = BorderRadius.all(
-    Radius.circular(10.0),
-  );
-  static const BorderRadius _coinRadius = BorderRadius.all(
-    Radius.circular(20.0),
+  static final BorderRadius _logoRadius = BorderRadius.all(
+    Radius.circular(kHomeTopBarDimensions.logoRadius),
   );
 
   static const TextStyle _logoTextStyle = TextStyle(
@@ -26,26 +20,14 @@ class ProfileTopBar extends StatelessWidget {
     color: textPrimaryColor,
   );
 
-  static const TextStyle _coinTextStyle = TextStyle(
-    fontSize: 14.0,
-    fontWeight: FontWeight.bold,
-    color: textPrimaryColor,
-  );
-
-  static const BoxDecoration _logoDecoration = BoxDecoration(
+  static final BoxDecoration _logoDecoration = BoxDecoration(
     color: primaryColor,
     borderRadius: _logoRadius,
   );
 
-  static const BoxDecoration _coinDecoration = BoxDecoration(
-    color: whiteColor,
-    borderRadius: _coinRadius,
-    border: Border.fromBorderSide(BorderSide(color: navBorderColor)),
-  );
+  final Widget trailing;
 
-  final int coins;
-
-  const ProfileTopBar({super.key, required this.coins});
+  const HomeTopBar({super.key, required this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +44,7 @@ class ProfileTopBar extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: _logoRadius,
                   child: Image.asset(
-                    kProfileStrings.appLogoPath,
+                    kHomeStrings.appLogoPath,
                     width: _iconSize,
                     height: _iconSize,
                     fit: BoxFit.cover,
@@ -70,26 +52,11 @@ class ProfileTopBar extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: kProfileLayoutDimensions.spacingGap),
-            Text(kProfileStrings.appName, style: _logoTextStyle),
+            SizedBox(width: kAppSpacing.spacingGap),
+            Text(kHomeStrings.appName, style: _logoTextStyle),
           ],
         ),
-        Container(
-          padding: _coinPadding,
-          decoration: _coinDecoration,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.monetization_on_rounded,
-                color: primaryColor,
-                size: _coinIconSize,
-              ),
-              SizedBox(width: kProfileLayoutDimensions.spacingInline),
-              Text('$coins', style: _coinTextStyle),
-            ],
-          ),
-        ),
+        trailing,
       ],
     );
   }

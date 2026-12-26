@@ -2,52 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../../app/router/constants/routes_path_constant.dart';
-import '../../../../../core/di/injection_container.dart';
-import '../../../../../shared/theme/app_theme.dart';
-import '../../../../../shared/widgets/window_modal.dart';
-import '../../../../gamification/gamification_module.dart';
-import '../../../../pet/pet_module.dart';
-import '../../domain/entities/user_entity.dart';
-import '../constants/profile_constants.dart';
-import '../constants/profile_keys.dart';
-import '../controllers/profile_controller.dart';
-import '../widgets/daily_mission_card.dart';
-import '../widgets/pet_avatar.dart';
-import '../widgets/pet_progress_section.dart';
-import '../widgets/profile_top_bar.dart';
-import '../widgets/user_form.dart';
+import '../../core/di/injection_container.dart';
+import '../../modules/gamification/gamification_module.dart';
+import '../../modules/pet/pet_module.dart';
+import '../../modules/profile/profile_module.dart';
+import '../../shared/theme/app_spacing.dart';
+import '../../shared/theme/app_theme.dart';
+import '../../shared/widgets/window_modal.dart';
+import '../onboarding/controllers/onboarding_controller.dart';
+import '../onboarding/widgets/onboarding_form.dart';
+import '../router/constants/routes_path_constant.dart';
+import 'constants/home_constants.dart';
+import 'constants/home_keys.dart';
+import 'controllers/home_controller.dart';
+import 'widgets/home_top_bar.dart';
 
-class MyProfileScreen extends StatelessWidget {
-  const MyProfileScreen({super.key});
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<ProfileController>(
+    return ChangeNotifierProvider<HomeController>(
       create: _createController,
       child: const Scaffold(
         backgroundColor: surfaceBackgroundColor,
-        body: SafeArea(child: _ProfileBody()),
+        body: SafeArea(child: _HomeBody()),
       ),
     );
   }
 
-  ProfileController _createController(BuildContext context) {
-    final controller = sl<ProfileController>();
+  HomeController _createController(BuildContext context) {
+    final controller = sl<HomeController>();
 
-    Future<void>.microtask(controller.checkExistingAccount);
+    Future<void>.microtask(controller.load);
     return controller;
   }
 }
 
-class _ProfileBody extends StatefulWidget {
-  const _ProfileBody();
+class _HomeBody extends StatefulWidget {
+  const _HomeBody();
 
   @override
-  State<_ProfileBody> createState() => _ProfileBodyState();
+  State<_HomeBody> createState() => _HomeBodyState();
 }
 
-class _ProfileBodyState extends State<_ProfileBody> {
+class _HomeBodyState extends State<_HomeBody> {
   static const double _modalWidth = 360.0;
   static const double _modalHeight = 640.0;
 
@@ -56,40 +55,30 @@ class _ProfileBodyState extends State<_ProfileBody> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<ProfileController>();
+    final controller = context.watch<HomeController>();
 
     if (controller.isLoading || !controller.hasCheckedAccount) {
       return const Center(
-        key: ProfileKeys.myProfileLoading,
+        key: HomeKeys.loading,
         child: CircularProgressIndicator(color: primaryColor),
       );
     }
 
     if (controller.errorMessage != null) {
-      return _ProfileError(
-        key: ProfileKeys.myProfileError,
-        message: controller.errorMessage!,
-      );
+      return _HomeError(key: HomeKeys.error, message: controller.errorMessage!);
     }
 
-    final user = controller.data;
-    final pet = controller.pet;
-    final mission = controller.mission;
+    final data = controller.data;
 
-    if (user == null || pet == null || mission == null) {
-      _scheduleUserFormModal(controller);
+    if (data == null) {
+      _scheduleOnboardingModal(controller);
       return const SizedBox.expand();
     }
 
-    return _ProfileContent(
-      key: ProfileKeys.myProfileContent,
-      user: user,
-      pet: pet,
-      mission: mission,
-    );
+    return _HomeContent(key: HomeKeys.content, data: data);
   }
 
-  void _scheduleUserFormModal(ProfileController controller) {
+  void _scheduleOnboardingModal(HomeController controller) {
     if (_isModalOpen) {
       return;
     }
@@ -104,18 +93,23 @@ class _ProfileBodyState extends State<_ProfileBody> {
         width: _modalWidth,
         height: _modalHeight,
         barrierDismissible: false,
-        child: SingleChildScrollView(child: UserForm(controller: controller)),
+        child: ChangeNotifierProvider<OnboardingController>(
+          create: (_) => sl<OnboardingController>(),
+          child: SingleChildScrollView(
+            child: OnboardingForm(onCompleted: controller.load),
+          ),
+        ),
       ).whenComplete(() => _isModalOpen = false);
     });
   }
 }
 
-class _ProfileError extends StatelessWidget {
+class _HomeError extends StatelessWidget {
   static const TextStyle _errorStyle = TextStyle(color: inputErrorColor);
 
   final String message;
 
-  const _ProfileError({super.key, required this.message});
+  const _HomeError({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -129,22 +123,15 @@ class _ProfileError extends StatelessWidget {
   }
 }
 
-class _ProfileContent extends StatelessWidget {
+class _HomeContent extends StatelessWidget {
   static final EdgeInsets _screenPadding = EdgeInsets.symmetric(
-    horizontal: kProfileLayoutDimensions.screenHorizontalPadding,
-    vertical: kProfileLayoutDimensions.screenVerticalPadding,
+    horizontal: kAppSpacing.screenHorizontalPadding,
+    vertical: kAppSpacing.screenVerticalPadding,
   );
 
-  final User user;
-  final Pet pet;
-  final DailyMission mission;
+  final HomeData data;
 
-  const _ProfileContent({
-    super.key,
-    required this.user,
-    required this.pet,
-    required this.mission,
-  });
+  const _HomeContent({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -152,32 +139,32 @@ class _ProfileContent extends StatelessWidget {
       padding: _screenPadding,
       child: Column(
         children: [
-          ProfileTopBar(coins: user.virtualCoins),
-          SizedBox(height: kProfileLayoutDimensions.spacingMedium),
-          _ProfileHeader(userName: user.name),
-          SizedBox(height: kProfileLayoutDimensions.spacingDefault),
-          PetAvatar(imagePath: pet.imageAssetName),
-          SizedBox(height: kProfileLayoutDimensions.spacingSmall),
+          HomeTopBar(trailing: CoinBalanceChip(coins: data.user.virtualCoins)),
+          SizedBox(height: kAppSpacing.spacingMedium),
+          _HomeHeader(userName: data.user.name),
+          SizedBox(height: kAppSpacing.spacingDefault),
+          PetAvatar(imagePath: data.pet.imageAssetName),
+          SizedBox(height: kAppSpacing.spacingSmall),
           PetProgressSection(
-            level: pet.level,
-            experience: pet.experience,
-            requiredExperience: requiredExperienceFor(pet.level),
-            isMaxLevel: isMaxLevel(pet.level),
+            level: data.pet.level,
+            experience: data.pet.experience,
+            requiredExperience: requiredExperienceFor(data.pet.level),
+            isMaxLevel: isMaxLevel(data.pet.level),
           ),
-          SizedBox(height: kProfileLayoutDimensions.spacingLarge),
+          SizedBox(height: kAppSpacing.spacingLarge),
           DailyMissionCard(
-            targetDurationSeconds: mission.targetDurationSeconds,
+            targetDurationSeconds: data.mission.targetDurationSeconds,
           ),
-          SizedBox(height: kProfileLayoutDimensions.spacingCompact),
+          SizedBox(height: kAppSpacing.spacingCompact),
           const _StartRunButton(),
-          SizedBox(height: kProfileLayoutDimensions.spacingCompact),
+          SizedBox(height: kAppSpacing.spacingCompact),
         ],
       ),
     );
   }
 }
 
-class _ProfileHeader extends StatelessWidget {
+class _HomeHeader extends StatelessWidget {
   static const TextStyle _subtitleStyle = TextStyle(
     fontSize: 12.0,
     fontWeight: FontWeight.w700,
@@ -193,18 +180,18 @@ class _ProfileHeader extends StatelessWidget {
 
   final String userName;
 
-  const _ProfileHeader({required this.userName});
+  const _HomeHeader({required this.userName});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Text(
-          kProfileStrings.companionSubtitle,
+          kHomeStrings.companionSubtitle,
           style: _subtitleStyle,
           textAlign: TextAlign.center,
         ),
-        SizedBox(height: kProfileLayoutDimensions.spacingTiny),
+        SizedBox(height: kAppSpacing.spacingTiny),
         Text(
           greetingFor(userName),
           style: _titleStyle,
@@ -231,12 +218,10 @@ class _StartRunButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
           foregroundColor: textPrimaryColor,
-          padding: EdgeInsets.symmetric(
-            vertical: kProfileLayoutDimensions.spacingCompact,
-          ),
+          padding: EdgeInsets.symmetric(vertical: kAppSpacing.spacingCompact),
         ),
         icon: const Icon(Icons.directions_run_rounded),
-        label: Text(kProfileStrings.startRunLabel, style: _labelStyle),
+        label: Text(kHomeStrings.startRunLabel, style: _labelStyle),
         onPressed: () => context.go(kRoutesPath.carrera),
       ),
     );

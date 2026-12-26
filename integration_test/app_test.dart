@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'app/flows/onboarding_flow_test.dart' as onboarding_flow;
+import 'app/flows/returning_user_flow_test.dart' as returning_user_flow;
 import 'helpers/test_app.dart';
-import 'modules/profile/flows/onboarding_flow_test.dart' as onboarding_flow;
-import 'modules/profile/flows/returning_user_flow_test.dart'
-    as returning_user_flow;
 
 void main() {
   useIntegrationTestApp();

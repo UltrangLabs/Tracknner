@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../shared/theme/app_theme.dart';
-import '../constants/profile_constants.dart';
+import '../constants/pet_constants.dart';
 
 class PetAvatar extends StatelessWidget {
   static final double _haloSize = kPetAvatarDimensions.haloSize;

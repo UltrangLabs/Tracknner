@@ -2,8 +2,6 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/infrastructure/adapters/validator_adapter.dart';
 import '../../../../core/infrastructure/database/interfaces/local_db_client.dart';
 
-import '../../../gamification/gamification_module.dart';
-import '../../../pet/pet_module.dart';
 import '../application/use_cases/create_user_use_case.dart';
 import '../application/use_cases/get_user_already_have_an_account_use_case.dart';
 
@@ -16,7 +14,6 @@ import '../infrastructure/datasources/query_local_datasource.dart';
 import '../infrastructure/mappers/user_mapper.dart';
 import '../infrastructure/repositories/mutation_repository.dart';
 import '../infrastructure/repositories/query_repository.dart';
-import '../presentation/controllers/profile_controller.dart';
 
 void initAccountDi() {
   //* DB
@@ -65,14 +62,4 @@ void initAccountDi() {
     () => getUserAlreadyHaveAnAccount.execute,
   );
   sl.registerLazySingleton<ExecuteCreateUserUseCase>(() => createUser.execute);
-
-  //* Controllers
-  sl.registerFactory<ProfileController>(
-    () => ProfileController(
-      getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
-      createUserAction: sl<ExecuteCreateUserUseCase>(),
-      ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
-      getDailyMissionAction: sl<ExecuteGetDailyMissionUseCase>(),
-    ),
-  );
 }

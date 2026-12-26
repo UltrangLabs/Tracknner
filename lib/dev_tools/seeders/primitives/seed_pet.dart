@@ -4,7 +4,6 @@ import '../../../core/infrastructure/database/interfaces/local_db_client.dart';
 import '../../../modules/pet/pet_core/infrastructure/mappers/pet_mapper.dart';
 import '../../../modules/pet/pet_module.dart';
 import '../../../modules/profile/account/domain/entities/user_entity.dart';
-import '../../../modules/profile/account/presentation/constants/profile_constants.dart';
 
 const String _petTable = 'Pet';
 

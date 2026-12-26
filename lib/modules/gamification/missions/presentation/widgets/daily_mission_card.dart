@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
-import '../constants/profile_constants.dart';
+import '../constants/missions_constants.dart';
 
 class DailyMissionCard extends StatelessWidget {
   static final EdgeInsets _cardPadding = EdgeInsets.all(
@@ -71,13 +72,13 @@ class DailyMissionCard extends StatelessWidget {
               color: primaryColor,
             ),
           ),
-          SizedBox(width: kProfileLayoutDimensions.spacingWideGap),
+          SizedBox(width: kAppSpacing.spacingWideGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(kProfileStrings.dailyMissionTag, style: _tagStyle),
-                SizedBox(height: kProfileLayoutDimensions.spacingMicro),
+                Text(kDailyMissionStrings.dailyMissionTag, style: _tagStyle),
+                SizedBox(height: kAppSpacing.spacingMicro),
                 Text(
                   missionTitleFor(targetDurationSeconds),
                   style: _titleStyle,
