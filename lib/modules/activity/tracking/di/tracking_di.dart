@@ -1,17 +1,101 @@
 import '../../../../core/di/injection_container.dart';
+import '../../../../core/domain/errors/error_logger.dart';
+import '../../../../core/infrastructure/adapters/validator_adapter.dart';
+import '../../../../core/infrastructure/database/interfaces/local_db_client.dart';
+
 import '../application/use_cases/finish_run_session_use_case.dart';
+import '../application/use_cases/get_active_run_session_use_case.dart';
+import '../application/use_cases/pause_run_session_use_case.dart';
+import '../application/use_cases/resume_run_session_use_case.dart';
 import '../application/use_cases/start_run_session_use_case.dart';
 
+import '../application/validators/schemas/start_run_session_schema.dart';
+
+import '../domain/dtos/in/start_run_session_dto.dart';
+
+import '../infrastructure/datasources/mutation_run_session_local_datasource.dart';
+import '../infrastructure/datasources/query_run_session_local_datasource.dart';
+import '../infrastructure/mappers/run_session_mapper.dart';
+import '../infrastructure/repositories/mutation_run_session_repository.dart';
+import '../infrastructure/repositories/query_run_session_repository.dart';
+
+// Iniciar, pausar y reanudar comparten firma
+// (Future<ActiveRunSession> Function(Unknown)), por lo que GetIt los distingue
+// mediante instanceName.
+const String startRunSessionActionName = 'startRunSessionAction';
+const String pauseRunSessionActionName = 'pauseRunSessionAction';
+const String resumeRunSessionActionName = 'resumeRunSessionAction';
+
 void initTrackingDi() {
+  //* DB
+  late final dbClient = sl.get<LocalDbClient>();
+
+  //* Validators
+  late final startValidator = ValidatorAdapter<StartRunSessionDto>(
+    StartRunSessionValidateSchema(),
+  );
+
+  //* Mappers
+  late final runSessionMapper = RunSessionMapperImpl(
+    errorLogger: sl<ErrorLogger>(),
+  );
+
+  //* Datasources
+  late final queryDatasource = QueryRunSessionLocalDatasource(
+    dbClient: dbClient,
+    runSessionMapper: runSessionMapper,
+  );
+  late final mutationDatasource = MutationRunSessionLocalDatasource(
+    dbClient: dbClient,
+    runSessionMapper: runSessionMapper,
+  );
+
+  //* Repositories
+  late final queryRepository = QueryRunSessionRepositoryImpl(
+    queryDatasource: queryDatasource,
+  );
+  late final mutationRepository = MutationRunSessionRepositoryImpl(
+    mutationDatasource: mutationDatasource,
+  );
+
   //* Use Cases
-  late final startRunSession = StartRunSessionUseCase();
-  late final finishRunSession = FinishRunSessionUseCase();
+  late final startRunSession = StartRunSessionUseCase(
+    mutationRepository: mutationRepository,
+    validator: startValidator,
+  );
+  late final pauseRunSession = PauseRunSessionUseCase(
+    queryRepository: queryRepository,
+    mutationRepository: mutationRepository,
+  );
+  late final resumeRunSession = ResumeRunSessionUseCase(
+    queryRepository: queryRepository,
+    mutationRepository: mutationRepository,
+  );
+  late final finishRunSession = FinishRunSessionUseCase(
+    queryRepository: queryRepository,
+    mutationRepository: mutationRepository,
+  );
+  late final getActiveRunSession = GetActiveRunSessionUseCase(
+    queryRepository: queryRepository,
+  );
 
   //* Actions
   sl.registerLazySingleton<ExecuteStartRunSessionUseCase>(
     () => startRunSession.execute,
+    instanceName: startRunSessionActionName,
+  );
+  sl.registerLazySingleton<ExecutePauseRunSessionUseCase>(
+    () => pauseRunSession.execute,
+    instanceName: pauseRunSessionActionName,
+  );
+  sl.registerLazySingleton<ExecuteResumeRunSessionUseCase>(
+    () => resumeRunSession.execute,
+    instanceName: resumeRunSessionActionName,
   );
   sl.registerLazySingleton<ExecuteFinishRunSessionUseCase>(
     () => finishRunSession.execute,
+  );
+  sl.registerLazySingleton<ExecuteGetActiveRunSessionUseCase>(
+    () => getActiveRunSession.execute,
   );
 }
