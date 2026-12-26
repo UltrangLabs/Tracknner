@@ -34,8 +34,8 @@ Un usuario con su mascota y carreras ya finalizadas. Cada carrera con pausa corr
 
 | Escenario | Estado inicial | Qué permite probar | Comando |
 |---|---|---|---|
-| `run-history.several-runs` | 5 carreras de las últimas horas hasta hace una semana, con pausas y monedas distintas | Lista del historial, orden y detalle | `make dev SCENARIO=run-history.several-runs` |
-| `run-history.latest-today` | Una carrera de 25:00 de hace 2 h | Línea «Última carrera» de la pestaña «Carrera» | `make dev SCENARIO=run-history.latest-today` |
+| `run-history.several-runs` | 5 carreras de las últimas horas hasta hace una semana, 3 con mascota y 2 sin, con pausas y monedas distintas | Lista del historial, orden, detalle y mascota de cada carrera | `make dev SCENARIO=run-history.several-runs` |
+| `run-history.latest-today` | Una carrera de 25:00 con mascota de hace 2 h | Línea «Última carrera» de la pestaña «Carrera» | `make dev SCENARIO=run-history.latest-today` |
 
 ---
 

@@ -11,6 +11,9 @@ class RunRecord {
   /// `0` mientras no se mida la distancia con GPS (#37).
   final double distanceMeters;
 
+  /// La mascota que acompañó la carrera; `null` si corrió sin mascota.
+  final AppUuid? petId;
+
   const RunRecord({
     required this.id,
     required this.startedAt,
@@ -18,6 +21,7 @@ class RunRecord {
     required this.activeDuration,
     required this.earnedCoins,
     required this.distanceMeters,
+    this.petId,
   });
 
   /// Lo que estuvo en pausa entre el inicio y el final.

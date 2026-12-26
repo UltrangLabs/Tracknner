@@ -23,11 +23,14 @@ class RunRecordMapperImpl implements RunRecordMapper {
         activeDuration: Duration(seconds: row['totalDurationSeconds'] as int),
         earnedCoins: row['earnedCoins'] as int,
         distanceMeters: (row['totalDistanceMeters'] as num).toDouble(),
+        petId: _fromDbToOptionalId(row['petId'] as String?),
       );
     } on Object catch (error, stackTrace) {
       throw _corruptedDataError(error, stackTrace);
     }
   }
+
+  AppUuid? _fromDbToOptionalId(String? id) => id == null ? null : AppUuid(id);
 
   /// Registra el detalle técnico y devuelve un error con un mensaje seguro.
   CustomError _corruptedDataError(Object error, StackTrace stackTrace) {

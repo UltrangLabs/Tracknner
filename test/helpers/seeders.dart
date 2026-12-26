@@ -58,13 +58,15 @@ Future<Pet> seedPet({
 }
 
 /// Una carrera ya finalizada, con el mismo formato que una real. Con
-/// [pausedDuration], corre la mitad, pausa y corre el resto.
+/// [pausedDuration], corre la mitad, pausa y corre el resto. Con [pet], la
+/// acompaña esa mascota.
 Future<RunSession> seedRunSession({
   required User owner,
   required DateTime startedAt,
   required Duration activeDuration,
   Duration pausedDuration = Duration.zero,
   int earnedCoins = 0,
+  Pet? pet,
 }) {
   return seedDevRunSession(
     owner: owner,
@@ -72,5 +74,6 @@ Future<RunSession> seedRunSession({
     activeDuration: activeDuration,
     pausedDuration: pausedDuration,
     earnedCoins: earnedCoins,
+    pet: pet,
   );
 }

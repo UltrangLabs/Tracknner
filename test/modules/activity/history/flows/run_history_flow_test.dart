@@ -114,6 +114,32 @@ void main() {
       expect(run.distanceMeters, 0);
     });
 
+    test('returns the pet that ran along', () async {
+      final pet = await seedPet(owner: user);
+      final seeded = await seedRunSession(
+        owner: user,
+        startedAt: monday,
+        activeDuration: const Duration(minutes: 20),
+        pet: pet,
+      );
+
+      final run = await getRunDetail()(detailOf(seeded.id));
+
+      expect(run.petId, pet.id);
+    });
+
+    test('has no pet when the run had none', () async {
+      final seeded = await seedRunSession(
+        owner: user,
+        startedAt: monday,
+        activeDuration: const Duration(minutes: 20),
+      );
+
+      final run = await getRunDetail()(detailOf(seeded.id));
+
+      expect(run.petId, isNull);
+    });
+
     test('rejects a run that does not exist', () async {
       await expectLater(
         getRunDetail()(detailOf(generateUuidV4())),

@@ -4,6 +4,7 @@ import '../../../../core/infrastructure/adapters/uuid_adapter.dart';
 import '../../../../core/infrastructure/database/interfaces/local_db_client.dart';
 import '../../../../modules/activity/activity_module.dart';
 import '../../../../modules/activity/tracking/infrastructure/mappers/run_session_mapper.dart';
+import '../../../../modules/pet/pet_module.dart';
 import '../../../../modules/profile/profile_module.dart';
 
 const String _runningSessionTable = 'RunningSession';
@@ -11,13 +12,15 @@ const String _segmentTable = 'RunSessionSegment';
 const int _halves = 2;
 
 /// Guarda una carrera ya finalizada con el mismo formato que una real. Con
-/// [pausedDuration], corre la mitad del tiempo, pausa y corre el resto.
+/// [pausedDuration], corre la mitad del tiempo, pausa y corre el resto. Con
+/// [pet], la carrera queda acompañada por esa mascota.
 Future<RunSession> seedDevRunSession({
   required User owner,
   required DateTime startedAt,
   required Duration activeDuration,
   Duration pausedDuration = Duration.zero,
   int earnedCoins = 0,
+  Pet? pet,
 }) async {
   final RunSession run = _buildRun(
     owner: owner,
@@ -31,6 +34,8 @@ Future<RunSession> seedDevRunSession({
     await txn.insert(_runningSessionTable, {
       ...mapper.fromRunSessionToDb(run),
       'earnedCoins': earnedCoins,
+      'petId': pet?.id.value,
+      'isAccompaniedByPet': pet == null ? 0 : 1,
     });
     for (final row in mapper.fromSegmentsToDb(
       sessionId: run.id,

@@ -12,14 +12,14 @@ const List<DevScenario> runHistoryScenarios = [
   DevScenario(
     id: '$_topic.several-runs',
     ticket: _ticket,
-    description:
-        '5 carreras de los últimos días, con pausas y monedas distintas',
+    description: '5 carreras de los últimos días, con y sin mascota, pausas y monedas distintas',
     seed: _seedSeveralRuns,
   ),
   DevScenario(
     id: '$_topic.latest-today',
     ticket: _ticket,
-    description: 'Una carrera de 25:00 de hace 2 h: línea «Última carrera»',
+    description:
+        'Una carrera de 25:00 con mascota de hace 2 h: línea «Última carrera»',
     seed: _seedLatestToday,
   ),
 ];
@@ -29,6 +29,7 @@ typedef _RunSeed = ({
   Duration activeDuration,
   Duration pausedDuration,
   int earnedCoins,
+  bool withPet,
 });
 
 const List<_RunSeed> _severalRuns = [
@@ -37,30 +38,35 @@ const List<_RunSeed> _severalRuns = [
     activeDuration: Duration(minutes: 32, seconds: 10),
     pausedDuration: Duration(minutes: 3),
     earnedCoins: 40,
+    withPet: true,
   ),
   (
     ago: Duration(days: 1, hours: 2),
     activeDuration: Duration(minutes: 18, seconds: 45),
     pausedDuration: Duration.zero,
     earnedCoins: 20,
+    withPet: false,
   ),
   (
     ago: Duration(days: 2, hours: 8),
     activeDuration: Duration(hours: 1, minutes: 5),
     pausedDuration: Duration(minutes: 10),
     earnedCoins: 80,
+    withPet: true,
   ),
   (
     ago: Duration(days: 4),
     activeDuration: Duration(minutes: 25),
     pausedDuration: Duration(minutes: 1, seconds: 30),
     earnedCoins: 30,
+    withPet: true,
   ),
   (
     ago: Duration(days: 7, hours: 3),
     activeDuration: Duration(minutes: 12, seconds: 5),
     pausedDuration: Duration.zero,
     earnedCoins: 0,
+    withPet: false,
   ),
 ];
 
@@ -69,6 +75,7 @@ const _RunSeed _latestToday = (
   activeDuration: Duration(minutes: 25),
   pausedDuration: Duration.zero,
   earnedCoins: 30,
+  withPet: true,
 );
 
 Future<void> _seedSeveralRuns() => _seedUserWithRuns(_severalRuns);
@@ -78,7 +85,7 @@ Future<void> _seedLatestToday() => _seedUserWithRuns(const [_latestToday]);
 /// `ago` es cuánto antes de ahora terminó cada carrera.
 Future<void> _seedUserWithRuns(List<_RunSeed> runs) async {
   final user = await seedDevUser(virtualCoins: _userCoins);
-  await seedDevPet(owner: user, level: 1, experience: 0);
+  final pet = await seedDevPet(owner: user, level: 1, experience: 0);
   final DateTime now = DateTime.now().toUtc();
 
   for (final run in runs) {
@@ -90,6 +97,7 @@ Future<void> _seedUserWithRuns(List<_RunSeed> runs) async {
       activeDuration: run.activeDuration,
       pausedDuration: run.pausedDuration,
       earnedCoins: run.earnedCoins,
+      pet: run.withPet ? pet : null,
     );
   }
 }
