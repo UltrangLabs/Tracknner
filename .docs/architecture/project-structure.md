@@ -66,7 +66,7 @@ Une los módulos: es el **único lugar que importa todos los `*_module.dart`**. 
 
 ```text
 lib/app/
-├── di/                         # Llama a XModule.register(), conecta avisos simples y la DI de core
+├── di/                         # Llama a register<Módulo>Module() de cada módulo, conecta avisos simples y la DI de core
 ├── router/                     # GoRouter: rutas y constantes; las pantallas salen de cada *_module.dart
 ├── layout/                     # Layout principal y barra inferior
 ├── onboarding/                 # 🔜 Flujo de alta: coordina account (profile) + selección inicial (pet)
@@ -199,10 +199,10 @@ core/, shared/ ──► (ningún módulo)
 2. **`profile` es compartido:** los demás lo importan, pero **él no importa ningún otro módulo**.
 3. **Un módulo de negocio nunca importa otro módulo de negocio.**
 4. **Comunicación entre módulos (dos mecanismos, según el caso):**
-   * **Reacción silenciosa de datos (callback en `app/di`):** cuando un módulo solo debe avisar a otro que algo ocurrió sin coordinar pantallas ni navegación, declara en su API pública un `typedef` con tipos de `core` o Dart (p. ej. `typedef OnMissionCompleted = Future<void> Function(AppUuid userId);` para reprogramar o cancelar un recordatorio local), lo recibe en su `register()`, y `app/di` lo conecta con la función del módulo receptor.
+   * **Reacción silenciosa de datos (callback en `app/di`):** cuando un módulo solo debe avisar a otro que algo ocurrió sin coordinar pantallas ni navegación, declara en su API pública un `typedef` con tipos de `core` o Dart (p. ej. `typedef OnMissionCompleted = Future<void> Function(AppUuid userId);` para reprogramar o cancelar un recordatorio local), lo recibe en su `register<Módulo>Module()`, y `app/di` lo conecta con la función del módulo receptor.
    * **Flujo secuencial o con navegación (coordinador en `app/`):** cuando una acción de usuario involucra validar entradas de dos módulos, encadenar llamadas en orden o navegar a una pantalla de otro módulo (p. ej. alta con mascota en `app/onboarding/` o cierre de carrera `activity` → `gamification/rewards` + resumen), se coordina en un controlador ligero dentro de `app/`. Así se evita guardar estado oculto en memoria o encadenar callbacks artificiales.
 5. **Pantallas con contenido de varios módulos (composición):** la pantalla declara espacios para widgets (p. ej. `ActiveSessionScreen(extraCards: [...])`) y `app/` los rellena con widgets exportados por otros módulos. La pantalla no sabe de dónde vienen.
-6. **`<módulo>_module.dart` es la API pública:** `app/` y los otros módulos solo importan de ahí; nadie importa archivos internos de otro módulo. **Única excepción:** `lib/dev_tools/` y `test/` pueden importar mappers internos para sembrar la base de datos de prueba sin contaminar la API pública del módulo.
+6. **`<módulo>_module.dart` es la API pública:** exporta lo que otros pueden usar y define `register<Módulo>Module()`, que registra sus features en `sl` (sus `init*Di` no se exportan). `app/` y los otros módulos solo importan de ahí; nadie importa archivos internos de otro módulo. **Única excepción:** `lib/dev_tools/` y `test/` pueden importar mappers internos para sembrar la base de datos de prueba sin contaminar la API pública del módulo.
 
 ### Entre features del mismo módulo
 
@@ -245,7 +245,7 @@ lib/
 ├── main.dart                                 # arranque: entorno, base de datos, DI y runApp
 │
 ├── app/                                      # 🧩 Ensamblado: el único lugar que conoce todos los módulos
-│   ├── di/                                   # llama a XModule.register(), conecta avisos simples y la DI de core
+│   ├── di/                                   # llama a register<Módulo>Module() de cada módulo, conecta avisos simples y la DI de core
 │   ├── router/                               # GoRouter: rutas y constantes de rutas; pantallas desde cada *_module.dart
 │   ├── layout/                               # layout principal y barra inferior
 │   ├── onboarding/                           # flujo de alta: coordina account (profile) + selección de mascota (pet)

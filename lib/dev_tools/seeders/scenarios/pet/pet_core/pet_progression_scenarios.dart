@@ -1,6 +1,6 @@
 import '../../../dev_scenario.dart';
-import '../../../primitives/seed_pet.dart';
-import '../../../primitives/seed_user.dart';
+import '../../../primitives/pet/seed_pet.dart';
+import '../../../primitives/profile/seed_user.dart';
 
 // Escenarios de la curva de XP y la billetera (issue #12, economy-work.md §7).
 const String _topic = 'pet-progression';

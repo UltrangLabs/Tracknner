@@ -9,11 +9,10 @@ import '../onboarding/controllers/onboarding_controller.dart';
 
 Future<void> initAppDependencies(String databaseName) async {
   await initDatabaseDi(databaseName);
-  initAccountDi();
-  initWalletDi();
-  initPetCoreDi();
-  initMissionsDi();
-  initTrackingDi();
+  registerProfileModule();
+  registerPetModule();
+  registerGamificationModule();
+  registerActivityModule();
   _initAppControllers();
 }
 

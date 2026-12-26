@@ -1,7 +1,8 @@
 // 🚪 API Pública del módulo Pet
+import 'pet_core/di/pet_core_di.dart';
+
 export 'pet_core/application/use_cases/add_experience_use_case.dart';
 export 'pet_core/application/use_cases/ensure_user_pet_use_case.dart';
-export 'pet_core/di/pet_core_di.dart';
 export 'pet_core/domain/entities/pet.dart';
 export 'pet_core/domain/entities/pet_progress.dart';
 export 'pet_core/domain/services/progression_rules.dart';
@@ -11,4 +12,7 @@ export 'pet_core/presentation/widgets/pet_avatar.dart';
 export 'pet_core/presentation/widgets/pet_carousel_banner.dart';
 export 'pet_core/presentation/widgets/pet_progress_section.dart';
 
-class PetModule {}
+/// Registra en `sl` las features del módulo.
+void registerPetModule() {
+  initPetCoreDi();
+}
