@@ -3,6 +3,7 @@ import '../../../../core/domain/errors/error_logger.dart';
 import '../../../../core/infrastructure/adapters/clock_adapter.dart';
 import '../../../../core/infrastructure/adapters/validator_adapter.dart';
 import '../../../../core/infrastructure/database/interfaces/local_db_client.dart';
+import '../../../profile/profile_module.dart';
 
 import '../application/use_cases/finish_run_session_use_case.dart';
 import '../application/use_cases/get_active_run_session_use_case.dart';
@@ -19,6 +20,8 @@ import '../infrastructure/datasources/query_run_session_local_datasource.dart';
 import '../infrastructure/mappers/run_session_mapper.dart';
 import '../infrastructure/repositories/mutation_run_session_repository.dart';
 import '../infrastructure/repositories/query_run_session_repository.dart';
+import '../presentation/controllers/active_session_controller.dart';
+import '../presentation/controllers/run_ready_controller.dart';
 
 // Iniciar, pausar y reanudar comparten firma
 // (Future<ActiveRunSession> Function(Unknown)), por lo que GetIt los distingue
@@ -105,5 +108,30 @@ void initTrackingDi() {
   );
   sl.registerLazySingleton<ExecuteGetActiveRunSessionUseCase>(
     () => getActiveRunSession.execute,
+  );
+
+  //* Controllers
+  sl.registerFactory<RunReadyController>(
+    () => RunReadyController(
+      getActiveRunSession: sl<ExecuteGetActiveRunSessionUseCase>(),
+      startRunSession: sl<ExecuteStartRunSessionUseCase>(
+        instanceName: startRunSessionActionName,
+      ),
+      getUser: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
+      getCurrentTime: getCurrentTime,
+    ),
+  );
+  sl.registerFactory<ActiveSessionController>(
+    () => ActiveSessionController(
+      getActiveRunSession: sl<ExecuteGetActiveRunSessionUseCase>(),
+      pauseRunSession: sl<ExecutePauseRunSessionUseCase>(
+        instanceName: pauseRunSessionActionName,
+      ),
+      resumeRunSession: sl<ExecuteResumeRunSessionUseCase>(
+        instanceName: resumeRunSessionActionName,
+      ),
+      finishRunSession: sl<ExecuteFinishRunSessionUseCase>(),
+      getCurrentTime: getCurrentTime,
+    ),
   );
 }

@@ -18,6 +18,8 @@ export 'tracking/domain/entities/run_session.dart';
 export 'tracking/domain/entities/run_session_state.dart';
 export 'tracking/domain/entities/session_segment.dart';
 export 'tracking/domain/services/run_session_rules.dart';
+export 'tracking/presentation/controllers/active_session_controller.dart';
+export 'tracking/presentation/controllers/run_ready_controller.dart';
 
 /// Registra en `sl` las features del módulo.
 void registerActivityModule() {
