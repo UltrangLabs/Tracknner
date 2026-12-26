@@ -2,6 +2,7 @@ import '../../../../../core/domain/use_cases/interfaces/structure_use_case.dart'
 import '../../../../../core/infrastructure/adapters/clock_adapter.dart';
 import '../../../../../core/infrastructure/adapters/uuid_adapter.dart';
 import '../../domain/entities/active_run_session.dart';
+import '../../domain/services/run_session_rules.dart';
 
 typedef ExecuteStartRunSessionUseCase = Future<ActiveRunSession> Function(
   NoParams params,
@@ -21,7 +22,7 @@ class StartRunSessionUseCase
   Future<ActiveRunSession> execute(NoParams params) async {
     return ActiveRunSession(
       id: _generateUuidV4(),
-      startedAt: _getCurrentTime().toUtc(),
+      segments: startTimeline(_getCurrentTime().toUtc()),
     );
   }
 }

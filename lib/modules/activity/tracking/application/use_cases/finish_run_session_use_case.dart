@@ -22,9 +22,9 @@ class FinishRunSessionUseCase
       id: activeSession.id,
       startedAt: activeSession.startedAt,
       endedAt: endedAt,
-      duration: calculateRunDuration(
-        startedAt: activeSession.startedAt,
-        endedAt: endedAt,
+      duration: calculateActiveDuration(
+        segments: closeTimeline(session: activeSession, endedAt: endedAt),
+        now: endedAt,
       ),
     );
   }

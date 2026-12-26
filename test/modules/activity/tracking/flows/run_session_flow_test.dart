@@ -39,7 +39,9 @@ void main() {
     test('rejects finishing a session that starts in the future', () async {
       final futureSession = ActiveRunSession(
         id: generateUuidV4(),
-        startedAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+        segments: startTimeline(
+          DateTime.now().toUtc().add(const Duration(hours: 1)),
+        ),
       );
 
       await expectLater(
