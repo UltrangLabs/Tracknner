@@ -9,6 +9,7 @@ import 'package:running/modules/profile/account/domain/entities/user_entity.dart
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
+import '../../../../helpers/fake_notification_service.dart';
 import '../../../../helpers/seeders.dart';
 import '../../../../helpers/test_dependencies.dart';
 
@@ -207,6 +208,7 @@ void main() {
       await initAppDependencies(
         inMemoryDatabasePath,
         getCurrentTime: () => fakeNow,
+        notificationService: FakeNotificationService(),
       );
     });
 

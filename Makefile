@@ -35,6 +35,9 @@ test-unit:
 # dispositivos Android relanza MainActivity tras instalar el APK y flutter test se
 # queda esperando a un isolate en pausa (#30). Reporte JUnit XML en
 # build/app/outputs/androidTest-results/. El resto de plataformas usa flutter test.
+# Antes de Gradle se regenera la configuración de debug: un build de release deja
+# GeneratedPluginRegistrant sin integration_test, y entonces los resultados no
+# llegan a Gradle y el e2e se queda colgado aunque los tests pasen.
 test-e2e:
 	@if [ ! -f .env.test ]; then \
 		echo '❌ No se encontró .env.test (copia .env.template y usa ENVIRONMENT=test).'; \
@@ -65,9 +68,7 @@ test-e2e:
 	echo "▶ Dispositivo: $$device ($${target_platform:-desconocido})"; \
 	case "$$target_platform" in \
 		android*) \
-			if [ ! -f android/gradlew ] || [ ! -f android/local.properties ]; then \
-				flutter build apk --debug --config-only || exit 1; \
-			fi; \
+			flutter build apk --debug --config-only || exit 1; \
 			dart_defines=$$(grep -v '^[[:space:]]*#' .env.test \
 				| tr -d '\r' \
 				| awk 'NF' \

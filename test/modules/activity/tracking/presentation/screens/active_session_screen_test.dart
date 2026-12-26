@@ -8,6 +8,7 @@ import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/activity/tracking/presentation/constants/tracking_constants.dart';
 
 import '../../../../../helpers/fake_error_logger.dart';
+import '../../../../../helpers/fake_notification_service.dart';
 import '../../../../../helpers/gesture_helpers.dart';
 
 void main() {
@@ -51,6 +52,11 @@ void main() {
       );
     },
     getCurrentTime: () => now,
+    runNotifier: RunNotifier(
+      service: FakeNotificationService(),
+      getCurrentTime: () => now,
+      errorLogger: FakeErrorLogger(),
+    ),
     errorLogger: FakeErrorLogger(),
   );
 

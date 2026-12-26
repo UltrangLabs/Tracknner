@@ -7,6 +7,7 @@ import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/profile/profile_module.dart';
 
 import '../../../../../helpers/fake_error_logger.dart';
+import '../../../../../helpers/fake_notification_service.dart';
 
 void main() {
   final AppUuid userId = AppUuid('3f1c2a5e-8d4b-4c7a-9e2f-1a2b3c4d5e6f');
@@ -25,6 +26,8 @@ void main() {
   late List<Unknown> startCalls;
   late bool startFails;
   late User? storedUser;
+  late FakeNotificationService notifications;
+  late FakeErrorLogger logger;
   late RunReadyController controller;
 
   ActiveRunSession sessionStartedAt(DateTime startedAt) => ActiveRunSession(
@@ -34,6 +37,8 @@ void main() {
   );
 
   setUp(() {
+    notifications = FakeNotificationService();
+    logger = FakeErrorLogger();
     now = tapTime;
     storedSession = null;
     startCalls = [];
@@ -55,7 +60,12 @@ void main() {
       },
       getUser: (_) async => storedUser,
       getCurrentTime: () => now,
-      errorLogger: FakeErrorLogger(),
+      runNotifier: RunNotifier(
+        service: notifications,
+        getCurrentTime: () => now,
+        errorLogger: logger,
+      ),
+      errorLogger: logger,
     );
   });
   tearDown(() => controller.dispose());
@@ -124,6 +134,37 @@ void main() {
       expect(controller.data, isNull);
       expect(controller.errorMessage, isNotNull);
       expect(startCalls, isEmpty);
+    });
+  });
+
+  group('RunReadyController notification', () {
+    test('asks for the permission and shows the run after starting', () async {
+      await controller.start();
+      await pumpEventQueue();
+
+      expect(notifications.permissionRequests, 1);
+      expect(notifications.visible, hasLength(1));
+    });
+
+    test('starts the run without the permission', () async {
+      notifications.isPermissionGranted = false;
+
+      await controller.start();
+      await pumpEventQueue();
+
+      expect(controller.data, isNotNull);
+      expect(controller.errorMessage, isNull);
+      expect(notifications.visible, isEmpty);
+    });
+
+    test('shows nothing when the start fails', () async {
+      startFails = true;
+
+      await controller.start();
+      await pumpEventQueue();
+
+      expect(notifications.permissionRequests, 0);
+      expect(notifications.visible, isEmpty);
     });
   });
 }

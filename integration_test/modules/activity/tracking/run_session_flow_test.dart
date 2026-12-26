@@ -11,6 +11,7 @@ import 'package:running/modules/activity/tracking/presentation/constants/trackin
 import 'package:running/modules/pet/pet_module.dart';
 
 import '../../../../test/helpers/seeders.dart';
+import '../../../helpers/notification_helpers.dart';
 import '../../../helpers/pump_helpers.dart';
 import '../../../helpers/test_app.dart';
 
@@ -99,6 +100,10 @@ void main() {
         await pumpUntilFound(tester, find.byType(PetAvatar));
         expect(bottomNav, findsNothing);
         expect(chipShowing(kTrackingStrings.activeChip), findsOneWidget);
+        await pumpUntilNotification(
+          tester,
+          kRunNotificationStrings.runningTitle,
+        );
 
         // El cronómetro avanza en vivo.
         await pumpUntilFound(
@@ -117,6 +122,10 @@ void main() {
         );
         await pumpUntilFound(tester, chipShowing(kTrackingStrings.pausedChip));
         expect((await readActiveSession())?.state, isA<PausedState>());
+        await pumpUntilNotification(
+          tester,
+          kRunNotificationStrings.pausedTitle,
+        );
 
         await holdControl(
           tester,
@@ -125,6 +134,10 @@ void main() {
         );
         await pumpUntilFound(tester, chipShowing(kTrackingStrings.activeChip));
         expect((await readActiveSession())?.state, isA<RunningState>());
+        await pumpUntilNotification(
+          tester,
+          kRunNotificationStrings.runningTitle,
+        );
 
         // Bloquear: finalizar desaparece y aparece el deslizador.
         await tapVisible(tester, find.byKey(TrackingKeys.lockButton));
@@ -143,6 +156,7 @@ void main() {
         await pumpUntilFound(tester, find.byKey(TrackingKeys.finishedView));
         expect(await countFinishedRuns(), 1);
         expect(await readActiveSession(), isNull);
+        await pumpUntilNotification(tester, null);
 
         // Volver: la pestaña queda lista en 00:00 y vuelve la barra inferior.
         await tapVisible(tester, find.byKey(TrackingKeys.backButton));

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app/di/app_di.dart';
 import 'app/router/app_router.dart';
+import 'app/run_notification/run_notification_setup.dart';
 import 'core/domain/errors/error_logger.dart';
 import 'core/infrastructure/adapters/error_logger_adapter.dart';
 import 'core/infrastructure/adapters/logger_adapter.dart' as logger_adapter;
@@ -35,7 +36,12 @@ Future<void> _startApp(ErrorLogger errorLogger) async {
     await initAppDependencies(AppEnvs.databaseName, errorLogger: errorLogger);
     await runDevSeeder();
 
-    runApp(MyApp(router: createAppRouter()));
+    final GoRouter router = createAppRouter(
+      initialLocation: await initialLocationFromNotification(),
+    );
+    await setUpRunNotification(router);
+
+    runApp(MyApp(router: router));
   } catch (error, stackTrace) {
     errorLogger.record(error, stackTrace, source: ErrorSource.startup);
     await resetAppDependencies();

@@ -1,23 +1,20 @@
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/domain/errors/error_logger.dart';
+import '../../../../core/domain/notifications/notification_service.dart';
 import '../../../../core/infrastructure/adapters/clock_adapter.dart';
 import '../../../../core/infrastructure/adapters/validator_adapter.dart';
 import '../../../../core/infrastructure/database/interfaces/local_db_client.dart';
 import '../../../profile/profile_module.dart';
-
 import '../application/use_cases/finish_run_session_use_case.dart';
 import '../application/use_cases/get_active_run_session_use_case.dart';
 import '../application/use_cases/pause_run_session_use_case.dart';
 import '../application/use_cases/record_earned_coins_use_case.dart';
 import '../application/use_cases/resume_run_session_use_case.dart';
 import '../application/use_cases/start_run_session_use_case.dart';
-
 import '../application/validators/schemas/record_earned_coins_schema.dart';
 import '../application/validators/schemas/start_run_session_schema.dart';
-
 import '../domain/dtos/in/record_earned_coins_dto.dart';
 import '../domain/dtos/in/start_run_session_dto.dart';
-
 import '../infrastructure/datasources/mutation_run_session_local_datasource.dart';
 import '../infrastructure/datasources/query_run_session_local_datasource.dart';
 import '../infrastructure/mappers/run_session_mapper.dart';
@@ -25,6 +22,7 @@ import '../infrastructure/repositories/mutation_run_session_repository.dart';
 import '../infrastructure/repositories/query_run_session_repository.dart';
 import '../presentation/controllers/active_session_controller.dart';
 import '../presentation/controllers/run_ready_controller.dart';
+import '../presentation/notifications/run_notifier.dart';
 
 // Iniciar, pausar y reanudar comparten firma
 // (Future<ActiveRunSession> Function(Unknown)), por lo que GetIt los distingue
@@ -99,7 +97,15 @@ void initTrackingDi() {
     validator: recordEarnedCoinsValidator,
   );
 
+  //* Presentation services
+  late final runNotifier = RunNotifier(
+    service: sl<NotificationService>(),
+    getCurrentTime: getCurrentTime,
+    errorLogger: sl<ErrorLogger>(),
+  );
+
   //* Actions
+  sl.registerLazySingleton<RunNotifier>(() => runNotifier);
   sl.registerLazySingleton<ExecuteStartRunSessionUseCase>(
     () => startRunSession.execute,
     instanceName: startRunSessionActionName,
@@ -131,6 +137,7 @@ void initTrackingDi() {
       ),
       getUser: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
       getCurrentTime: getCurrentTime,
+      runNotifier: runNotifier,
     ),
   );
   sl.registerFactory<ActiveSessionController>(
@@ -144,6 +151,7 @@ void initTrackingDi() {
       ),
       finishRunSession: sl<ExecuteFinishRunSessionUseCase>(),
       getCurrentTime: getCurrentTime,
+      runNotifier: runNotifier,
     ),
   );
 }

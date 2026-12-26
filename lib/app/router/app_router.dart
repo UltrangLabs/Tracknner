@@ -15,10 +15,10 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 // Ruta hija de /carrera: completa queda en kRoutesPath.carreraSesion.
 const String _activeSessionSubpath = 'sesion';
 
-GoRouter createAppRouter() {
+GoRouter createAppRouter({String? initialLocation}) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: kRoutesPath.dashboard,
+    initialLocation: initialLocation ?? kRoutesPath.dashboard,
     routes: [_buildMainShellRoute()],
   );
 }

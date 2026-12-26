@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/domain/errors/custom_error.dart';
+import 'package:running/core/domain/errors/error_logger.dart';
 import 'package:running/core/domain/errors/user_error_messages.dart';
 import 'package:running/core/domain/types/app_uuid.dart';
 import 'package:running/core/domain/types/unknown_type.dart';
 import 'package:running/modules/activity/activity_module.dart';
+import 'package:running/modules/activity/tracking/presentation/constants/tracking_constants.dart';
 
 import '../../../../../helpers/fake_error_logger.dart';
+import '../../../../../helpers/fake_notification_service.dart';
 
 void main() {
   final DateTime startedAt = DateTime.utc(2026, 12, 19, 7);
@@ -16,6 +19,8 @@ void main() {
   late ActiveRunSession? storedSession;
   late List<DateTime> actionTimes;
   late bool saveFails;
+  late FakeNotificationService notifications;
+  late FakeErrorLogger logger;
   late ActiveSessionController controller;
 
   DateTime tappedAtOf(Unknown rawData) {
@@ -34,6 +39,8 @@ void main() {
   }
 
   setUp(() {
+    notifications = FakeNotificationService();
+    logger = FakeErrorLogger();
     now = minutesAfterStart(10);
     storedSession = ActiveRunSession(
       id: AppUuid('session-id'),
@@ -68,7 +75,12 @@ void main() {
         );
       },
       getCurrentTime: () => now,
-      errorLogger: FakeErrorLogger(),
+      runNotifier: RunNotifier(
+        service: notifications,
+        getCurrentTime: () => now,
+        errorLogger: logger,
+      ),
+      errorLogger: logger,
     );
   });
   tearDown(() => controller.dispose());
@@ -166,6 +178,78 @@ void main() {
       await controller.pause();
 
       expect(shownSession()?.state, isA<PausedState>());
+    });
+  });
+
+  group('ActiveSessionController notification', () {
+    String? shownTitle() => notifications.visible.values.singleOrNull?.title;
+
+    test('shows the recovered run', () async {
+      await controller.load();
+
+      expect(shownTitle(), kRunNotificationStrings.runningTitle);
+    });
+
+    test('shows nothing when there is no run in progress', () async {
+      storedSession = null;
+
+      await controller.load();
+
+      expect(notifications.visible, isEmpty);
+    });
+
+    test('shows the pause after saving it', () async {
+      await controller.load();
+
+      await controller.pause();
+
+      expect(shownTitle(), kRunNotificationStrings.pausedTitle);
+    });
+
+    test('shows the run again after resuming', () async {
+      storedSession = pauseRunSession(
+        session: storedSession!,
+        pausedAt: minutesAfterStart(5),
+      );
+      await controller.load();
+      expect(shownTitle(), kRunNotificationStrings.pausedTitle);
+
+      await controller.resume();
+
+      expect(shownTitle(), kRunNotificationStrings.runningTitle);
+    });
+
+    test('removes the notification after finishing', () async {
+      await controller.load();
+
+      await controller.finish();
+
+      expect(notifications.visible, isEmpty);
+    });
+
+    test('keeps the notification when saving fails', () async {
+      await controller.load();
+      saveFails = true;
+
+      await controller.pause();
+      await controller.finish();
+
+      expect(shownTitle(), kRunNotificationStrings.runningTitle);
+    });
+
+    test('a failing notification does not break the run', () async {
+      notifications.errorOnShow = StateError('plugin failed');
+      await controller.load();
+
+      await controller.pause();
+
+      expect(shownSession()?.state, isA<PausedState>());
+      expect(controller.errorMessage, isNull);
+      expect(
+        logger.records.map((record) => record.source),
+        everyElement(ErrorSource.notification),
+      );
+      expect(logger.records, hasLength(2));
     });
   });
 }

@@ -49,3 +49,13 @@ const kTrackingDimensions = (
 
 // Refresh rate of the live timer
 const kTrackingDurations = (timerTick: Duration(seconds: 1));
+
+// Ongoing run notification
+const kRunNotificationStrings = (
+  runningTitle: 'Carrera en curso',
+  runningBody: 'Toca para ver tu carrera',
+  pausedTitle: 'En pausa',
+);
+
+String pausedNotificationBodyFor(String activeTime) =>
+    'Tiempo activo $activeTime';
