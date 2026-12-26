@@ -5,10 +5,11 @@ import '../../../../../shared/theme/app_theme.dart';
 import '../../../../../shared/utils/format_elapsed.dart';
 import '../../domain/entities/run_record.dart';
 import '../constants/history_constants.dart';
+import 'coming_soon_badge.dart';
 import 'history_card_style.dart';
 
-/// Pausa, monedas, distancia y ritmo; distancia y ritmo muestran «—» hasta
-/// que exista el GPS (#37).
+/// Pausa, monedas, distancia y ritmo; distancia y ritmo muestran
+/// «Próximamente» hasta que exista el GPS (#37).
 class RunDetailStats extends StatelessWidget {
   final RunRecord run;
 
@@ -38,16 +39,14 @@ class RunDetailStats extends StatelessWidget {
         SizedBox(height: gap),
         Row(
           children: [
-            _StatTile(
+            _StatTile.comingSoon(
               icon: Icons.straighten_rounded,
               label: kHistoryStrings.distanceLabel,
-              value: kHistoryStrings.noGpsValue,
             ),
             SizedBox(width: gap),
-            _StatTile(
+            _StatTile.comingSoon(
               icon: Icons.speed_rounded,
               label: kHistoryStrings.paceLabel,
-              value: kHistoryStrings.noGpsValue,
             ),
           ],
         ),
@@ -59,13 +58,16 @@ class RunDetailStats extends StatelessWidget {
 class _StatTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final String value;
+  final String? value;
 
   const _StatTile({
     required this.icon,
     required this.label,
-    required this.value,
+    required String this.value,
   });
+
+  const _StatTile.comingSoon({required this.icon, required this.label})
+    : value = null;
 
   @override
   Widget build(BuildContext context) {
@@ -84,10 +86,18 @@ class _StatTile extends StatelessWidget {
             SizedBox(height: kAppSpacing.spacingTiny),
             Text(label, style: kHistoryLabelStyle),
             SizedBox(height: kAppSpacing.spacingMicro),
-            Text(value, style: kHistoryValueStyle),
+            _valueOrComingSoon(),
           ],
         ),
       ),
     );
+  }
+
+  Widget _valueOrComingSoon() {
+    final String? value = this.value;
+
+    return value == null
+        ? const ComingSoonBadge()
+        : Text(value, style: kHistoryValueStyle);
   }
 }

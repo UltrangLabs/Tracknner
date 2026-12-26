@@ -14,33 +14,36 @@ void main() {
     return tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
   }
 
-  testWidgets('RunDetailStats shows the pause, coins and no GPS values', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      RunDetailStats(
-        run: RunRecord(
-          id: AppUuid('run-id'),
-          startedAt: startedAt,
-          endedAt: startedAt.add(const Duration(minutes: 30)),
-          activeDuration: const Duration(minutes: 25),
-          earnedCoins: 30,
-          distanceMeters: 0,
+  testWidgets(
+    'RunDetailStats shows the pause, coins and coming soon GPS stats',
+    (tester) async {
+      await pump(
+        tester,
+        RunDetailStats(
+          run: RunRecord(
+            id: AppUuid('run-id'),
+            startedAt: startedAt,
+            endedAt: startedAt.add(const Duration(minutes: 30)),
+            activeDuration: const Duration(minutes: 25),
+            earnedCoins: 30,
+            distanceMeters: 0,
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('05:00'), findsOneWidget);
-    expect(find.text(coinsValueFor(30)), findsOneWidget);
-    expect(find.text(kHistoryStrings.noGpsValue), findsNWidgets(2));
-  });
+      expect(find.text('05:00'), findsOneWidget);
+      expect(find.text(coinsValueFor(30)), findsOneWidget);
+      expect(find.text(kHistoryStrings.noGpsValue), findsNothing);
+      expect(find.text(kHistoryStrings.comingSoon), findsNWidgets(2));
+    },
+  );
 
   testWidgets('RunMapPlaceholder explains the map comes with GPS', (
     tester,
   ) async {
     await pump(tester, const RunMapPlaceholder());
 
+    expect(find.text(kHistoryStrings.comingSoon), findsOneWidget);
     expect(find.text(kHistoryStrings.mapPlaceholder), findsOneWidget);
   });
 

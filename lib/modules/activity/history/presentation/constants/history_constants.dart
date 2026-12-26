@@ -13,6 +13,7 @@ const kHistoryStrings = (
   paceLabel: 'Ritmo',
   noGpsValue: '—',
   mapPlaceholder: 'El mapa estará disponible con GPS',
+  comingSoon: 'Próximamente',
 );
 
 String coinsValueFor(int coins) => '+$coins';
@@ -71,6 +72,10 @@ const kHistoryDimensions = (
   mapHeight: 180.0,
   mapIconSize: 40.0,
   lastRunIconSize: 18.0,
+  badgeHorizontalPadding: 10.0,
+  badgeVerticalPadding: 4.0,
+  badgeRadius: 999.0,
+  badgeFontSize: 12.0,
 );
 
 // Screen layout

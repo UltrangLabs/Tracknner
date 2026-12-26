@@ -15,6 +15,17 @@ void main() {
 
   final DateTime startedAt = DateTime.utc(2026, 12, 14, 12);
 
+  // Gives the in-memory database real time to answer, a few rounds in case
+  // the machine is busy.
+  Future<void> settleWithDatabase(WidgetTester tester) async {
+    for (var round = 0; round < 3; round++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+  }
+
   Future<int> pumpDetail(WidgetTester tester, String sessionId) async {
     var backs = 0;
     await tester.pumpWidget(
@@ -27,8 +38,7 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    await settleWithDatabase(tester);
     return backs;
   }
 
@@ -116,8 +126,7 @@ void main() {
           ),
         ),
       );
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump();
+      await settleWithDatabase(tester);
 
       expect(find.text('No encontramos esa carrera'), findsOneWidget);
 
