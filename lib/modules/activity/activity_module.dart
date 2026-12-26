@@ -11,6 +11,8 @@ export 'history/presentation/constants/history_keys.dart';
 export 'history/presentation/controllers/last_run_controller.dart';
 export 'history/presentation/controllers/run_detail_controller.dart';
 export 'history/presentation/controllers/run_history_controller.dart';
+export 'history/presentation/widgets/last_run_summary.dart';
+export 'history/presentation/widgets/run_pet_slot.dart';
 export 'tracking/application/use_cases/finish_run_session_use_case.dart';
 export 'tracking/application/use_cases/get_active_run_session_use_case.dart';
 export 'tracking/application/use_cases/pause_run_session_use_case.dart';

@@ -54,3 +54,21 @@ const List<String> kMonthNames = [
   'noviembre',
   'diciembre',
 ];
+
+// History screen dimensions
+const kHistoryDimensions = (
+  cardPadding: 16.0,
+  cardRadius: 16.0,
+  cardShadowBlurRadius: 12.0,
+  cardShadowOffsetY: 4.0,
+  cardBorderWidth: 1.0,
+  cardElapsedFontSize: 28.0,
+  detailElapsedFontSize: 56.0,
+  elapsedLetterSpacing: -1.0,
+  labelLetterSpacing: 1.2,
+  statIconSize: 20.0,
+  emptyIconSize: 56.0,
+  mapHeight: 180.0,
+  mapIconSize: 40.0,
+  lastRunIconSize: 18.0,
+);
