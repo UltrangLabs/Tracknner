@@ -34,4 +34,12 @@ class MutationRunSessionRepositoryImpl implements MutationRunSessionRepository {
       earnedCoins: earnedCoins,
     );
   }
+
+  @override
+  Future<void> recordRunPet({
+    required AppUuid sessionId,
+    required AppUuid petId,
+  }) {
+    return _mutationDatasource.recordRunPet(sessionId: sessionId, petId: petId);
+  }
 }

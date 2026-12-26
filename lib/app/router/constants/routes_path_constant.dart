@@ -7,3 +7,9 @@ const kRoutesPath = (
   historia: '/historia',
   mascota: '/mascota',
 );
+
+// Parámetro y ruta concreta del detalle de una carrera
+const String kRunDetailParam = 'sessionId';
+
+String runDetailPathFor(String sessionId) =>
+    '${kRoutesPath.historia}/$sessionId';

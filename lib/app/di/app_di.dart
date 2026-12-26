@@ -11,7 +11,9 @@ import '../../modules/pet/pet_module.dart';
 import '../../modules/profile/profile_module.dart';
 import '../home/controllers/home_controller.dart';
 import '../onboarding/controllers/onboarding_controller.dart';
+import '../run_closing/run_closing_coordinator.dart';
 import '../run_companion/controllers/run_companion_controller.dart';
+import '../run_companion/services/user_pet_loader.dart';
 
 /// Registra las dependencias de la app. [errorLogger] se crea en `main` antes
 /// que la DI para registrar también los fallos del arranque. [getCurrentTime]
@@ -61,6 +63,18 @@ void _initAppControllers() {
     () => RunCompanionController(
       getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
       ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
+    ),
+  );
+  sl.registerLazySingleton<RunClosingCoordinator>(
+    () => RunClosingCoordinator(
+      userPetLoader: UserPetLoader(
+        getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
+        ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
+      ),
+      recordRunPetAction: sl<ExecuteRecordRunPetUseCase>(
+        instanceName: recordRunPetActionName,
+      ),
+      errorLogger: sl<ErrorLogger>(),
     ),
   );
 }

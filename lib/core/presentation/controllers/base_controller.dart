@@ -14,11 +14,27 @@ abstract class BaseController<T> extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   T? _data;
+  bool _isDisposed = false;
 
   final ValidationErrorMap _validationErrors = {};
 
   BaseController({ErrorLogger? errorLogger})
     : _errorLogger = errorLogger ?? sl<ErrorLogger>();
+
+  /// Una carga que termina después de cerrar la pantalla (o la app) no
+  /// debe avisar a un controller ya destruido.
+  @override
+  void notifyListeners() {
+    if (!_isDisposed) {
+      super.notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;

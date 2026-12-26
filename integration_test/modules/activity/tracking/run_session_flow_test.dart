@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/app/home/constants/home_constants.dart';
 import 'package:running/app/home/constants/home_keys.dart';
@@ -11,13 +10,12 @@ import 'package:running/modules/activity/tracking/presentation/constants/trackin
 import 'package:running/modules/pet/pet_module.dart';
 
 import '../../../../test/helpers/seeders.dart';
+import '../../../helpers/hold_helpers.dart';
 import '../../../helpers/notification_helpers.dart';
 import '../../../helpers/pump_helpers.dart';
 import '../../../helpers/test_app.dart';
 
 const String _runningSessionTable = 'RunningSession';
-const Duration _frame = Duration(milliseconds: 50);
-const Duration _holdMargin = Duration(milliseconds: 400);
 
 void main() {
   useIntegrationTestApp();
@@ -27,25 +25,6 @@ void main() {
   final Finder statusChip = find.byKey(TrackingKeys.statusChip);
   final Finder bottomNav = find.byType(BottomNav);
 
-  Future<void> holdFor(WidgetTester tester, Duration duration) async {
-    for (var elapsed = Duration.zero; elapsed < duration; elapsed += _frame) {
-      await tester.pump(_frame);
-    }
-  }
-
-  Future<void> holdControl(
-    WidgetTester tester,
-    Key key,
-    Duration holdDuration,
-  ) async {
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.byKey(key)),
-    );
-    await holdFor(tester, holdDuration + _holdMargin);
-    await gesture.up();
-    await tester.pump();
-  }
-
   Future<void> holdAndSlideToUnlock(WidgetTester tester) async {
     final Finder thumb = find.byKey(TrackingKeys.slideToUnlockThumb);
     final double trackWidth = tester
@@ -53,11 +32,14 @@ void main() {
         .width;
     const int steps = 12;
 
-    final gesture = await tester.startGesture(tester.getCenter(thumb));
-    await holdFor(tester, kTrackingHoldDurations.unlock + _holdMargin);
+    final gesture = await startHeldGesture(
+      tester,
+      tester.getCenter(thumb),
+      kTrackingHoldDurations.unlock,
+    );
     for (var step = 0; step < steps; step++) {
       await gesture.moveBy(Offset(trackWidth / steps, 0));
-      await tester.pump(_frame);
+      await tester.pump(kHoldFrame);
     }
     await gesture.up();
     await tester.pump();

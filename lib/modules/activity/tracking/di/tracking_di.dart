@@ -9,11 +9,14 @@ import '../application/use_cases/finish_run_session_use_case.dart';
 import '../application/use_cases/get_active_run_session_use_case.dart';
 import '../application/use_cases/pause_run_session_use_case.dart';
 import '../application/use_cases/record_earned_coins_use_case.dart';
+import '../application/use_cases/record_run_pet_use_case.dart';
 import '../application/use_cases/resume_run_session_use_case.dart';
 import '../application/use_cases/start_run_session_use_case.dart';
 import '../application/validators/schemas/record_earned_coins_schema.dart';
+import '../application/validators/schemas/record_run_pet_schema.dart';
 import '../application/validators/schemas/start_run_session_schema.dart';
 import '../domain/dtos/in/record_earned_coins_dto.dart';
+import '../domain/dtos/in/record_run_pet_dto.dart';
 import '../domain/dtos/in/start_run_session_dto.dart';
 import '../infrastructure/datasources/mutation_run_session_local_datasource.dart';
 import '../infrastructure/datasources/query_run_session_local_datasource.dart';
@@ -31,6 +34,11 @@ const String startRunSessionActionName = 'startRunSessionAction';
 const String pauseRunSessionActionName = 'pauseRunSessionAction';
 const String resumeRunSessionActionName = 'resumeRunSessionAction';
 
+// Anotar monedas y anotar la mascota también comparten firma
+// (Future<void> Function(Unknown)).
+const String recordEarnedCoinsActionName = 'recordEarnedCoinsAction';
+const String recordRunPetActionName = 'recordRunPetAction';
+
 void initTrackingDi() {
   //* DB
   late final dbClient = sl.get<LocalDbClient>();
@@ -44,6 +52,9 @@ void initTrackingDi() {
   );
   late final recordEarnedCoinsValidator =
       ValidatorAdapter<RecordEarnedCoinsDto>(RecordEarnedCoinsValidateSchema());
+  late final recordRunPetValidator = ValidatorAdapter<RecordRunPetDto>(
+    RecordRunPetValidateSchema(),
+  );
 
   //* Mappers
   late final runSessionMapper = RunSessionMapperImpl(
@@ -96,6 +107,10 @@ void initTrackingDi() {
     mutationRepository: mutationRepository,
     validator: recordEarnedCoinsValidator,
   );
+  late final recordRunPet = RecordRunPetUseCase(
+    mutationRepository: mutationRepository,
+    validator: recordRunPetValidator,
+  );
 
   //* Presentation services
   late final runNotifier = RunNotifier(
@@ -126,6 +141,11 @@ void initTrackingDi() {
   );
   sl.registerLazySingleton<ExecuteRecordEarnedCoinsUseCase>(
     () => recordEarnedCoins.execute,
+    instanceName: recordEarnedCoinsActionName,
+  );
+  sl.registerLazySingleton<ExecuteRecordRunPetUseCase>(
+    () => recordRunPet.execute,
+    instanceName: recordRunPetActionName,
   );
 
   //* Controllers

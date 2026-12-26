@@ -16,7 +16,9 @@ void main() {
   useTestDependencies();
 
   ExecuteRecordEarnedCoinsUseCase recordEarnedCoins() =>
-      sl<ExecuteRecordEarnedCoinsUseCase>();
+      sl<ExecuteRecordEarnedCoinsUseCase>(
+        instanceName: recordEarnedCoinsActionName,
+      );
 
   final DateTime startedAt = DateTime.utc(2026, 12, 19, 7);
 

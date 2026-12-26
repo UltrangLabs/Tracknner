@@ -3,4 +3,5 @@ const kRunSessionTables = (
   activeSession: 'ActiveRunSession',
   segment: 'RunSessionSegment',
   runningSession: 'RunningSession',
+  pet: 'Pet',
 );
