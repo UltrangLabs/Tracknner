@@ -25,6 +25,10 @@ class WindowModal extends StatelessWidget {
   final VoidCallback? onClose;
   final bool showCloseButton;
 
+  /// Con `false`, ni tocar fuera de la ventana ni el botón atrás la cierran:
+  /// solo se cierra desde su contenido (p. ej. al completar un formulario).
+  final bool isDismissible;
+
   final Color? backgroundColor;
   final Color? borderColor;
   final BorderRadius? borderRadius;
@@ -38,6 +42,7 @@ class WindowModal extends StatelessWidget {
     this.barrierOpacity = defaultBarrierOpacity,
     this.onClose,
     this.showCloseButton = false,
+    this.isDismissible = true,
     this.backgroundColor,
     this.borderColor,
     this.borderRadius,
@@ -77,6 +82,7 @@ class WindowModal extends StatelessWidget {
             Navigator.of(modalContext).maybePop();
           },
           showCloseButton: showCloseButton,
+          isDismissible: barrierDismissible,
           backgroundColor: backgroundColor,
           borderColor: borderColor,
           borderRadius: borderRadius,
@@ -104,43 +110,44 @@ class WindowModal extends StatelessWidget {
     // Espacio ocupado por el teclado virtual (0 cuando está oculto).
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: SizedBox.expand(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: _ModalBackdrop(
-                opacity: barrierOpacity,
-                onTap: () {
-                  _handleClose(context);
-                },
+    return PopScope(
+      canPop: isDismissible,
+      child: Material(
+        type: MaterialType.transparency,
+        child: SizedBox.expand(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: _ModalBackdrop(
+                  opacity: barrierOpacity,
+                  onTap: isDismissible ? () => _handleClose(context) : null,
+                ),
               ),
-            ),
-            Positioned.fill(
-              child: AnimatedPadding(
-                duration: _keyboardAnimationDuration,
-                curve: Curves.easeOut,
-                padding: EdgeInsets.only(bottom: keyboardInset),
-                child: Center(
-                  child: _ModalCard(
-                    width: width,
-                    height: height,
-                    backgroundColor: backgroundColor,
-                    borderColor: borderColor,
-                    borderRadius: borderRadius,
-                    padding: padding,
-                    showCloseButton: showCloseButton,
-                    onClose: () {
-                      _handleClose(context);
-                    },
-                    child: child,
+              Positioned.fill(
+                child: AnimatedPadding(
+                  duration: _keyboardAnimationDuration,
+                  curve: Curves.easeOut,
+                  padding: EdgeInsets.only(bottom: keyboardInset),
+                  child: Center(
+                    child: _ModalCard(
+                      width: width,
+                      height: height,
+                      backgroundColor: backgroundColor,
+                      borderColor: borderColor,
+                      borderRadius: borderRadius,
+                      padding: padding,
+                      showCloseButton: showCloseButton,
+                      onClose: () {
+                        _handleClose(context);
+                      },
+                      child: child,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -149,7 +156,7 @@ class WindowModal extends StatelessWidget {
 
 class _ModalBackdrop extends StatelessWidget {
   final double opacity;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ModalBackdrop({required this.opacity, required this.onTap});
 

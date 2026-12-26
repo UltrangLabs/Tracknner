@@ -2,10 +2,31 @@
 import 'tracking/di/tracking_di.dart';
 
 export 'tracking/application/use_cases/finish_run_session_use_case.dart';
+export 'tracking/application/use_cases/get_active_run_session_use_case.dart';
+export 'tracking/application/use_cases/pause_run_session_use_case.dart';
+export 'tracking/application/use_cases/record_earned_coins_use_case.dart';
+export 'tracking/application/use_cases/resume_run_session_use_case.dart';
 export 'tracking/application/use_cases/start_run_session_use_case.dart';
+export 'tracking/di/tracking_di.dart'
+    show
+        pauseRunSessionActionName,
+        resumeRunSessionActionName,
+        startRunSessionActionName;
+export 'tracking/domain/dtos/in/record_earned_coins_dto.dart';
+export 'tracking/domain/dtos/in/run_session_action_dto.dart';
+export 'tracking/domain/dtos/in/start_run_session_dto.dart';
 export 'tracking/domain/entities/active_run_session.dart';
 export 'tracking/domain/entities/run_session.dart';
+export 'tracking/domain/entities/run_session_state.dart';
+export 'tracking/domain/entities/session_segment.dart';
 export 'tracking/domain/services/run_session_rules.dart';
+export 'tracking/presentation/companion/run_companion.dart';
+export 'tracking/presentation/constants/tracking_keys.dart';
+export 'tracking/presentation/controllers/active_session_controller.dart';
+export 'tracking/presentation/controllers/run_ready_controller.dart';
+export 'tracking/presentation/notifications/run_notifier.dart';
+export 'tracking/presentation/screens/active_session_screen.dart';
+export 'tracking/presentation/screens/run_ready_screen.dart';
 
 /// Registra en `sl` las features del módulo.
 void registerActivityModule() {

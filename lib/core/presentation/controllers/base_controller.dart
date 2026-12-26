@@ -1,16 +1,24 @@
 import 'package:flutter/foundation.dart';
 
+import '../../di/injection_container.dart';
 import '../../domain/errors/codes_error.dart';
 import '../../domain/errors/custom_error.dart';
+import '../../domain/errors/error_logger.dart';
+import '../../infrastructure/errors/error_normalizer.dart';
 
 typedef ValidationErrorMap = Map<String, String>;
 
 abstract class BaseController<T> extends ChangeNotifier {
+  final ErrorLogger _errorLogger;
+
   bool _isLoading = false;
   String? _errorMessage;
   T? _data;
 
   final ValidationErrorMap _validationErrors = {};
+
+  BaseController({ErrorLogger? errorLogger})
+    : _errorLogger = errorLogger ?? sl<ErrorLogger>();
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -62,24 +70,57 @@ abstract class BaseController<T> extends ChangeNotifier {
 
     try {
       await action();
-    } on CustomError catch (error) {
-      if (error.statusCode == kErrorCodes.badRequest &&
-          error.errors.isNotEmpty) {
-        for (final errorRecord in error.errors) {
-          if (errorRecord.path.isNotEmpty) {
-            _validationErrors[errorRecord.path] = errorRecord.message;
-          }
-        }
-        if (_validationErrors.isNotEmpty) {
-          setLoading(isLoading: false);
-        } else {
-          setError(error.message);
-        }
-      } else {
-        setError(error.message);
+    } catch (error, stackTrace) {
+      final CustomError customError = toCustomError(error);
+
+      _recordIfUnexpected(
+        error: error,
+        stackTrace: stackTrace,
+        shownMessage: customError.message,
+      );
+      _showError(customError);
+    }
+  }
+
+  /// Un [CustomError] ya fue registrado por quien ocultó el error original
+  /// (p. ej. la base) o es un error de negocio; solo se registra lo inesperado.
+  void _recordIfUnexpected({
+    required Object error,
+    required StackTrace stackTrace,
+    required String shownMessage,
+  }) {
+    if (error is CustomError) {
+      return;
+    }
+
+    _errorLogger.record(
+      error,
+      stackTrace,
+      source: ErrorSource.controller,
+      shownMessage: shownMessage,
+    );
+  }
+
+  void _showError(CustomError error) {
+    final bool isValidation =
+        error.statusCode == kErrorCodes.badRequest && error.errors.isNotEmpty;
+
+    if (isValidation) {
+      _setValidationErrors(error);
+    }
+
+    if (_validationErrors.isNotEmpty) {
+      setLoading(isLoading: false);
+    } else {
+      setError(error.message);
+    }
+  }
+
+  void _setValidationErrors(CustomError error) {
+    for (final errorRecord in error.errors) {
+      if (errorRecord.path.isNotEmpty) {
+        _validationErrors[errorRecord.path] = errorRecord.message;
       }
-    } catch (e) {
-      setError(e.toString());
     }
   }
 }

@@ -84,5 +84,21 @@ void main() {
         expect(profileContent, findsNothing);
       },
     );
+
+    testWidgets('el formulario no se cierra al tocar fuera ni con atrás', (
+      tester,
+    ) async {
+      await openUserForm(tester);
+
+      // Un toque en la esquina, fuera de la ventana del modal.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(nameField, findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(nameField, findsOneWidget);
+      expect(await readUsers(), isEmpty);
+    });
   });
 }

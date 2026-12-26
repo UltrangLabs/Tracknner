@@ -1,5 +1,7 @@
 import '../../app/di/app_di.dart';
+import '../../core/di/injection_container.dart';
 import '../../core/domain/errors/custom_error.dart';
+import '../../core/domain/errors/error_logger.dart';
 import '../../core/infrastructure/adapters/logger_adapter.dart' as log_adapter;
 import '../../core/infrastructure/config/app_envs.dart';
 import '../../core/infrastructure/database/config/database_connection.dart';
@@ -23,9 +25,11 @@ Future<void> runDevSeeder() async {
     '(#${scenario.ticket})\n${scenario.description}',
   );
 
+  final ErrorLogger errorLogger = sl<ErrorLogger>();
+
   await resetAppDependencies();
-  await _deleteDevDatabase();
-  await initAppDependencies(AppEnvs.databaseName);
+  await _deleteDevDatabase(errorLogger);
+  await initAppDependencies(AppEnvs.databaseName, errorLogger: errorLogger);
   await scenario.seed();
 
   log_adapter.logCyanBold('Escenario cargado: ${scenario.id}');
@@ -69,10 +73,11 @@ String _availableScenarios() {
       .join('\n');
 }
 
-Future<void> _deleteDevDatabase() async {
+Future<void> _deleteDevDatabase(ErrorLogger errorLogger) async {
   final connection = DatabaseConnection(
     migrations: const [],
     databaseName: AppEnvs.databaseName,
+    errorLogger: errorLogger,
   );
 
   await connection.initForDesktop();

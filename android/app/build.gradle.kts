@@ -10,6 +10,7 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -50,6 +51,9 @@ flutter {
 }
 
 dependencies {
+    // flutter_local_notifications usa APIs de java.time en Android viejos.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
     // integration_test pulls androidx.test with open ranges into the app runtime;
     // align it with the androidTest versions so consistent resolution passes.
     constraints {

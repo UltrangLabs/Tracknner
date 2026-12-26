@@ -51,6 +51,37 @@ Trabajo identificado durante el desarrollo que no entra en el ticket actual. Cad
 **Contexto:** la tabla `RunningSession` tiene la columna `earnedCoins`, y el historial debe mostrar las monedas ganadas en cada carrera (HU 1.4, REQ-1.8). Antes de la reestructura (#32) se planeaba que `gamification` emitiera `RewardGranted` y `activity` lo guardara. Con la arquitectura actual no hay eventos: el cierre de carrera lo coordina `app/` (regla 4 de [`project-structure.md`](architecture/project-structure.md)).
 
 **Alcance propuesto para el ticket:**
-- [ ] `activity/tracking` expone en su API pública un caso de uso para anotar en una sesión ya guardada las monedas ganadas (p. ej. `RecordEarnedCoins(sessionId, coins)`).
+- [x] `activity/tracking` expone en su API pública un caso de uso para anotar en una sesión ya guardada las monedas ganadas (p. ej. `RecordEarnedCoins(sessionId, coins)`).
 - [ ] El coordinador del cierre de carrera en `app/` lo llama después de que `gamification/rewards` calcule y acredite las monedas: `activity` guarda la sesión → `rewards` acredita → `activity` anota las monedas → navegar al resumen.
 - [ ] Test de flujo: al cerrar una carrera que cumple la misión, la sesión guardada tiene `earnedCoins` igual a lo acreditado en `wallet`.
+
+---
+
+## 🔔 Ícono de marca para las notificaciones (si se diseña uno)
+
+**Cuándo:** cuando exista el ícono de la marca y se quiera usar también en las notificaciones.
+
+**Contexto:** la notificación de carrera en curso (#47) usa `@drawable/ic_notification`, la figura de correr de Material Icons. Android pinta el ícono pequeño de la barra de estado solo con su silueta (el canal alfa), así que un ícono a color sin transparencia se ve como un cuadrado.
+
+**Reglas del ícono:**
+- Solo blanco sobre fondo transparente: Android ignora los colores.
+- Silueta simple, sin detalles finos ni texto: se ve a 24 dp.
+- Lienzo de 24 × 24 dp, con la figura dentro de unos 20 × 20 dp (2 dp de margen).
+- Mejor como vector XML (un solo archivo nítido en todas las densidades). Si es PNG, una versión por densidad: 24 px (mdpi), 36 (hdpi), 48 (xhdpi), 72 (xxhdpi) y 96 (xxxhdpi), en `drawable-<densidad>/`.
+- Nombre en minúsculas con guiones bajos, en `android/app/src/main/res/drawable/`. Android Studio lo genera con *Image Asset → Notification Icons*.
+
+**Pasos:**
+- [ ] Reemplazar `android/app/src/main/res/drawable/ic_notification.xml`, o crear otro recurso y cambiar `_defaultIcon` en `lib/core/infrastructure/adapters/local_notifications_adapter.dart`.
+- [ ] Si el nombre cambia, actualizar `android/app/src/main/res/raw/keep.xml`, que evita que el build de release borre el ícono.
+- [ ] Comprobar en un teléfono que la barra de estado muestra la silueta y no un cuadrado.
+
+---
+
+## 📦 Subir `flutter_local_notifications` a la versión 23
+
+**Cuándo:** cuando Flutter compile por defecto con la API 37 de Android, o si se sube a mano el Android Gradle Plugin.
+
+**Contexto:** la versión 23 exige `compileSdk` 37, y el proyecto usa 36 (el valor de Flutter) con AGP 9.1, que recomienda 36 como máximo. Por eso #47 quedó en `^22.3.3`, que tiene la misma API.
+
+- [ ] Subir `compileSdk` a 37 y el AGP a una versión que lo soporte, o esperar a que Flutter lo haga.
+- [ ] Actualizar a `^23.x` y comprobar `flutter build apk` y `make test-e2e`.
