@@ -51,6 +51,28 @@ Trabajo identificado durante el desarrollo que no entra en el ticket actual. Cad
 **Contexto:** la tabla `RunningSession` tiene la columna `earnedCoins`, y el historial debe mostrar las monedas ganadas en cada carrera (HU 1.4, REQ-1.8). Antes de la reestructura (#32) se planeaba que `gamification` emitiera `RewardGranted` y `activity` lo guardara. Con la arquitectura actual no hay eventos: el cierre de carrera lo coordina `app/` (regla 4 de [`project-structure.md`](architecture/project-structure.md)).
 
 **Alcance propuesto para el ticket:**
-- [ ] `activity/tracking` expone en su API pública un caso de uso para anotar en una sesión ya guardada las monedas ganadas (p. ej. `RecordEarnedCoins(sessionId, coins)`).
+- [x] `activity/tracking` expone en su API pública un caso de uso para anotar en una sesión ya guardada las monedas ganadas (p. ej. `RecordEarnedCoins(sessionId, coins)`).
 - [ ] El coordinador del cierre de carrera en `app/` lo llama después de que `gamification/rewards` calcule y acredite las monedas: `activity` guarda la sesión → `rewards` acredita → `activity` anota las monedas → navegar al resumen.
 - [ ] Test de flujo: al cerrar una carrera que cumple la misión, la sesión guardada tiene `earnedCoins` igual a lo acreditado en `wallet`.
+
+---
+
+## 🔔 Ícono propio para las notificaciones (antes de publicar la app)
+
+**Cuándo:** cuando exista el diseño del ícono de la app.
+
+**Contexto:** la notificación de carrera en curso (#47) usa `@mipmap/launcher_icon`. Android pinta el ícono pequeño de las notificaciones solo con su silueta, así que un ícono a color se ve como un cuadro blanco en algunos teléfonos.
+
+- [ ] Crear un ícono blanco y monocromo con fondo transparente en `android/app/src/main/res/drawable/` (p. ej. `ic_notification`).
+- [ ] Cambiar `_defaultIcon` en `lib/core/infrastructure/adapters/local_notifications_adapter.dart`.
+
+---
+
+## 📦 Subir `flutter_local_notifications` a la versión 23
+
+**Cuándo:** cuando Flutter compile por defecto con la API 37 de Android, o si se sube a mano el Android Gradle Plugin.
+
+**Contexto:** la versión 23 exige `compileSdk` 37, y el proyecto usa 36 (el valor de Flutter) con AGP 9.1, que recomienda 36 como máximo. Por eso #47 quedó en `^22.3.3`, que tiene la misma API.
+
+- [ ] Subir `compileSdk` a 37 y el AGP a una versión que lo soporte, o esperar a que Flutter lo haga.
+- [ ] Actualizar a `^23.x` y comprobar `flutter build apk` y `make test-e2e`.
