@@ -4,7 +4,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../domain/notifications/notification_service.dart';
 
 const String _defaultIcon = '@mipmap/launcher_icon';
-const String _ongoingChannelId = 'ongoing_activity';
+// Un canal no cambia de importancia después de creado: el id nuevo reemplaza
+// al canal anterior, de importancia baja, que Android ocultaba en la pantalla
+// de bloqueo por tratarlo como silencioso.
+const String _ongoingChannelId = 'ongoing_activity_visible';
 const String _ongoingChannelName = 'Actividad en curso';
 const String _ongoingChannelDescription =
     'Muestra la actividad que sigue en curso';
@@ -71,11 +74,15 @@ class LocalNotificationsAdapter implements NotificationService {
           _ongoingChannelId,
           _ongoingChannelName,
           channelDescription: _ongoingChannelDescription,
-          importance: Importance.low,
-          priority: Priority.low,
+          // Importancia normal sin sonido ni vibración: se ve en la pantalla de
+          // bloqueo sin sonar en cada actualización.
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          playSound: false,
+          enableVibration: false,
+          visibility: NotificationVisibility.public,
           ongoing: true,
           autoCancel: false,
-          silent: true,
           onlyAlertOnce: true,
           category: AndroidNotificationCategory.workout,
           showWhen: chronometerStartsAt != null,
