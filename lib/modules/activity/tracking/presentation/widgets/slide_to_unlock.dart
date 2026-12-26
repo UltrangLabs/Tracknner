@@ -36,7 +36,6 @@ class _SlideToUnlockState extends State<SlideToUnlock>
   );
 
   bool _isArmed = false;
-  double _travel = 0;
 
   @override
   void didUpdateWidget(SlideToUnlock oldWidget) {
@@ -81,9 +80,19 @@ class _SlideToUnlockState extends State<SlideToUnlock>
     }
   }
 
+  /// Recorrido del pulgar: el ancho del riel menos el alto, que deja el
+  /// mismo margen a cada lado.
+  double get _travel {
+    final double width = context.size?.width ?? 0;
+
+    return width - kTrackingDimensions.slideTrackHeight;
+  }
+
   void _dragThumb(DragUpdateDetails details) {
-    if (_isArmed && _travel > 0) {
-      _slide.value += details.primaryDelta! / _travel;
+    final double travel = _travel;
+
+    if (_isArmed && travel > 0) {
+      _slide.value += details.primaryDelta! / travel;
     }
   }
 
@@ -110,53 +119,51 @@ class _SlideToUnlockState extends State<SlideToUnlock>
 
   @override
   Widget build(BuildContext context) {
-    final double thumbSize = kTrackingDimensions.slideThumbSize;
     final double trackHeight = kTrackingDimensions.slideTrackHeight;
+    final double thumbMargin =
+        (trackHeight - kTrackingDimensions.slideThumbSize) / 2;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        _travel = constraints.maxWidth - trackHeight;
-
-        return SizedBox(
-          key: TrackingKeys.slideToUnlock,
-          height: trackHeight,
-          width: constraints.maxWidth,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: progressBarBackgroundColor,
-              borderRadius: BorderRadius.circular(trackHeight / 2),
-            ),
-            child: Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                _SlideLabel(isArmed: _isArmed),
-                AnimatedBuilder(
-                  animation: _slide,
-                  builder: (context, child) => Positioned(
-                    left:
-                        (trackHeight - thumbSize) / 2 + _slide.value * _travel,
-                    child: child!,
-                  ),
-                  child: GestureDetector(
-                    key: TrackingKeys.slideToUnlockThumb,
-                    onTapDown: (_) => _startHold(),
-                    onTapUp: (_) => _liftFinger(),
-                    onTapCancel: _yieldToDrag,
-                    onHorizontalDragUpdate: _dragThumb,
-                    onHorizontalDragEnd: (_) => _releaseThumb(),
-                    onHorizontalDragCancel: _releaseThumb,
-                    child: AnimatedBuilder(
-                      animation: _hold,
-                      builder: (context, _) =>
-                          _Thumb(holdProgress: _hold.value, isArmed: _isArmed),
-                    ),
+    // Sin LayoutBuilder: la pantalla mide su altura de antemano
+    // (SliverFillRemaining) y LayoutBuilder no lo permite.
+    return SizedBox(
+      key: TrackingKeys.slideToUnlock,
+      height: trackHeight,
+      width: double.infinity,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: progressBarBackgroundColor,
+          borderRadius: BorderRadius.circular(trackHeight / 2),
+        ),
+        child: Stack(
+          children: [
+            _SlideLabel(isArmed: _isArmed),
+            Padding(
+              padding: EdgeInsets.all(thumbMargin),
+              child: AnimatedBuilder(
+                animation: _slide,
+                builder: (context, child) => Align(
+                  alignment: Alignment(_slide.value * 2 - 1, 0),
+                  child: child,
+                ),
+                child: GestureDetector(
+                  key: TrackingKeys.slideToUnlockThumb,
+                  onTapDown: (_) => _startHold(),
+                  onTapUp: (_) => _liftFinger(),
+                  onTapCancel: _yieldToDrag,
+                  onHorizontalDragUpdate: _dragThumb,
+                  onHorizontalDragEnd: (_) => _releaseThumb(),
+                  onHorizontalDragCancel: _releaseThumb,
+                  child: AnimatedBuilder(
+                    animation: _hold,
+                    builder: (context, _) =>
+                        _Thumb(holdProgress: _hold.value, isArmed: _isArmed),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }

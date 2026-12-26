@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/domain/types/app_uuid.dart';
 import 'package:running/modules/activity/activity_module.dart';
-import 'package:running/modules/activity/tracking/presentation/constants/tracking_keys.dart';
 import 'package:running/modules/activity/tracking/presentation/widgets/run_finished_view.dart';
 
 void main() {

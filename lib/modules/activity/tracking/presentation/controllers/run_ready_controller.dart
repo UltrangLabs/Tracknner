@@ -44,6 +44,12 @@ class RunReadyController extends BaseController<ActiveRunSession?> {
 
   Future<void> retry() => _pendingAction?.call() ?? Future.value();
 
+  /// La pantalla ya entró a la carrera: al volver, la pestaña queda lista.
+  void clearRunInProgress() {
+    _pendingAction = null;
+    setData(null);
+  }
+
   Future<void> _start(DateTime startedAt) {
     return executeUseCase(() async {
       final AppUuid userId = await _findUserId();

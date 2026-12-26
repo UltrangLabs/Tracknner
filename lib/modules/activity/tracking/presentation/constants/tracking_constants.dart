@@ -17,6 +17,7 @@ const kTrackingStrings = (
   finishedSubtitle: 'Tu carrera quedó guardada',
   backLabel: 'Volver',
   holdHint: 'Mantén presionado',
+  lockTooltip: 'Bloquear controles',
   retryHint: 'Vuelve a intentar la última acción',
 );
 
@@ -43,6 +44,7 @@ const kTrackingDimensions = (
   bannerRadius: 16.0,
   bannerBorderWidth: 1.0,
   finishedIconSize: 56.0,
+  controlIconSize: 44.0,
 );
 
 // Refresh rate of the live timer
