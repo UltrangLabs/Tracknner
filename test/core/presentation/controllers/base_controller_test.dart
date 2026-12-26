@@ -9,6 +9,14 @@ import '../../../helpers/fake_error_logger.dart';
 class _TestController extends BaseController<void> {
   _TestController({required super.errorLogger});
 
+  bool isDisposedForTest = false;
+
+  @override
+  void dispose() {
+    isDisposedForTest = true;
+    super.dispose();
+  }
+
   Future<void> run(Future<void> Function() action) => executeUseCase(action);
 }
 
@@ -20,7 +28,11 @@ void main() {
     errorLogger = FakeErrorLogger();
     controller = _TestController(errorLogger: errorLogger);
   });
-  tearDown(() => controller.dispose());
+  tearDown(() {
+    if (!controller.isDisposedForTest) {
+      controller.dispose();
+    }
+  });
 
   group('BaseController.executeUseCase', () {
     test('shows a safe message and records an unknown error', () async {
@@ -59,6 +71,19 @@ void main() {
 
       expect(controller.validationErrors, {'name': 'Nombre requerido'});
       expect(controller.errorMessage, isNull);
+    });
+
+    test('a load that ends after dispose does not notify', () async {
+      final Future<void> pendingLoad = controller.run(
+        () => Future<void>.delayed(
+          Duration.zero,
+          () => throw CustomError.internalServer(path: 'test'),
+        ),
+      );
+
+      controller.dispose();
+
+      await expectLater(pendingLoad, completes);
     });
   });
 }
