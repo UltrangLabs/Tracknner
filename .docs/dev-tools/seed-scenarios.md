@@ -30,6 +30,6 @@ También hay un launcher por escenario en VS Code: `🌱 Seed: <id>`.
 
 ## Agregar un escenario
 
-1. Crearlo en `lib/dev_tools/seeders/scenarios/<módulo>/<tema>_scenarios.dart`, con ID `<tema>.<escenario>`, su `ticket` y su `description`.
+1. Crearlo en `lib/dev_tools/seeders/scenarios/<módulo>/<feature>/<tema>_scenarios.dart` (p. ej. `scenarios/pet/pet_core/pet_progression_scenarios.dart`), con ID `<tema>.<escenario>`, su `ticket` y su `description`. Para insertar datos usa las primitivas de `lib/dev_tools/seeders/primitives/<módulo>/` (`profile/seed_user.dart`, `pet/seed_pet.dart`); si falta una, agrégala ahí. Pueden importar mappers internos del módulo (excepción de la regla 6).
 2. Registrarlo en `lib/dev_tools/seeders/dev_scenarios_registry.dart`.
 3. Agregar su launcher en `.vscode/launch.json` y su fila en este archivo.

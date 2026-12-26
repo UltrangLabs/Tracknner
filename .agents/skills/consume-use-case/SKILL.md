@@ -60,7 +60,7 @@ Antes de construir o conectar un controlador, es necesario entender cómo están
 Los DTOs definen constantes estáticas públicas con los nombres de sus campos para desacoplar a la UI de strings mágicos:
 
 ```dart
-// lib/modules/profile/domain/dtos/in/create_user_dto.dart
+// lib/modules/profile/account/domain/dtos/in/create_user_dto.dart
 abstract interface class CreateUserDto {
   static const String nameKey = 'name';
 
@@ -185,33 +185,38 @@ abstract class BaseController<T> extends ChangeNotifier {
 
 ## 🎯 3. Implementación del Controlador Específico
 
-Al implementar un controlador concreto dentro de `lib/modules/<macro>/presentation/controllers/`:
+Dónde va el controlador:
+
+- **Usa casos de uso de un solo módulo:** en `lib/modules/<módulo>/<feature>/presentation/controllers/`.
+- **Combina casos de uso de varios módulos** (p. ej. el inicio o el alta): es un coordinador en `lib/app/<flujo>/controllers/` (`HomeController`, `OnboardingController`), registrado en `app/di/app_di.dart` e importando cada módulo por su `<módulo>_module.dart`. Un módulo nunca importa los casos de uso de otro.
+
+Al implementarlo:
 
 1. **Extender de `BaseController<T>`**, donde `T` es el tipo de dato que el controlador expone tras una operación exitosa (ej. `User`, `Pet`, `bool`, etc.).
 2. **Inyectar el Caso de Uso o su Typedef de Acción** en el constructor.
 3. **Mantener los métodos públicos como orquestadores limpios** delegando todo el ciclo de vida a `executeUseCase`.
 
-### Ejemplo: `ProfileController`
+### Ejemplo: `AccountController`
 
 ```dart
-// lib/modules/profile/presentation/controllers/profile_controller.dart
-import '../../../../core/domain/types/unknown_type.dart';
-import '../../../../core/presentation/controllers/base_controller.dart';
-import '../../domain/entities/user.dart';
-import '../../domain/use_cases/create_user_use_case.dart';
+// lib/modules/profile/account/presentation/controllers/account_controller.dart
+import '../../../../../core/domain/types/app_uuid.dart';
+import '../../../../../core/domain/types/unknown_type.dart';
+import '../../../../../core/presentation/controllers/base_controller.dart';
+import '../../application/use_cases/create_user_use_case.dart';
 
-class ProfileController extends BaseController<User> {
+class AccountController extends BaseController<AppUuid> {
   final ExecuteCreateUserUseCase _createUserAction;
 
-  ProfileController({
-    required ExecuteCreateUserUseCase createUserAction,
-  }) : _createUserAction = createUserAction;
+  AccountController({required this._createUserAction});
 
   Future<void> createUser(Unknown rawData) async {
-    return executeUseCase(() async {
-      final createdUser = await _createUserAction(rawData);
-      setData(createdUser);
-    });
+    return executeUseCase(() => _registerUser(rawData));
+  }
+
+  Future<void> _registerUser(Unknown rawData) async {
+    final userId = await _createUserAction(rawData);
+    setData(userId);
   }
 }
 ```
@@ -232,13 +237,13 @@ La interfaz de usuario debe permanecer estrictamente **pasiva**: no realiza vali
 ### 4.2. Ejemplo de Vista de Formulario: `UserFormView`
 
 ```dart
-// lib/modules/profile/presentation/widgets/user_form_view.dart
+// lib/modules/profile/account/presentation/widgets/user_form_view.dart
 import 'package:flutter/material.dart';
 import '../../domain/dtos/in/create_user_dto.dart';
-import '../controllers/profile_controller.dart';
+import '../controllers/account_controller.dart';
 
 class UserFormView extends StatefulWidget {
-  final ProfileController controller;
+  final AccountController controller;
 
   const UserFormView({
     super.key,

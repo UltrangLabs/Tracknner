@@ -43,11 +43,11 @@ Esta skill es el **procedimiento**. Las **reglas** (qué se prueba, estructura, 
 ### Plantilla
 
 ```dart
-// test/modules/game_engine/pet_core/flows/pet_coins_flow_test.dart
+// test/modules/profile/wallet/flows/wallet_coins_flow_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
-import 'package:running/modules/game_engine/game_engine_module.dart';
+import 'package:running/modules/profile/profile_module.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
 import '../../../../helpers/database_reader.dart';
@@ -94,7 +94,7 @@ Para una función pura de dominio, crea el test unitario en la misma ruta que en
 ## 📱 Paso 2: Test en `integration_test/` (con UI)
 
 1. **Keys:** verifica que las entradas, el disparo y los resultados del caso de uso tengan key en `<módulo>_keys.dart`; si falta alguna, agrégala al `enum` y al widget (criterios §4).
-2. Crea `integration_test/modules/<módulo>/flows/<flujo>_flow_test.dart`.
+2. Crea `integration_test/modules/<módulo>/flows/<flujo>_flow_test.dart` (o `integration_test/app/flows/` si el flujo cruza módulos, como el alta o el inicio).
 3. Llama a `useIntegrationTestApp()` al inicio de `main()` y declara los finders.
 4. Por cada escenario: `pumpTestApp(tester, seed: ...)` → esperar la pantalla → interactuar → esperar el resultado → verificar base y luego pantalla (criterios §6).
 5. **Registra el flujo en `integration_test/app_test.dart`.**
@@ -102,21 +102,23 @@ Para una función pura de dominio, crea el test unitario en la misma ruta que en
 ### Plantilla
 
 ```dart
-// integration_test/modules/profile/flows/onboarding_flow_test.dart
+// integration_test/app/flows/onboarding_flow_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:running/modules/profile/presentation/constants/profile_keys.dart';
+import 'package:running/app/home/constants/home_keys.dart';
+import 'package:running/app/onboarding/constants/onboarding_keys.dart';
+import 'package:running/modules/profile/profile_module.dart';
 
-import '../../../../test/helpers/database_reader.dart';
-import '../../../helpers/pump_helpers.dart';
-import '../../../helpers/test_app.dart';
+import '../../../test/helpers/database_reader.dart';
+import '../../helpers/pump_helpers.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
   useIntegrationTestApp();
 
-  final nameField = find.byKey(ProfileKeys.userFormNameField);
-  final submitButton = find.byKey(ProfileKeys.userFormSubmitButton);
-  final profileContent = find.byKey(ProfileKeys.myProfileContent);
+  final nameField = find.byKey(AccountKeys.userNameField);
+  final submitButton = find.byKey(OnboardingKeys.submitButton);
+  final profileContent = find.byKey(HomeKeys.content);
 
   group('Onboarding (sin cuenta)', () {
     testWidgets('crea el usuario y muestra el perfil', (tester) async {

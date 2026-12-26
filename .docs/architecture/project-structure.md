@@ -69,7 +69,7 @@ lib/app/
 ├── di/                         # Llama a register<Módulo>Module() de cada módulo, conecta avisos simples y la DI de core
 ├── router/                     # GoRouter: rutas y constantes; las pantallas salen de cada *_module.dart
 ├── layout/                     # Layout principal y barra inferior
-├── onboarding/                 # 🔜 Flujo de alta: coordina account (profile) + selección inicial (pet)
+├── onboarding/                 # Flujo de alta: coordina account (profile) + selección inicial (pet)
 └── home/                       # Pantalla de inicio: esqueleto con espacios que llenan pet, gamification y profile
 ```
 
@@ -100,8 +100,6 @@ lib/core/
     ├── controllers/            # BaseController (State Middleware)
     └── l10n/                   # Traducciones
 ```
-
-> 🔜 = definido en esta arquitectura, pendiente de implementar.
 
 ---
 
@@ -334,8 +332,6 @@ Cada feature sigue la misma plantilla de capas:
 ```
 
 > **Capas bajo demanda:** la plantilla muestra las carpetas disponibles, **no obliga a crearlas vacías**. Por ejemplo, una feature sin pantallas omite `presentation/`, y una que solo tiene reglas puras puede no tener `infrastructure/`. Solo se separa una nueva feature dentro de un módulo cuando su tamaño o su propia tabla lo justifiquen.
-
-> **Estado actual vs. objetivo:** hoy existen `profile` (sin dividir en features, con widgets de mascota y misión, e importando `game_engine`), `activity/tracking`, `game_engine/missions` y `game_engine/pet_core` (que también contiene la billetera). El router y la DI de la app están en `core/`, el layout y el dashboard en `shared/`. La migración a esta estructura (crear `app/`, dividir `profile` en `account` y `wallet`, separar `game_engine` en `gamification` y `pet`) es un milestone propio, sin cambios de comportamiento.
 
 ---
 

@@ -34,10 +34,11 @@ Los tests validan que **los casos de uso funcionen**: que guarden lo correcto en
 
 ## 3. 📂 Estructura y Nombres
 
-Ambas carpetas son un **espejo de `lib/` por feature** (`modules/profile`, `modules/activity/tracking`, `modules/game_engine/pet_core`...).
+Ambas carpetas son un **espejo de `lib/` por feature** (`modules/profile/account`, `modules/activity/tracking`, `modules/pet/pet_core`...).
 
 ```text
 test/
+├── architecture/dependency_rules_test.dart  # reglas duras de dependencia entre módulos
 ├── helpers/                                   # solo en la raíz, nunca dentro de una feature
 │   ├── test_dependencies.dart                 # useTestDependencies()
 │   ├── seeders.dart                           # seedUser(), seedPet()
@@ -49,17 +50,18 @@ test/
 
 integration_test/
 ├── app_test.dart                              # ÚNICO punto de entrada: llama al main() de cada flujo
+├── app/flows/<flujo>_flow_test.dart       # flujos que cruzan módulos (alta, inicio), espejo de lib/app/
 ├── helpers/
 │   ├── test_app.dart                          # useIntegrationTestApp(), pumpTestApp()
 │   └── pump_helpers.dart                      # pumpUntil(), pumpUntilFound(), pumpUntilGone(), tapVisible()
 └── modules/<módulo>/[<submódulo>/]flows/<flujo>_flow_test.dart
 ```
 
-- **Archivos de flujo:** `<flujo>_flow_test.dart` en `snake_case`, dentro de `flows/` (ej. `pet_coins_flow_test.dart`).
+- **Archivos de flujo:** `<flujo>_flow_test.dart` en `snake_case`, dentro de `flows/` (ej. `wallet_coins_flow_test.dart`).
 - **Tests unitarios:** misma ruta que el archivo en `lib/`, con sufijo `_test.dart`.
 - **Carpetas:** una feature solo tiene carpeta cuando tiene al menos un test.
 - **Imports:** `lib/` con `package:running/...`; helpers con import relativo.
-- **Helpers compartidos:** `integration_test/` reutiliza `seeders.dart` y `database_reader.dart` de `test/helpers/` con import relativo (`../../../../test/helpers/...`). No se duplican.
+- **Helpers compartidos:** `integration_test/` reutiliza `seeders.dart` y `database_reader.dart` de `test/helpers/` con import relativo (p. ej. `../../../test/helpers/...` desde `integration_test/app/flows/`). No se duplican.
 
 ---
 
@@ -75,26 +77,23 @@ Los tests de integración validan que un evento de la UI ejecute correctamente s
 
 ### 4.2. Formato
 - Un archivo por módulo: `lib/modules/<módulo>/presentation/constants/<módulo>_keys.dart`; los compartidos van en `lib/shared/constants/shared_keys.dart`.
-- Un `enum <Módulo>Keys implements LocalKey`, con valores `<widget><Elemento>` en `lowerCamelCase`. La key sigue siendo `const` y el compilador evita duplicados.
+- Un `enum <Feature>Keys implements LocalKey` por feature (o por carpeta de `app/`, p. ej. `HomeKeys`), en `presentation/constants/`, con valores `<widget><Elemento>` en `lowerCamelCase`. Si otro módulo o `app/` la necesita, se exporta desde `<módulo>_module.dart`. La key sigue siendo `const` y el compilador evita duplicados.
 - **Prohibido** `Key('…')` y `ValueKey('…')` con literales en `lib/`.
 - Si un test necesita una key que no existe, se agrega al `enum` y al widget en la misma tarea.
 
 ```dart
-// lib/modules/profile/presentation/constants/profile_keys.dart
+// lib/app/onboarding/constants/onboarding_keys.dart
 import 'package:flutter/widgets.dart';
 
-enum ProfileKeys implements LocalKey {
-  userFormNameField,
-  userFormSubmitButton,
-}
+enum OnboardingKeys implements LocalKey { error, submitButton }
 ```
 
 ```dart
 // ✅ Widget
-const _SubmitButton(key: ProfileKeys.userFormSubmitButton);
+ElevatedButton(key: OnboardingKeys.submitButton, onPressed: onPressed, child: label);
 
 // ✅ Test
-await tester.tap(find.byKey(ProfileKeys.userFormSubmitButton));
+await tester.tap(find.byKey(OnboardingKeys.submitButton));
 
 // ❌ Literal suelto
 ElevatedButton(key: const ValueKey('submit'), onPressed: _onSubmit, child: label);

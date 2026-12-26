@@ -10,53 +10,66 @@ Tracknner implementa una **Arquitectura Limpia Modular (Clean Architecture)** co
 
 ### 1.1. Estructura de Directorios (`lib/`)
 
+Estructura modular por **módulos** (macro-dominios) y **features**. La referencia completa, con el árbol detallado y todas las reglas, es [`.docs/architecture/project-structure.md`](../.docs/architecture/project-structure.md).
+
 ```text
 lib/
-├── main.dart                       # Entrada y orquestador de la app
-├── core/                           # Núcleo global transversal ("plomería")
-│   ├── database/                   # SQLite (Sqflite)
-│   ├── di/                         # Service locator global (get_it)
-│   ├── domain/                     # Tipos, contratos y errores globales
-│   │   ├── errors/                 # Sistema canónico de CustomError
-│   │   └── types/                  # Tipos base (ej. Unknown)
-│   ├── infrastructure/             # Adaptadores globales (ej. ValidatorAdapter)
-│   └── usecases/                   # Contrato base de Casos de Uso
-├── shared/                         # Elementos compartidos transversales de UI
-│   ├── constants/                  # Cadenas estáticas, rutas de assets
-│   ├── theme/                      # Paleta de colores, tipografías
-│   ├── utils/                      # Formateadores, helpers matemáticos
-│   └── widgets/                    # Widgets reutilizables (Botones, NavBar, etc.)
-└── modules/                        # Macro-Dominios de Negocio
-    ├── profile/                    # Macro: Usuario y perfil
-    ├── activity/                   # Macro: Registro de actividad física
-    │   ├── history/                # Submódulo: Historial de carreras
-    │   └── tracking/               # Submódulo: Motor GPS y timer de carrera
-    └── game_engine/                # Macro: Core loop de gamificación
-        ├── missions/               # Submódulo: Misiones diarias y rachas
-        ├── monetization/           # Submódulo: Ads y estado Premium
-        ├── pet_core/               # Submódulo: Mascota virtual, XP y niveles
-        └── shop/                   # Submódulo: Tienda y economía virtual
+├── main.dart                       # Entrada: arranca la DI de app/ y el router
+├── app/                            # Ensamblado: el único lugar que conoce todos los módulos
+│   ├── di/                         # Llama a register<Módulo>Module() y registra los coordinadores de app/
+│   ├── router/                     # Rutas (go_router) y constantes de rutas
+│   ├── layout/                     # Esqueleto con barra inferior
+│   ├── onboarding/                 # Coordinador del alta (profile → pet)
+│   └── home/                       # Pantalla de inicio: compone widgets de varios módulos
+├── core/                           # Plomería sin lógica de negocio
+│   ├── di/                         # Service locator global (get_it: sl)
+│   ├── domain/                     # Errores (CustomError), tipos (Unknown, AppUuid) y contrato de casos de uso
+│   ├── infrastructure/             # Adaptadores de librerías, config y base de datos
+│   │   └── database/               # Conexión, MigrationRunner y migrations/<módulo>/ (todas las tablas)
+│   └── presentation/               # BaseController
+├── shared/                         # UI transversal sin lógica de negocio (tema, espaciados, widgets genéricos)
+├── dev_tools/                      # Seeders de desarrollo (solo los importa main.dart)
+└── modules/                        # Macro-dominios de negocio
+    ├── profile/                    # Compartido: account (usuario) y wallet (saldo)
+    ├── activity/                   # Esfuerzo físico: tracking (sesión de carrera) …
+    ├── gamification/               # Objetivos y recompensas: missions …
+    └── pet/                        # Mascota virtual: pet_core …
 ```
 
 ### 1.2. Reglas de Capas por Módulo / Submódulo
 Cada módulo o submódulo sigue una estructura de capas estricta:
+Las carpetas se crean bajo demanda (una feature sin pantallas no tiene `presentation/`).
 1. **`domain/`**: Entidades, contratos de repositorios (`*Repository`), interfaces de fuentes de datos (`*Datasource`), contratos de DTOs (`abstract interface class *Dto`) y reglas de negocio puras. **Sin dependencias externas ni de Flutter.**
 2. **`application/`**: Casos de uso (`*UseCase`), implementaciones de DTOs (`*DtoImpl` con método estático `.create({rawData, validator})`), esquemas de validación con `LucidValidator` y orquestación de la lógica de negocio.
 3. **`infrastructure/`**: Implementaciones de repositorios (`*RepositoryImpl`), implementaciones de datasources locales o remotos (`*LocalDatasource`, `*RemoteDatasource`), mappers (`*Mapper`) y adaptadores externos.
 4. **`presentation/`**: Controladores de estado (BLoC / Cubit / Riverpod / Notifiers / BaseController), pantallas (`*Screen`), vistas y widgets propios del módulo.
-5. **`di/`**: Inyección de dependencias específica del módulo o submódulo (`init*Di()`) registrando DB, esquemas, validadores, datasources, repositorios, use cases y actions/controllers.
-6. **`*_module.dart`**: Archivo de fachada que define la **API pública** del macro-dominio. Ningún módulo externo debe acceder a detalles privados internos de otro módulo saltándose esta API.
+5. **`di/`**: Inyección de dependencias de la feature (`init*Di()`, que solo llama el `register<Módulo>Module()` de su módulo) registrando DB, esquemas, validadores, datasources, repositorios, use cases y actions/controllers.
+6. **`*_module.dart`**: fachada con la **API pública** del módulo (lo que otros pueden usar) y la función `register<Módulo>Module()`. Nadie de fuera importa archivos internos de otro módulo; las tablas y migraciones viven en `core/infrastructure/database/migrations/<módulo>/`.
 
-### 1.3. Tests (`test/` e `integration_test/`)
+### 1.3. Reglas de dependencia (resumen)
+
+| Reglas duras (las vigila `test/architecture/dependency_rules_test.dart`) | Reglas blandas (se revisan en el PR) |
+|---|---|
+| `core/` y `shared/` no importan `app/` ni `modules/` | Elegir entre callback en `app/di` o coordinador en `app/` |
+| `profile` no importa otro módulo; un módulo de negocio solo puede importar `profile` | Cuándo usar espacios de composición (`extraCards`) o componer la pantalla en `app/` |
+| Desde fuera de un módulo solo se importa su `*_module.dart` (excepción: `dev_tools/` y `test/` pueden importar mappers internos) | Evitar en lo posible imports entre features de un mismo módulo |
+| Sin ciclos entre features de un mismo módulo | Mantener delgados los coordinadores de `app/` |
+| Solo `main.dart` y `dev_tools/` importan `dev_tools/` | |
+
+Un módulo nunca llama a otro: si una acción cruza módulos, la coordina `app/` (detalle en la regla 4 de `project-structure.md`).
+
+### 1.4. Tests (`test/` e `integration_test/`)
 Ambas carpetas son un espejo de `lib/` por feature, con los tests de flujo de casos de uso en `flows/`:
 - **`test/`**: casos de uso reales vía `sl` con SQLite en memoria, sin dispositivo; también tests unitarios de dominio puro.
 - **`integration_test/`**: evento de la UI → caso de uso → resultado, en un dispositivo. Punto de entrada único: `integration_test/app_test.dart`.
 
 ```text
 test/helpers/                     # useTestDependencies, seeders, database_reader, matchers de CustomError
+test/architecture/                # reglas duras de dependencia entre módulos
 test/modules/<módulo>/.../flows/<flujo>_flow_test.dart
 integration_test/app_test.dart    # registra el main() de cada flujo
 integration_test/helpers/         # useIntegrationTestApp, pumpTestApp, pumpUntil*, tapVisible
+integration_test/app/flows/<flujo>_flow_test.dart   # flujos que cruzan módulos (alta, inicio)
 integration_test/modules/<módulo>/flows/<flujo>_flow_test.dart
 ```
 
@@ -65,7 +78,7 @@ Convenciones obligatorias en `integration_test/`:
 - **Base de datos de prueba inyectada:** cada `testWidgets` arranca con `pumpTestApp(tester, seed: ...)`, que reinicia la DI, borra la base de prueba, inicializa las dependencias reales con ella, ejecuta los seeders y monta `MyApp` con un router nuevo.
 - **`WidgetTester`:** interactuar con `tester.enterText` (comprobando que el texto llegó) y `tapVisible`; verificar primero la base (`database_reader.dart`) y después la pantalla.
 - **Esperas:** `pumpUntilFound` / `pumpUntil` mientras haya un spinner indeterminado; `pumpAndSettle` solo tras animaciones finitas (carrusel, entrada de un modal) y siempre antes de interactuar con un modal recién abierto.
-- **Keys obligatorias:** los widgets se localizan solo con `enum <Módulo>Keys implements LocalKey` (`find.byKey(ProfileKeys.userFormNameField)`), nunca por texto visible. Prohibido `Key('…')`/`ValueKey('…')` con literales.
+- **Keys obligatorias:** los widgets se localizan solo con `enum <Módulo>Keys implements LocalKey` (`find.byKey(AccountKeys.userNameField)`), nunca por texto visible. Prohibido `Key('…')`/`ValueKey('…')` con literales.
 - **Ejecución:** `make test-e2e` (móvil conectado o, si no hay, el escritorio); en CI corre sin ventana (`xvfb-run` / emulador `-no-window`). En Android corre por Gradle (`FlutterTestRunner` / `connectedDebugAndroidTest`, reporte JUnit XML en `build/app/outputs/androidTest-results/`); en escritorio e iOS, con `flutter test`. En un Android físico usa siempre `make test-e2e`, no la configuración del IDE.
 
 Reglas completas: [`quality-presentation-criteria-tests.md`](../.docs/quality/quality-presentation-criteria-tests.md). Procedimiento y plantillas: [`.agents/skills/create-use-case-test/SKILL.md`](skills/create-use-case-test/SKILL.md).
@@ -181,12 +194,12 @@ Siguiendo la norma de `quality-criteria.md`:
 3. **Escalabilidad y Extensibilidad:** En caso de que se requiera validar otra necesidad en el futuro, nunca se debe saturar el método principal ni añadir bloques de lógica dentro de métodos existentes; simplemente se crea un nuevo método privado para validar dicha necesidad específica y se invoca en el orquestador.
 
 ### 5.2. Ejemplo Canónico del Proyecto (`MutationUserLocalDatasource`)
-Ubicación: `lib/modules/profile/infrastructure/datasources/mutation_local_datasource.dart`
+Ubicación: `lib/modules/profile/account/infrastructure/datasources/mutation_local_datasource.dart`
 
 ```dart
 // ❌ INCORRECTO: Método monolítico haciendo múltiples tareas no relacionadas
 @override
-Future<void> createUser({required CreateUserDto dto}) async {
+Future<AppUuid> createUser({required CreateUserDto dto}) async {
   // Mezclando consulta de validación en línea
   final queryExisting = await _dbClient.query(
     _userTableName,
@@ -209,11 +222,13 @@ Future<void> createUser({required CreateUserDto dto}) async {
   if (insertedId == 0) {
     throw CustomError.internalServer(message: "Error al crear el usuario");
   }
+
+  return AppUuid(valuesToInsert[_userIdColumn] as String);
 }
 
 // ✅ CORRECTO: Responsabilidad única. createUser orquesta; la validación tiene su propio método dedicado
 @override
-Future<void> createUser({required CreateUserDto dto}) async {
+Future<AppUuid> createUser({required CreateUserDto dto}) async {
   await _validateUserExist(dto);
 
   final DbValues valuesToInsert = _mapperUser.fromCreateDtoToDb(dto);
@@ -225,6 +240,8 @@ Future<void> createUser({required CreateUserDto dto}) async {
   if (insertedId == 0) {
     throw CustomError.internalServer(message: "Error al crear el usuario");
   }
+
+  return AppUuid(valuesToInsert[_userIdColumn] as String);
 }
 
 Future<void> _validateUserExist(CreateUserDto dto) async {

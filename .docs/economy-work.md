@@ -212,12 +212,12 @@ Evitar números mágicos dentro de los casos de uso. Centralizar las constantes 
 
 | Especificación | Implementación |
 | :--- | :--- |
-| §7.1 Constantes | `kProgressionRules` en `lib/modules/game_engine/pet_core/domain/constants/progression_rules_values.dart` (`maxLevel = 30`, sin opción `null`). |
+| §7.1 Constantes | `kProgressionRules` en `lib/modules/pet/pet_core/domain/constants/progression_rules_values.dart` (`maxLevel = 30`, sin opción `null`). |
 | §7.1 Fórmula | `requiredExperienceFor(level)` e `isMaxLevel(level)` en `pet_core/domain/services/progression_rules.dart` (funciones puras). |
-| §7.2.1 `AddCoins` | `AddCoinsUseCase` + `WalletLocalDatasource.addCoins`. |
-| §7.2.2 `DeductCoins` | `DeductCoinsUseCase` + `WalletLocalDatasource.deductCoins`. |
+| §7.2.1 `AddCoins` | `AddCoinsUseCase` + `WalletLocalDatasource.addCoins` (`lib/modules/profile/wallet/`). |
+| §7.2.2 `DeductCoins` | `DeductCoinsUseCase` + `WalletLocalDatasource.deductCoins` (`lib/modules/profile/wallet/`). |
 | §7.2.3 `AddExperience` | `AddExperienceUseCase` + `PetLocalDatasource.addExperience`, que aplica `applyExperience`. Devuelve `PetProgress = ({level, experience, levelsGained})` (`pet_core/domain/entities/pet_progress.dart`). |
-| §7.3 Casos de prueba | Casos 1–4: `test/modules/game_engine/pet_core/flows/pet_coins_flow_test.dart`. Casos 5–9: `pet_core/domain/services/progression_rules_test.dart` (unitario) y `pet_core/flows/pet_experience_flow_test.dart` (con la base). |
+| §7.3 Casos de prueba | Casos 1–4: `test/modules/profile/wallet/flows/wallet_coins_flow_test.dart`. Casos 5–9: `test/modules/pet/pet_core/domain/services/progression_rules_test.dart` (unitario) y `test/modules/pet/pet_core/flows/pet_experience_flow_test.dart` (con la base). |
 
 **Errores:** el proyecto usa `CustomError` (`.agents/AGENTS.md`) en lugar de los nombres de este documento:
 

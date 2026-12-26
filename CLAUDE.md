@@ -15,7 +15,8 @@ Aclaraciones sobre el estado real del código:
 
 - Usa imports relativos dentro de `lib/`, aunque `CONTRIBUTING.MD` pida absolutos.
 - El estado se maneja con `BaseController` (`ChangeNotifier`) y `provider`.
-- La base de datos está en `lib/core/infrastructure/database/`.
+- La base de datos está en `lib/core/infrastructure/database/`, con todas las tablas como migraciones en `migrations/<módulo>/`.
+- Estructura modular (`lib/app/`, `lib/modules/<módulo>/<feature>/`): sigue `.docs/architecture/project-structure.md`. Un módulo solo importa `profile` (por `profile_module.dart`), nunca otro módulo ni `app/`; lo que cruza módulos lo coordina `app/`. Lo vigila `test/architecture/dependency_rules_test.dart`.
 - En `test/` e `integration_test/`, los imports de `lib/` usan `package:running/...`; los helpers, rutas relativas.
 
 Antes de terminar una tarea, ejecuta:

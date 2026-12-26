@@ -14,12 +14,12 @@ Este documento detalla la arquitectura, el propósito y los estándares de uso d
 ```mermaid
 flowchart LR
     subgraph DI ["🛠️ Inyección de Dependencias (GetIt / sl)"]
-        DB["LocalDbClient<br/>(Singleton)"] --> DI_Mod["Module DI<br/>(profile_di.dart)"]
+        DB["LocalDbClient<br/>(Singleton)"] --> DI_Mod["Feature DI<br/>(account_di.dart)"]
         DI_Mod --> UC["Execute*UseCase<br/>(LazySingleton)"]
     end
 
     subgraph State ["⚡ Gestión de Estado"]
-        UC --> Ctrl["ProfileController<br/>(BaseController / ChangeNotifier)"]
+        UC --> Ctrl["AccountController<br/>(BaseController / ChangeNotifier)"]
     end
 
     subgraph UI ["📱 Presentación (Flutter UI)"]
@@ -51,7 +51,7 @@ Tracknner utiliza diferentes estrategias de registro según el ciclo de vida y l
 | Método | Ciclo de Vida | ¿Cuándo se usa? | Ejemplo en Tracknner |
 |---|---|---|---|
 | `registerSingleton<T>()` | Inmediato (Eager) | Servicios de infraestructura pesados o asíncronos que deben estar listos al iniciar la app. | `DatabaseConnection` como `LocalDbClient` en `database_di.dart`. |
-| `registerLazySingleton<T>()` | Bajo Demanda (Lazy) | Servicios y casos de uso sin estado efímero que se inicializan la primera vez que se solicitan. | `ExecuteCreateUserUseCase` en `profile_di.dart`. |
+| `registerLazySingleton<T>()` | Bajo Demanda (Lazy) | Servicios y casos de uso sin estado efímero que se inicializan la primera vez que se solicitan. | `ExecuteCreateUserUseCase` en `account_di.dart`. |
 | `registerFactory<T>()` | Nueva Instancia | Controladores de pantallas o entidades con estado efímero que deben crearse y destruirse por vista. | Controladores de formularios o páginas dinámicas. |
 
 ---
@@ -86,14 +86,14 @@ Future<void> initDatabaseDi() async {
 
 ---
 
-### 4.2. Inyección Modular y Registro de Acciones: `profile_di.dart`
+### 4.2. Inyección Modular y Registro de Acciones: `account_di.dart`
 En la arquitectura limpia de Tracknner, cada submódulo encapsula su cableado de dependencias (`datasources`, `repositories`, `validators`, `use cases`).
 
-En `lib/modules/profile/di/profile_di.dart`, se consumen dependencias de `sl` y se exponen únicamente las **funciones ejecutoras (`typedef`)** de los casos de uso:
+En `lib/modules/profile/account/di/account_di.dart` (al que llama `registerProfileModule()` desde `profile_module.dart`), se consumen dependencias de `sl` y se exponen únicamente las **funciones ejecutoras (`typedef`)** de los casos de uso:
 
 ```dart
-// lib/modules/profile/di/profile_di.dart
-void initProfileDi() {
+// lib/modules/profile/account/di/account_di.dart
+void initAccountDi() {
   //* 1. Obtención de infraestructura compartida
   late final dbClient = sl.get<LocalDbClient>();
 
@@ -188,12 +188,12 @@ abstract class BaseController<T> extends ChangeNotifier {
 Los controladores específicos reciben sus dependencias por constructor. Pueden ser resueltos por `sl` o instanciados directamente con `sl.get()`:
 
 ```dart
-// lib/modules/profile/presentation/controllers/profile_controller.dart
-class ProfileController extends BaseController<User> {
+// lib/modules/profile/account/presentation/controllers/account_controller.dart
+class AccountController extends BaseController<User> {
   final ExecuteGetUserAlreadyHaveAnAccountUseCase getUserAction;
   final ExecuteCreateUserUseCase createUserAction;
 
-  ProfileController({
+  AccountController({
     required this.getUserAction,
     required this.createUserAction,
   });
@@ -232,7 +232,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   // ✅ Instanciación fuera del build() resolviendo dependencias con GetIt
-  late final ProfileController _controller = ProfileController(
+  late final AccountController _controller = AccountController(
     getUserAction: sl.get<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
     createUserAction: sl.get<ExecuteCreateUserUseCase>(),
   );
