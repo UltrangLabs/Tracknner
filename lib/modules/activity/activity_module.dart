@@ -4,6 +4,7 @@ import 'tracking/di/tracking_di.dart';
 export 'tracking/application/use_cases/finish_run_session_use_case.dart';
 export 'tracking/application/use_cases/get_active_run_session_use_case.dart';
 export 'tracking/application/use_cases/pause_run_session_use_case.dart';
+export 'tracking/application/use_cases/record_earned_coins_use_case.dart';
 export 'tracking/application/use_cases/resume_run_session_use_case.dart';
 export 'tracking/application/use_cases/start_run_session_use_case.dart';
 export 'tracking/di/tracking_di.dart'
@@ -11,6 +12,7 @@ export 'tracking/di/tracking_di.dart'
         pauseRunSessionActionName,
         resumeRunSessionActionName,
         startRunSessionActionName;
+export 'tracking/domain/dtos/in/record_earned_coins_dto.dart';
 export 'tracking/domain/dtos/in/run_session_action_dto.dart';
 export 'tracking/domain/dtos/in/start_run_session_dto.dart';
 export 'tracking/domain/entities/active_run_session.dart';
