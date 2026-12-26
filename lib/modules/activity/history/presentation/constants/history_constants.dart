@@ -72,3 +72,10 @@ const kHistoryDimensions = (
   mapIconSize: 40.0,
   lastRunIconSize: 18.0,
 );
+
+// Screen layout
+const kHistoryLayout = (
+  titleFontSize: 26.0,
+  listSpacing: 12.0,
+  detailSectionSpacing: 20.0,
+);

@@ -11,6 +11,7 @@ enum HistoryKeys implements LocalKey {
   detailLoading,
   detailError,
   backButton,
+  detailBackButton,
   detailActiveTime,
   mapPlaceholder,
   lastRunSummary,
