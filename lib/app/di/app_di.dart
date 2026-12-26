@@ -9,6 +9,7 @@ import '../../modules/pet/pet_module.dart';
 import '../../modules/profile/profile_module.dart';
 import '../home/controllers/home_controller.dart';
 import '../onboarding/controllers/onboarding_controller.dart';
+import '../run_companion/controllers/run_companion_controller.dart';
 
 /// Registra las dependencias de la app. [errorLogger] se crea en `main` antes
 /// que la DI para registrar también los fallos del arranque. [getCurrentTime]
@@ -46,6 +47,12 @@ void _initAppControllers() {
   sl.registerFactory<OnboardingController>(
     () => OnboardingController(
       createUserAction: sl<ExecuteCreateUserUseCase>(),
+      ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
+    ),
+  );
+  sl.registerFactory<RunCompanionController>(
+    () => RunCompanionController(
+      getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
       ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
     ),
   );
