@@ -110,6 +110,9 @@ Todo error, fallo de infraestructura o validación de negocio debe modelarse y p
 - Siempre especificar el parámetro `path` indicando la procedencia del error (ej. `'modules.profile.create_user'`, `'database.history.query'`).
 - Para validaciones, utilizar `FormattedErrorResponse = ({String message, String path})`.
 - **Seguridad en Validaciones de IDs:** En los esquemas de validación de identificadores internos (`userId`, `petId`, etc.), evitar mensajes explícitos que expongan detalles de arquitectura interna o cómo se manipulan los IDs. Utilizar mensajes genéricos y seguros como `'Parámetro inválido'`.
+- **El `message` de un `CustomError` lo ve el usuario:** debe explicar qué pasó y qué puede hacer, sin detalles internos (SQL, nombres de tablas o columnas, ids, valores, rutas de archivos). El detalle técnico va solo a `log_adapter`, que registra únicamente en modo debug. Para fallos que no son validaciones, usar `kUserErrorMessages` (`core/domain/errors/user_error_messages.dart`).
+- **Errores de la base:** `SqfliteDbClient` traduce todo error del driver a `CustomError.internalServer` con un mensaje seguro (`translateDatabaseError`); los datasources no capturan `DatabaseException`. Un error desconocido que llegue a `BaseController` se muestra con `kUserErrorMessages.unexpected`, nunca con `toString()`.
+- **Guardar antes de mostrar:** un controller actualiza el estado de la pantalla solo después de que el caso de uso guardó con éxito. Si falla, la pantalla conserva el estado anterior y ofrece reintentar; la decisión de reintentar es del usuario (no hay reintentos automáticos).
 
 ```dart
 // ❌ INCORRECTO
