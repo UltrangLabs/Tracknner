@@ -5,7 +5,7 @@
 '📦 Almacenamiento Offline':
   - changed-files:
       - any-glob-to-any-file:
-          - 'lib/core/database/**/*'
+          - 'lib/core/infrastructure/database/**/*'
 
 '🧠 Lógica de Negocio':
   - changed-files:
@@ -21,11 +21,11 @@
 '🐶 Economía y Mascota':
   - changed-files:
       - any-glob-to-any-file:
-          - 'lib/modules/game_engine/pet_core/**/*'
-          - 'lib/modules/game_engine/shop/**/*'
-          - 'lib/modules/game_engine/monetization/**/*'
+          - 'lib/modules/pet/**/*'
+          - 'lib/modules/profile/wallet/**/*'
+          - 'lib/modules/monetization/**/*'
 
 '🎯 Gamificación':
   - changed-files:
       - any-glob-to-any-file:
-          - 'lib/modules/game_engine/missions/**/*'
+          - 'lib/modules/gamification/**/*'

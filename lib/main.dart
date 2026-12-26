@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'core/di/app_di.dart';
+import 'app/di/app_di.dart';
+import 'app/router/app_router.dart';
 import 'core/infrastructure/adapters/logger_adapter.dart' as logger_adapter;
 import 'core/infrastructure/config/app_envs.dart';
-import 'core/presentation/routers/app_router.dart';
 import 'dev_tools/seeders/dev_seeder.dart';
 import 'shared/theme/app_theme.dart';
 

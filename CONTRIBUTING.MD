@@ -124,11 +124,13 @@ type(scope): imperative description
 
 | Scope | Carpeta / Contexto |
 |---|---|
+| **app** | `lib/app/` |
 | **core** | `lib/core/` |
 | **shared** | `lib/shared/` |
 | **profile** | `lib/modules/profile/` |
 | **activity** | `lib/modules/activity/` |
-| **game-engine** | `lib/modules/game_engine/` |
+| **gamification** | `lib/modules/gamification/` |
+| **pet** | `lib/modules/pet/` |
 | **test** | Cualquier archivo dentro de `test/` o `integration_test/` |
 | **deps** | Dependencias (`pubspec.yaml`) |
 | **tools** | Scripts y herramientas |

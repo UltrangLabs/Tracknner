@@ -1,4 +1,4 @@
-import '../../core/di/app_di.dart';
+import '../../app/di/app_di.dart';
 import '../../core/domain/errors/custom_error.dart';
 import '../../core/infrastructure/adapters/logger_adapter.dart' as log_adapter;
 import '../../core/infrastructure/config/app_envs.dart';
@@ -71,7 +71,7 @@ String _availableScenarios() {
 
 Future<void> _deleteDevDatabase() async {
   final connection = DatabaseConnection(
-    models: const [],
+    migrations: const [],
     databaseName: AppEnvs.databaseName,
   );
 

@@ -5,21 +5,17 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_common_ffi.dart';
 
 import '../../adapters/logger_adapter.dart' as log_adapter;
-import '../interfaces/database_model.dart';
+import '../interfaces/database_migration.dart';
 import '../interfaces/local_db_client.dart';
+import '../migrations/migration_runner.dart';
 
 class DatabaseConnection implements LocalDbClient {
-  final List<DatabaseModel> models;
+  final List<DatabaseMigration> migrations;
   final String databaseName;
-  final int databaseVersion;
 
   Database? _sqliteInstance;
 
-  DatabaseConnection({
-    required this.models,
-    required this.databaseName,
-    this.databaseVersion = 1,
-  });
+  DatabaseConnection({required this.migrations, required this.databaseName});
 
   Future<void> initForDesktop() async {
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
@@ -34,11 +30,9 @@ class DatabaseConnection implements LocalDbClient {
     try {
       final String path = await _resolveDatabasePath();
 
-      _sqliteInstance = await openDatabase(
-        path,
-        version: databaseVersion,
-        onCreate: _forceSynchronization,
-      );
+      final Database db = await openDatabase(path);
+      await MigrationRunner(migrations: migrations).run(db);
+      _sqliteInstance = db;
 
       log_adapter.logCyanBold('Successful connection to the database');
     } catch (error) {
@@ -162,12 +156,5 @@ class DatabaseConnection implements LocalDbClient {
     }
 
     return _sqliteInstance!;
-  }
-
-  Future<void> _forceSynchronization(Database db, int version) async {
-    for (final DatabaseModel model in models) {
-      log_adapter.logYellowBold('Syncing table: ${model.tableName}...');
-      await db.execute(model.createTableQuery);
-    }
   }
 }

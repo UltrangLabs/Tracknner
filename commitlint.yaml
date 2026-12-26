@@ -15,11 +15,13 @@ rules:
         docs,
         root,
         ci,
+        app,
         core,
         shared,
         profile,
         activity,
-        game-engine,
+        gamification,
+        pet,
         test,
       ]
   scope-case: [2, always, kebab-case]

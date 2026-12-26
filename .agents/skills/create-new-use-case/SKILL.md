@@ -319,7 +319,7 @@ import '../../domain/mappers/pet_mapper.dart';
 
 class PetLocalDatasource implements PetDatasource {
   static const String _tableName = 'Pet';
-  static const String _errorPath = 'modules.game_engine.pet_core.pet_local_datasource';
+  static const String _errorPath = 'modules.pet.pet_core.pet_local_datasource';
 
   final LocalDbClient _dbClient;
   final PetMapper _petMapper;
@@ -457,6 +457,10 @@ void initPetCoreDi() {
 }
 ```
 
+- `initPetCoreDi()` no se llama desde `app/`: lo llama `registerPetModule()` en `pet/pet_module.dart`. Si la feature es nueva, agrega su `init*Di()` a la función `register<Módulo>Module()` de su módulo.
+- Si el caso de uso se usa fuera del módulo (en `app/` u otro módulo), expórtalo desde `<módulo>_module.dart`; si no, no lo exportes.
+- Si necesita una tabla nueva, crea la migración en `core/infrastructure/database/migrations/<módulo>/create_<tabla>_table_migration.dart` (id `<módulo>.<feature>.<nnn>`) y agrégala a la lista de `database_di.dart`.
+
 ---
 
 ## 🛡️ Checklist de Verificación de Calidad
@@ -470,3 +474,4 @@ Antes de dar por terminado el nuevo Caso de Uso:
 - [ ] **Constructores formales:** Uso de `required this._field` en todos los constructores.
 - [ ] **Sin `dynamic`:** Uso de `Unknown` (`Map<String, dynamic>`) tipado.
 - [ ] **GetIt Action:** Expuesto mediante `sl.registerLazySingleton<Execute*UseCase>(() => useCase.execute)`.
+- [ ] **API pública:** El caso de uso se exporta desde `<módulo>_module.dart` solo si se usa fuera de su módulo, y la feature está registrada en `register<Módulo>Module()`.

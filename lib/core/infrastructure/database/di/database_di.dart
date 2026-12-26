@@ -1,18 +1,18 @@
 import '../../../di/injection_container.dart';
 import '../config/database_connection.dart';
 import '../interfaces/local_db_client.dart';
-import '../models/daily_mission_model.dart';
-import '../models/pet_model.dart';
-import '../models/running_session_model.dart';
-import '../models/user_model.dart';
+import '../migrations/activity/create_running_session_table_migration.dart';
+import '../migrations/gamification/create_daily_mission_table_migration.dart';
+import '../migrations/pet/create_pet_table_migration.dart';
+import '../migrations/profile/create_user_table_migration.dart';
 
 Future<void> initDatabaseDi(String databaseName) async {
   final databaseConnection = DatabaseConnection(
-    models: [
-      UserModel(),
-      PetModel(),
-      DailyMissionModel(),
-      RunningSessionModel(),
+    migrations: [
+      CreateUserTableMigration(),
+      CreatePetTableMigration(),
+      CreateDailyMissionTableMigration(),
+      CreateRunningSessionTableMigration(),
     ],
     databaseName: databaseName,
   );

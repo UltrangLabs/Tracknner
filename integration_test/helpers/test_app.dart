@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:running/core/di/app_di.dart';
+import 'package:running/app/di/app_di.dart';
+import 'package:running/app/router/app_router.dart';
 import 'package:running/core/infrastructure/config/app_envs.dart';
 import 'package:running/core/infrastructure/database/config/database_connection.dart';
-import 'package:running/core/presentation/routers/app_router.dart';
 import 'package:running/main.dart' show MyApp;
 
 typedef SeedDatabase = Future<void> Function();
@@ -40,7 +40,7 @@ void _validateTestEnvironment() {
 
 Future<void> _deleteTestDatabase() async {
   final connection = DatabaseConnection(
-    models: const [],
+    migrations: const [],
     databaseName: AppEnvs.databaseName,
   );
 

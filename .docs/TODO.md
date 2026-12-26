@@ -41,3 +41,16 @@ Trabajo identificado durante el desarrollo que no entra en el ticket actual. Cad
 **Contexto:** el 2026-12-19, durante el issue #12, `flutter run -d linux` terminó con `Error: Build process failed` sin más detalle, poco antes de un reinicio inesperado de la sesión. Antes, `make test-e2e DEVICE=linux` había compilado sin problemas. No se investigó para priorizar las pruebas en el teléfono.
 
 - [ ] Ejecutar `flutter build linux --debug -v` y revisar el error; limpiar `build/linux` si quedó a medias.
+
+---
+
+## 🪙 Monedas ganadas en la sesión de carrera (milestone de `activity` / cierre de carrera)
+
+**Cuándo:** al crear los tickets del milestone de `activity` (o el del cierre de carrera, si va aparte).
+
+**Contexto:** la tabla `RunningSession` tiene la columna `earnedCoins`, y el historial debe mostrar las monedas ganadas en cada carrera (HU 1.4, REQ-1.8). Antes de la reestructura (#32) se planeaba que `gamification` emitiera `RewardGranted` y `activity` lo guardara. Con la arquitectura actual no hay eventos: el cierre de carrera lo coordina `app/` (regla 4 de [`project-structure.md`](architecture/project-structure.md)).
+
+**Alcance propuesto para el ticket:**
+- [ ] `activity/tracking` expone en su API pública un caso de uso para anotar en una sesión ya guardada las monedas ganadas (p. ej. `RecordEarnedCoins(sessionId, coins)`).
+- [ ] El coordinador del cierre de carrera en `app/` lo llama después de que `gamification/rewards` calcule y acredite las monedas: `activity` guarda la sesión → `rewards` acredita → `activity` anota las monedas → navegar al resumen.
+- [ ] Test de flujo: al cerrar una carrera que cumple la misión, la sesión guardada tiene `earnedCoins` igual a lo acreditado en `wallet`.
