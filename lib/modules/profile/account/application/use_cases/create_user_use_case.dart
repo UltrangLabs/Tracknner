@@ -1,3 +1,4 @@
+import '../../../../../core/domain/types/app_uuid.dart';
 import '../../../../../core/domain/types/unknown_type.dart';
 import '../../../../../core/domain/use_cases/interfaces/structure_use_case.dart';
 import '../../../../../core/infrastructure/adapters/validator_adapter.dart';
@@ -8,14 +9,14 @@ import '../../domain/repositories/mutation_user_repository.dart';
 
 import '../dtos/in/create_user_dto.dart';
 
-typedef ExecuteCreateUserUseCase = Future<void> Function(Unknown rawData);
+typedef ExecuteCreateUserUseCase = Future<AppUuid> Function(Unknown rawData);
 
 typedef DtosCreated = ({
   CreateUserDto createUserDto,
   LookingUserDto lookingForUserExist,
 });
 
-class CreateUserUseCase implements UseCaseStructure<void, Unknown> {
+class CreateUserUseCase implements UseCaseStructure<AppUuid, Unknown> {
   final MutationUserRepository _mutationUserRepository;
   final ValidatorAdapter<CreateUserDto> _userValidator;
 
@@ -25,12 +26,12 @@ class CreateUserUseCase implements UseCaseStructure<void, Unknown> {
   });
 
   @override
-  Future<void> execute(Unknown rawData) async {
+  Future<AppUuid> execute(Unknown rawData) async {
     final createUserDto = CreateUserDtoImpl.create(
       rawData: rawData,
       validator: _userValidator,
     );
 
-    await _mutationUserRepository.createUser(dto: createUserDto);
+    return _mutationUserRepository.createUser(dto: createUserDto);
   }
 }

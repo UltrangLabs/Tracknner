@@ -22,17 +22,21 @@ void main() {
   ExecuteEnsureUserPetUseCase ensurePet() => sl<ExecuteEnsureUserPetUseCase>();
 
   group('CreateUser', () {
-    test('persists the user with the default values', () async {
-      await createUser()({CreateUserDto.nameKey: 'Jonnathan'});
+    test(
+      'persists the user with the default values and returns its id',
+      () async {
+        final userId = await createUser()({CreateUserDto.nameKey: 'Jonnathan'});
 
-      final users = await readUsers();
-      expect(users, hasLength(1));
-      expect(users.single.name, 'Jonnathan');
-      expect(users.single.virtualCoins, kDefaultUserValues.virtualCoins);
-      expect(users.single.currentStreak, kDefaultUserValues.currentStreak);
-      expect(users.single.highestStreak, kDefaultUserValues.highestStreak);
-      expect(users.single.isPremium, kDefaultUserValues.isPremium);
-    });
+        final users = await readUsers();
+        expect(users, hasLength(1));
+        expect(users.single.id, userId);
+        expect(users.single.name, 'Jonnathan');
+        expect(users.single.virtualCoins, kDefaultUserValues.virtualCoins);
+        expect(users.single.currentStreak, kDefaultUserValues.currentStreak);
+        expect(users.single.highestStreak, kDefaultUserValues.highestStreak);
+        expect(users.single.isPremium, kDefaultUserValues.isPremium);
+      },
+    );
 
     test('rejects an invalid name and persists nothing', () async {
       await expectLater(
@@ -69,19 +73,18 @@ void main() {
     });
   });
 
-  group('Onboarding: CreateUser → GetUser → EnsureUserPet', () {
+  group('Onboarding: CreateUser → EnsureUserPet', () {
     test('creates the user and its pet with the chosen data', () async {
-      await createUser()({CreateUserDto.nameKey: 'Jonnathan'});
-      final user = await getUser()(const NoParams());
+      final userId = await createUser()({CreateUserDto.nameKey: 'Jonnathan'});
 
       final pet = await ensurePet()({
-        'userId': user!.id.value,
+        'userId': userId.value,
         'name': 'Firulais',
         'breed': 'Husky',
         'imageAssetName': 'assets/imgs/pets/husky.png',
       });
 
-      final storedPet = await readPetByUser(user.id);
+      final storedPet = await readPetByUser(userId);
       expect(storedPet?.id, pet.id);
       expect(storedPet?.name, 'Firulais');
       expect(storedPet?.breed, 'Husky');
