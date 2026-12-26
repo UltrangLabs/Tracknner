@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../../../core/domain/errors/custom_error.dart';
 import '../../../../../core/domain/types/app_uuid.dart';
 import '../../../../../core/domain/use_cases/interfaces/structure_use_case.dart';
@@ -8,6 +10,7 @@ import '../../application/use_cases/get_active_run_session_use_case.dart';
 import '../../application/use_cases/start_run_session_use_case.dart';
 import '../../domain/dtos/in/start_run_session_dto.dart';
 import '../../domain/entities/active_run_session.dart';
+import '../notifications/run_notifier.dart';
 
 const String _errorPath = 'modules.activity.tracking.run_ready_controller';
 
@@ -16,6 +19,7 @@ class RunReadyController extends BaseController<ActiveRunSession?> {
   final ExecuteStartRunSessionUseCase _startRunSession;
   final ExecuteGetUserAlreadyHaveAnAccountUseCase _getUser;
   final GetCurrentTime _getCurrentTime;
+  final RunNotifier _runNotifier;
 
   Future<void> Function()? _pendingAction;
 
@@ -24,6 +28,7 @@ class RunReadyController extends BaseController<ActiveRunSession?> {
     required this._startRunSession,
     required this._getUser,
     required this._getCurrentTime,
+    required this._runNotifier,
     super.errorLogger,
   });
 
@@ -58,6 +63,8 @@ class RunReadyController extends BaseController<ActiveRunSession?> {
         StartRunSessionDto.startedAtKey: startedAt,
       });
       setData(session);
+      // Sin await: el diálogo del permiso no debe frenar la navegación.
+      unawaited(_runNotifier.showAfterAskingPermission(session));
     });
   }
 

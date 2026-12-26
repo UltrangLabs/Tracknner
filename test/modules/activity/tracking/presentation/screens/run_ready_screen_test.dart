@@ -5,6 +5,7 @@ import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/profile/profile_module.dart';
 
 import '../../../../../helpers/fake_error_logger.dart';
+import '../../../../../helpers/fake_notification_service.dart';
 
 void main() {
   final DateTime now = DateTime.utc(2026, 12, 19, 7);
@@ -35,6 +36,11 @@ void main() {
     },
     getUser: (_) async => user,
     getCurrentTime: () => now,
+    runNotifier: RunNotifier(
+      service: FakeNotificationService(),
+      getCurrentTime: () => now,
+      errorLogger: FakeErrorLogger(),
+    ),
     errorLogger: FakeErrorLogger(),
   );
 

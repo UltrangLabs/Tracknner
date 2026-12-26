@@ -10,6 +10,7 @@ import '../../domain/dtos/in/run_session_action_dto.dart';
 import '../../domain/entities/active_run_session.dart';
 import '../../domain/entities/run_session.dart';
 import '../../domain/services/run_session_rules.dart';
+import '../notifications/run_notifier.dart';
 
 sealed class SessionView {
   const SessionView();
@@ -35,6 +36,7 @@ class ActiveSessionController extends BaseController<SessionView> {
   final ExecuteResumeRunSessionUseCase _resumeRunSession;
   final ExecuteFinishRunSessionUseCase _finishRunSession;
   final GetCurrentTime _getCurrentTime;
+  final RunNotifier _runNotifier;
 
   bool _hasLoaded = false;
   bool _isLocked = false;
@@ -46,6 +48,7 @@ class ActiveSessionController extends BaseController<SessionView> {
     required this._resumeRunSession,
     required this._finishRunSession,
     required this._getCurrentTime,
+    required this._runNotifier,
     super.errorLogger,
   });
 
@@ -62,6 +65,9 @@ class ActiveSessionController extends BaseController<SessionView> {
       );
       _hasLoaded = true;
       _showSession(session);
+      if (session != null) {
+        await _runNotifier.show(session);
+      }
     });
   }
 
@@ -121,6 +127,7 @@ class ActiveSessionController extends BaseController<SessionView> {
     return executeUseCase(() async {
       final ActiveRunSession saved = await action(_tappedAtData(tappedAt));
       setData(ActiveView(saved));
+      await _runNotifier.show(saved);
     });
   }
 
@@ -128,6 +135,7 @@ class ActiveSessionController extends BaseController<SessionView> {
     return executeUseCase(() async {
       final RunSession run = await _finishRunSession(_tappedAtData(tappedAt));
       setData(FinishedView(run));
+      await _runNotifier.clear();
     });
   }
 

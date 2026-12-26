@@ -24,6 +24,7 @@ export 'tracking/presentation/companion/run_companion.dart';
 export 'tracking/presentation/constants/tracking_keys.dart';
 export 'tracking/presentation/controllers/active_session_controller.dart';
 export 'tracking/presentation/controllers/run_ready_controller.dart';
+export 'tracking/presentation/notifications/run_notifier.dart';
 export 'tracking/presentation/screens/active_session_screen.dart';
 export 'tracking/presentation/screens/run_ready_screen.dart';
 
