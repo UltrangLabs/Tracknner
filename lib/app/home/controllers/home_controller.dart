@@ -50,10 +50,10 @@ class HomeController extends BaseController<HomeData> {
     final PetOption fallbackPet = kAvailablePets.first;
 
     return _ensureUserPetAction({
-      'userId': userId.value,
-      'name': fallbackPet.name,
-      'breed': fallbackPet.breed,
-      'imageAssetName': fallbackPet.imagePath,
+      EnsureUserPetDto.userIdKey: userId.value,
+      EnsureUserPetDto.nameKey: fallbackPet.name,
+      EnsureUserPetDto.breedKey: fallbackPet.breed,
+      EnsureUserPetDto.imageAssetNameKey: fallbackPet.imagePath,
     });
   }
 }

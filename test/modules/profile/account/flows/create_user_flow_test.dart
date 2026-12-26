@@ -78,10 +78,10 @@ void main() {
       final userId = await createUser()({CreateUserDto.nameKey: 'Jonnathan'});
 
       final pet = await ensurePet()({
-        'userId': userId.value,
-        'name': 'Firulais',
-        'breed': 'Husky',
-        'imageAssetName': 'assets/imgs/pets/husky.png',
+        EnsureUserPetDto.userIdKey: userId.value,
+        EnsureUserPetDto.nameKey: 'Firulais',
+        EnsureUserPetDto.breedKey: 'Husky',
+        EnsureUserPetDto.imageAssetNameKey: 'assets/imgs/pets/husky.png',
       });
 
       final storedPet = await readPetByUser(userId);
@@ -98,10 +98,10 @@ void main() {
       final seededPet = await seedPet(owner: user, level: 3, experience: 40);
 
       final pet = await ensurePet()({
-        'userId': user.id.value,
-        'name': 'Otro',
-        'breed': 'Otra',
-        'imageAssetName': 'assets/imgs/pets/other.png',
+        EnsureUserPetDto.userIdKey: user.id.value,
+        EnsureUserPetDto.nameKey: 'Otro',
+        EnsureUserPetDto.breedKey: 'Otra',
+        EnsureUserPetDto.imageAssetNameKey: 'assets/imgs/pets/other.png',
       });
 
       expect(pet.id, seededPet.id);
@@ -114,12 +114,12 @@ void main() {
 
       await expectLater(
         ensurePet()({
-          'userId': user.id.value,
-          'name': 'F',
-          'breed': 'Husky',
-          'imageAssetName': 'assets/imgs/pets/husky.png',
+          EnsureUserPetDto.userIdKey: user.id.value,
+          EnsureUserPetDto.nameKey: 'F',
+          EnsureUserPetDto.breedKey: 'Husky',
+          EnsureUserPetDto.imageAssetNameKey: 'assets/imgs/pets/husky.png',
         }),
-        throwsValidationError('name'),
+        throwsValidationError(EnsureUserPetDto.nameKey),
       );
 
       expect(await readPets(), isEmpty);

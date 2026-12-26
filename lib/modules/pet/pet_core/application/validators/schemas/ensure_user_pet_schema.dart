@@ -12,10 +12,10 @@ class EnsureUserPetValidateSchema extends LucidValidator<EnsureUserPetDto> {
   EnsureUserPetValidateSchema() {
     ruleFor(
       (dto) => dto.userId.value,
-      key: 'userId',
+      key: EnsureUserPetDto.userIdKey,
     ).notEmpty(message: 'Parámetro inválido');
 
-    ruleFor((dto) => dto.name, key: 'name')
+    ruleFor((dto) => dto.name, key: EnsureUserPetDto.nameKey)
         .notEmpty(message: 'El nombre de la mascota es requerido')
         .minLength(_minLength, message: 'El nombre de la mascota es muy corto')
         .maxLength(_maxLength, message: 'El nombre de la mascota es muy largo')
@@ -24,7 +24,7 @@ class EnsureUserPetValidateSchema extends LucidValidator<EnsureUserPetDto> {
           message: 'El nombre de la mascota contiene caracteres inválidos',
         );
 
-    ruleFor((dto) => dto.breed, key: 'breed')
+    ruleFor((dto) => dto.breed, key: EnsureUserPetDto.breedKey)
         .notEmpty(message: 'La raza de la mascota es requerida')
         .maxLength(_maxLength, message: 'La raza de la mascota es muy larga')
         .matchesPattern(
@@ -32,7 +32,10 @@ class EnsureUserPetValidateSchema extends LucidValidator<EnsureUserPetDto> {
           message: 'La raza de la mascota contiene caracteres inválidos',
         );
 
-    ruleFor((dto) => dto.imageAssetName, key: 'imageAssetName')
+    ruleFor(
+          (dto) => dto.imageAssetName,
+          key: EnsureUserPetDto.imageAssetNameKey,
+        )
         .notEmpty(message: 'La imagen de la mascota es requerida')
         .matchesPattern(
           _assetPattern,

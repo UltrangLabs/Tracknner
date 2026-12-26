@@ -39,10 +39,10 @@ class OnboardingController extends BaseController<AppUuid> {
 
   Future<void> _adoptChosenPet(AppUuid userId) async {
     await _ensureUserPetAction({
-      'userId': userId.value,
-      'name': _chosenPet.name,
-      'breed': _chosenPet.breed,
-      'imageAssetName': _chosenPet.imagePath,
+      EnsureUserPetDto.userIdKey: userId.value,
+      EnsureUserPetDto.nameKey: _chosenPet.name,
+      EnsureUserPetDto.breedKey: _chosenPet.breed,
+      EnsureUserPetDto.imageAssetNameKey: _chosenPet.imagePath,
     });
   }
 }

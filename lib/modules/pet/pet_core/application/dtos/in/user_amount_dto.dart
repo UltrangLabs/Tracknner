@@ -25,8 +25,9 @@ class UserAmountDtoImpl implements UserAmountDto {
 
   static UserAmountDto _mapFromRaw(Unknown rawData) {
     return UserAmountDtoImpl._(
-      userId: AppUuid(rawData['userId']?.toString() ?? ""),
-      amount: int.tryParse(rawData['amount']?.toString() ?? "") ?? 0,
+      userId: AppUuid(rawData[UserAmountDto.userIdKey]?.toString() ?? ""),
+      amount:
+          int.tryParse(rawData[UserAmountDto.amountKey]?.toString() ?? "") ?? 0,
     );
   }
 }

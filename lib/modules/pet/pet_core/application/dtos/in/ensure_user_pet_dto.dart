@@ -34,10 +34,11 @@ class EnsureUserPetDtoImpl implements EnsureUserPetDto {
 
   static EnsureUserPetDto _mapFromRaw(Unknown rawData) {
     return EnsureUserPetDtoImpl._(
-      userId: AppUuid(rawData['userId']?.toString() ?? ""),
-      name: rawData['name']?.toString() ?? "",
-      breed: rawData['breed']?.toString() ?? "",
-      imageAssetName: rawData['imageAssetName']?.toString() ?? "",
+      userId: AppUuid(rawData[EnsureUserPetDto.userIdKey]?.toString() ?? ""),
+      name: rawData[EnsureUserPetDto.nameKey]?.toString() ?? "",
+      breed: rawData[EnsureUserPetDto.breedKey]?.toString() ?? "",
+      imageAssetName:
+          rawData[EnsureUserPetDto.imageAssetNameKey]?.toString() ?? "",
     );
   }
 }

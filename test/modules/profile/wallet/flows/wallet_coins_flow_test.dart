@@ -3,6 +3,7 @@ import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
 import 'package:running/core/infrastructure/adapters/uuid_adapter.dart';
 import 'package:running/modules/profile/profile_module.dart';
+import 'package:running/modules/profile/wallet/domain/dtos/in/user_amount_dto.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
 import '../../../../helpers/database_reader.dart';
@@ -21,7 +22,10 @@ void main() {
     test('adds the amount and persists the new balance', () async {
       final user = await seedUser(virtualCoins: 30);
 
-      final balance = await addCoins()({'userId': user.id.value, 'amount': 20});
+      final balance = await addCoins()({
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 20,
+      });
 
       expect(balance, 50);
       expect((await readUserById(user.id))?.virtualCoins, 50);
@@ -31,12 +35,18 @@ void main() {
       final user = await seedUser(virtualCoins: 30);
 
       await expectLater(
-        addCoins()({'userId': user.id.value, 'amount': 0}),
-        throwsValidationError('amount'),
+        addCoins()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: 0,
+        }),
+        throwsValidationError(UserAmountDto.amountKey),
       );
       await expectLater(
-        addCoins()({'userId': user.id.value, 'amount': -10}),
-        throwsValidationError('amount'),
+        addCoins()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: -10,
+        }),
+        throwsValidationError(UserAmountDto.amountKey),
       );
 
       expect((await readUserById(user.id))?.virtualCoins, 30);
@@ -44,7 +54,10 @@ void main() {
 
     test('fails when the user does not exist', () async {
       await expectLater(
-        addCoins()({'userId': generateUuidV4().value, 'amount': 10}),
+        addCoins()({
+          UserAmountDto.userIdKey: generateUuidV4().value,
+          UserAmountDto.amountKey: 10,
+        }),
         throwsCustomError(kErrorCodes.notFound),
       );
     });
@@ -55,8 +68,8 @@ void main() {
       final user = await seedUser(virtualCoins: 100);
 
       final balance = await deductCoins()({
-        'userId': user.id.value,
-        'amount': 25,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 25,
       });
 
       expect(balance, 75);
@@ -67,8 +80,8 @@ void main() {
       final user = await seedUser(virtualCoins: 30);
 
       final balance = await deductCoins()({
-        'userId': user.id.value,
-        'amount': 30,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 30,
       });
 
       expect(balance, 0);
@@ -79,12 +92,18 @@ void main() {
       final user = await seedUser(virtualCoins: 30);
 
       await expectLater(
-        deductCoins()({'userId': user.id.value, 'amount': 0}),
-        throwsValidationError('amount'),
+        deductCoins()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: 0,
+        }),
+        throwsValidationError(UserAmountDto.amountKey),
       );
       await expectLater(
-        deductCoins()({'userId': user.id.value, 'amount': -5}),
-        throwsValidationError('amount'),
+        deductCoins()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: -5,
+        }),
+        throwsValidationError(UserAmountDto.amountKey),
       );
 
       expect((await readUserById(user.id))?.virtualCoins, 30);
@@ -94,7 +113,10 @@ void main() {
       final user = await seedUser(virtualCoins: 30);
 
       await expectLater(
-        deductCoins()({'userId': user.id.value, 'amount': 31}),
+        deductCoins()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: 31,
+        }),
         throwsCustomError(kErrorCodes.conflict),
       );
 

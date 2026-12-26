@@ -8,12 +8,12 @@ class UserAmountValidateSchema extends LucidValidator<UserAmountDto> {
   UserAmountValidateSchema() {
     ruleFor(
       (dto) => dto.userId.value,
-      key: 'userId',
+      key: UserAmountDto.userIdKey,
     ).notEmpty(message: 'Parámetro inválido');
 
     ruleFor(
       (dto) => dto.amount,
-      key: 'amount',
+      key: UserAmountDto.amountKey,
     ).greaterThan(_minAmount, message: 'La cantidad debe ser positiva');
   }
 }

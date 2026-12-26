@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
+import 'package:running/modules/pet/pet_core/domain/dtos/in/user_amount_dto.dart';
 import 'package:running/modules/pet/pet_module.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
@@ -30,8 +31,8 @@ void main() {
       final pet = await seedPet(owner: user, level: 1, experience: 20);
 
       final progress = await addExperience()({
-        'userId': user.id.value,
-        'amount': 50,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 50,
       });
 
       expect(progress, (level: 1, experience: 70, levelsGained: 0));
@@ -43,8 +44,8 @@ void main() {
       final pet = await seedPet(owner: user);
 
       final progress = await addExperience()({
-        'userId': user.id.value,
-        'amount': 100,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 100,
       });
 
       expect(progress, (level: 2, experience: 0, levelsGained: 1));
@@ -56,8 +57,8 @@ void main() {
       final pet = await seedPet(owner: user, level: 1, experience: 80);
 
       final progress = await addExperience()({
-        'userId': user.id.value,
-        'amount': 50,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 50,
       });
 
       expect(progress, (level: 2, experience: 30, levelsGained: 1));
@@ -70,8 +71,8 @@ void main() {
 
       // 300 = 100 (nivel 1 → 2) + 150 (nivel 2 → 3) + 50 de remanente.
       final progress = await addExperience()({
-        'userId': user.id.value,
-        'amount': 300,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 300,
       });
 
       expect(progress, (level: 3, experience: 50, levelsGained: 2));
@@ -83,8 +84,8 @@ void main() {
       final pet = await seedPet(owner: user, level: 29, experience: 1490);
 
       final progress = await addExperience()({
-        'userId': user.id.value,
-        'amount': 500,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 500,
       });
 
       expect(progress, (level: 30, experience: 0, levelsGained: 1));
@@ -96,8 +97,8 @@ void main() {
       final pet = await seedPet(owner: user, level: 30, experience: 0);
 
       final progress = await addExperience()({
-        'userId': user.id.value,
-        'amount': 50,
+        UserAmountDto.userIdKey: user.id.value,
+        UserAmountDto.amountKey: 50,
       });
 
       expect(progress, (level: 30, experience: 0, levelsGained: 0));
@@ -108,7 +109,10 @@ void main() {
       final user = await seedUser();
 
       await expectLater(
-        addExperience()({'userId': user.id.value, 'amount': 10}),
+        addExperience()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: 10,
+        }),
         throwsCustomError(kErrorCodes.notFound),
       );
     });
@@ -118,12 +122,18 @@ void main() {
       final pet = await seedPet(owner: user, experience: 20);
 
       await expectLater(
-        addExperience()({'userId': user.id.value, 'amount': 0}),
-        throwsValidationError('amount'),
+        addExperience()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: 0,
+        }),
+        throwsValidationError(UserAmountDto.amountKey),
       );
       await expectLater(
-        addExperience()({'userId': user.id.value, 'amount': -5}),
-        throwsValidationError('amount'),
+        addExperience()({
+          UserAmountDto.userIdKey: user.id.value,
+          UserAmountDto.amountKey: -5,
+        }),
+        throwsValidationError(UserAmountDto.amountKey),
       );
 
       await expectStoredProgress(pet, level: 1, experience: 20);
