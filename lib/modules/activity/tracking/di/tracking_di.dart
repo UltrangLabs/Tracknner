@@ -1,5 +1,6 @@
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/domain/errors/error_logger.dart';
+import '../../../../core/infrastructure/adapters/clock_adapter.dart';
 import '../../../../core/infrastructure/adapters/validator_adapter.dart';
 import '../../../../core/infrastructure/database/interfaces/local_db_client.dart';
 
@@ -29,6 +30,9 @@ const String resumeRunSessionActionName = 'resumeRunSessionAction';
 void initTrackingDi() {
   //* DB
   late final dbClient = sl.get<LocalDbClient>();
+
+  //* Clock
+  late final getCurrentTime = sl<GetCurrentTime>();
 
   //* Validators
   late final startValidator = ValidatorAdapter<StartRunSessionDto>(
@@ -62,18 +66,22 @@ void initTrackingDi() {
   late final startRunSession = StartRunSessionUseCase(
     mutationRepository: mutationRepository,
     validator: startValidator,
+    getCurrentTime: getCurrentTime,
   );
   late final pauseRunSession = PauseRunSessionUseCase(
     queryRepository: queryRepository,
     mutationRepository: mutationRepository,
+    getCurrentTime: getCurrentTime,
   );
   late final resumeRunSession = ResumeRunSessionUseCase(
     queryRepository: queryRepository,
     mutationRepository: mutationRepository,
+    getCurrentTime: getCurrentTime,
   );
   late final finishRunSession = FinishRunSessionUseCase(
     queryRepository: queryRepository,
     mutationRepository: mutationRepository,
+    getCurrentTime: getCurrentTime,
   );
   late final getActiveRunSession = GetActiveRunSessionUseCase(
     queryRepository: queryRepository,

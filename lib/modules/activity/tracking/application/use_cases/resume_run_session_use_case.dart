@@ -22,7 +22,7 @@ class ResumeRunSessionUseCase
   ResumeRunSessionUseCase({
     required this._queryRepository,
     required this._mutationRepository,
-    this._getCurrentTime = currentUtcTime,
+    required this._getCurrentTime,
   });
 
   /// Reanuda la carrera pausada y guarda el tramo nuevo.

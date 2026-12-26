@@ -22,7 +22,7 @@ class PauseRunSessionUseCase
   PauseRunSessionUseCase({
     required this._queryRepository,
     required this._mutationRepository,
-    this._getCurrentTime = currentUtcTime,
+    required this._getCurrentTime,
   });
 
   /// Pausa la carrera en curso y guarda el tramo nuevo.

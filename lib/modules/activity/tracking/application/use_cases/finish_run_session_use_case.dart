@@ -22,7 +22,7 @@ class FinishRunSessionUseCase implements UseCaseStructure<RunSession, Unknown> {
   FinishRunSessionUseCase({
     required this._queryRepository,
     required this._mutationRepository,
-    this._getCurrentTime = currentUtcTime,
+    required this._getCurrentTime,
   });
 
   /// Cierra la carrera en curso, leída de la base, y la guarda como finalizada

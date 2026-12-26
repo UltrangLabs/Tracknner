@@ -23,7 +23,7 @@ class StartRunSessionUseCase
     required this._mutationRepository,
     required this._validator,
     this._generateUuidV4 = generateUuidV4,
-    this._getCurrentTime = currentUtcTime,
+    required this._getCurrentTime,
   });
 
   /// Crea y guarda la carrera en curso. Si ya hay una, da 409.

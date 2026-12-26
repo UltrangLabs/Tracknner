@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:running/app/di/app_di.dart';
 import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
 import 'package:running/core/domain/use_cases/interfaces/structure_use_case.dart';
 import 'package:running/core/infrastructure/database/interfaces/local_db_client.dart';
 import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/profile/account/domain/entities/user_entity.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
 import '../../../../helpers/seeders.dart';
@@ -194,6 +196,32 @@ void main() {
         }),
         throwsValidationError(StartRunSessionDto.userIdKey),
       );
+    });
+  });
+
+  group('Clock from sl', () {
+    final DateTime fakeNow = DateTime.utc(2026, 12, 19, 7, 20);
+
+    setUp(() async {
+      await resetAppDependencies();
+      await initAppDependencies(
+        inMemoryDatabasePath,
+        getCurrentTime: () => fakeNow,
+      );
+    });
+
+    test('accepts a time up to the clock and rejects a later one', () async {
+      final user = await seedUser();
+      await startFor(user);
+
+      await expectLater(
+        pauseRunSession()(tappedAtAction(minutesAfterStart(21))),
+        throwsValidationError(RunSessionActionDto.tappedAtKey),
+      );
+      final paused = await pauseRunSession()(
+        tappedAtAction(minutesAfterStart(20)),
+      );
+      expect(paused.state, isA<PausedState>());
     });
   });
 
