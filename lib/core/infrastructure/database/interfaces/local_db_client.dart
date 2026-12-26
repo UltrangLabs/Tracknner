@@ -32,4 +32,8 @@ abstract class LocalDbClient {
   Future<int> rawUpdate(String sql, [List<Object?>? arguments]);
 
   Future<int> rawDelete(String sql, [List<Object?>? arguments]);
+
+  /// Runs [action] in a transaction: every operation made through the client
+  /// it receives is committed together, or rolled back if [action] throws.
+  Future<T> transaction<T>(Future<T> Function(LocalDbClient txn) action);
 }

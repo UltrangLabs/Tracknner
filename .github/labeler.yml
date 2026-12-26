@@ -1,6 +1,9 @@
 # =======================================================
 # GitHub PR Auto-Labeler Configuration (Tracknner)
 # =======================================================
+# Las etiquetas marcan el tipo de archivos que toca un PR. El módulo se
+# indica en el campo «🧩 Módulo» del proyecto y el tipo de trabajo
+# (feat, fix, refactor, chore, docs) se pone a mano en el ticket.
 
 '📦 Almacenamiento Offline':
   - changed-files:
@@ -13,19 +16,27 @@
           - 'lib/**/domain/**/*'
           - 'lib/**/application/**/*'
 
-'🏃 Flujo de Carrera':
+'🎨 Interfaz':
   - changed-files:
       - any-glob-to-any-file:
-          - 'lib/modules/activity/**/*'
+          - 'lib/**/presentation/**/*'
+          - 'lib/shared/**/*'
 
-'🐶 Economía y Mascota':
+'🔀 Coordinación app':
   - changed-files:
       - any-glob-to-any-file:
-          - 'lib/modules/pet/**/*'
-          - 'lib/modules/profile/wallet/**/*'
-          - 'lib/modules/monetization/**/*'
+          - 'lib/app/**/*'
 
-'🎯 Gamificación':
+'🧪 Tests':
   - changed-files:
       - any-glob-to-any-file:
-          - 'lib/modules/gamification/**/*'
+          - 'test/**/*'
+          - 'integration_test/**/*'
+
+'⚙️ CI / Configuración':
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**/*'
+          - 'android/**/*'
+          - 'Makefile'
+          - 'pubspec.yaml'
