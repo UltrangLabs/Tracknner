@@ -8,11 +8,14 @@ import '../../../profile/profile_module.dart';
 import '../application/use_cases/finish_run_session_use_case.dart';
 import '../application/use_cases/get_active_run_session_use_case.dart';
 import '../application/use_cases/pause_run_session_use_case.dart';
+import '../application/use_cases/record_earned_coins_use_case.dart';
 import '../application/use_cases/resume_run_session_use_case.dart';
 import '../application/use_cases/start_run_session_use_case.dart';
 
+import '../application/validators/schemas/record_earned_coins_schema.dart';
 import '../application/validators/schemas/start_run_session_schema.dart';
 
+import '../domain/dtos/in/record_earned_coins_dto.dart';
 import '../domain/dtos/in/start_run_session_dto.dart';
 
 import '../infrastructure/datasources/mutation_run_session_local_datasource.dart';
@@ -41,6 +44,8 @@ void initTrackingDi() {
   late final startValidator = ValidatorAdapter<StartRunSessionDto>(
     StartRunSessionValidateSchema(),
   );
+  late final recordEarnedCoinsValidator =
+      ValidatorAdapter<RecordEarnedCoinsDto>(RecordEarnedCoinsValidateSchema());
 
   //* Mappers
   late final runSessionMapper = RunSessionMapperImpl(
@@ -89,6 +94,10 @@ void initTrackingDi() {
   late final getActiveRunSession = GetActiveRunSessionUseCase(
     queryRepository: queryRepository,
   );
+  late final recordEarnedCoins = RecordEarnedCoinsUseCase(
+    mutationRepository: mutationRepository,
+    validator: recordEarnedCoinsValidator,
+  );
 
   //* Actions
   sl.registerLazySingleton<ExecuteStartRunSessionUseCase>(
@@ -108,6 +117,9 @@ void initTrackingDi() {
   );
   sl.registerLazySingleton<ExecuteGetActiveRunSessionUseCase>(
     () => getActiveRunSession.execute,
+  );
+  sl.registerLazySingleton<ExecuteRecordEarnedCoinsUseCase>(
+    () => recordEarnedCoins.execute,
   );
 
   //* Controllers

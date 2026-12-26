@@ -8,6 +8,8 @@ import '../../domain/entities/session_segment.dart';
 import '../../domain/mappers/run_session_mapper.dart';
 import '../constants/run_session_tables.dart';
 
+const String _earnedCoinsColumn = 'earnedCoins';
+
 const String _errorPath =
     'modules.activity.tracking.mutation_run_session_local_datasource';
 
@@ -69,6 +71,25 @@ class MutationRunSessionLocalDatasource
         conditions: (where: 'sessionId = ?', whereArgs: [session.id.value]),
       );
     });
+  }
+
+  @override
+  Future<void> recordEarnedCoins({
+    required AppUuid sessionId,
+    required int earnedCoins,
+  }) async {
+    final int updatedRows = await _dbClient.update(
+      kRunSessionTables.runningSession,
+      {_earnedCoinsColumn: earnedCoins},
+      conditions: (where: 'sessionId = ?', whereArgs: [sessionId.value]),
+    );
+
+    if (updatedRows == 0) {
+      throw CustomError.notFound(
+        message: 'No encontramos esa carrera',
+        path: _errorPath,
+      );
+    }
   }
 
   /// Inserta o reemplaza cada tramo por su posición.
