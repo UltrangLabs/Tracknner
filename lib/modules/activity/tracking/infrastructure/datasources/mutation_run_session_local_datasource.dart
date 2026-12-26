@@ -9,6 +9,9 @@ import '../../domain/mappers/run_session_mapper.dart';
 import '../constants/run_session_tables.dart';
 
 const String _earnedCoinsColumn = 'earnedCoins';
+const String _petIdColumn = 'petId';
+const String _isAccompaniedByPetColumn = 'isAccompaniedByPet';
+const String _userIdColumn = 'userId';
 
 const String _errorPath =
     'modules.activity.tracking.mutation_run_session_local_datasource';
@@ -87,6 +90,65 @@ class MutationRunSessionLocalDatasource
     if (updatedRows == 0) {
       throw CustomError.notFound(
         message: 'No encontramos esa carrera',
+        path: _errorPath,
+      );
+    }
+  }
+
+  /// Solo acepta la mascota del dueño de la carrera.
+  @override
+  Future<void> recordRunPet({
+    required AppUuid sessionId,
+    required AppUuid petId,
+  }) {
+    return _dbClient.transaction((txn) async {
+      final String ownerId = await _findRunOwner(txn, sessionId);
+      await _validatePetOfOwner(txn: txn, petId: petId, ownerId: ownerId);
+
+      await txn.update(
+        kRunSessionTables.runningSession,
+        {_petIdColumn: petId.value, _isAccompaniedByPetColumn: 1},
+        conditions: (where: 'sessionId = ?', whereArgs: [sessionId.value]),
+      );
+    });
+  }
+
+  Future<String> _findRunOwner(LocalDbClient txn, AppUuid sessionId) async {
+    final rows = await txn.query(
+      kRunSessionTables.runningSession,
+      columns: [_userIdColumn],
+      conditions: (where: 'sessionId = ?', whereArgs: [sessionId.value]),
+      limit: 1,
+    );
+
+    if (rows.isEmpty) {
+      throw CustomError.notFound(
+        message: 'No encontramos esa carrera',
+        path: _errorPath,
+      );
+    }
+
+    return rows.single[_userIdColumn].toString();
+  }
+
+  Future<void> _validatePetOfOwner({
+    required LocalDbClient txn,
+    required AppUuid petId,
+    required String ownerId,
+  }) async {
+    final rows = await txn.query(
+      kRunSessionTables.pet,
+      columns: [_petIdColumn],
+      conditions: (
+        where: 'petId = ? AND userId = ?',
+        whereArgs: [petId.value, ownerId],
+      ),
+      limit: 1,
+    );
+
+    if (rows.isEmpty) {
+      throw CustomError.notFound(
+        message: 'No encontramos esa mascota',
         path: _errorPath,
       );
     }

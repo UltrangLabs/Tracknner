@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
+import '../../../../../shared/utils/format_elapsed.dart';
 import '../constants/tracking_constants.dart';
 import '../constants/tracking_keys.dart';
-import '../utils/format_elapsed.dart';
 
 /// Cronómetro de la carrera. El [Timer] solo refresca la vista: el tiempo
 /// siempre sale de [activeDurationNow], calculado con marcas de tiempo.

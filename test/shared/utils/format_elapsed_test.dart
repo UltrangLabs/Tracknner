@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:running/modules/activity/tracking/presentation/utils/format_elapsed.dart';
+import 'package:running/shared/utils/format_elapsed.dart';
 
 void main() {
   group('formatElapsed', () {

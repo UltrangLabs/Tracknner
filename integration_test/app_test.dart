@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'app/flows/onboarding_flow_test.dart' as onboarding_flow;
 import 'app/flows/returning_user_flow_test.dart' as returning_user_flow;
 import 'helpers/test_app.dart';
+import 'modules/activity/history/run_history_flow_test.dart'
+    as run_history_flow;
 import 'modules/activity/tracking/run_session_flow_test.dart'
     as run_session_flow;
 
@@ -16,5 +18,6 @@ void main() {
 
   group('activity', () {
     run_session_flow.main();
+    run_history_flow.main();
   });
 }

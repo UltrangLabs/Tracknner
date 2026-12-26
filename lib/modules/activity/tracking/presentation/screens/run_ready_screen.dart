@@ -13,9 +13,12 @@ import '../widgets/run_timer.dart';
 
 /// Pestaña «Carrera» en estado lista. Si encuentra una carrera en curso o
 /// inicia una, llama a [onRunInProgress]: la navegación la decide `app/`.
+/// [extraCards] va arriba (misión, racha) y [belowStartButton] debajo de
+/// «Empezar», para información pequeña como las carreras de hoy.
 class RunReadyScreen extends StatelessWidget {
   final VoidCallback onRunInProgress;
   final List<Widget> extraCards;
+  final List<Widget> belowStartButton;
   final RunCompanionBuilder? companionBuilder;
   final RunReadyController Function()? controllerFactory;
 
@@ -23,6 +26,7 @@ class RunReadyScreen extends StatelessWidget {
     super.key,
     required this.onRunInProgress,
     this.extraCards = const [],
+    this.belowStartButton = const [],
     this.companionBuilder,
     this.controllerFactory,
   });
@@ -38,6 +42,7 @@ class RunReadyScreen extends StatelessWidget {
           child: _RunReadyBody(
             onRunInProgress: onRunInProgress,
             extraCards: extraCards,
+            belowStartButton: belowStartButton,
             companionBuilder: companionBuilder,
           ),
         ),
@@ -57,11 +62,13 @@ class RunReadyScreen extends StatelessWidget {
 class _RunReadyBody extends StatefulWidget {
   final VoidCallback onRunInProgress;
   final List<Widget> extraCards;
+  final List<Widget> belowStartButton;
   final RunCompanionBuilder? companionBuilder;
 
   const _RunReadyBody({
     required this.onRunInProgress,
     required this.extraCards,
+    required this.belowStartButton,
     required this.companionBuilder,
   });
 
@@ -118,6 +125,10 @@ class _RunReadyBodyState extends State<_RunReadyBody> {
                   SizedBox(height: kAppSpacing.spacingCompact),
                 ],
                 _StartButton(onPressed: isBusy ? null : controller.start),
+                for (final Widget info in widget.belowStartButton) ...[
+                  SizedBox(height: kAppSpacing.spacingCompact),
+                  info,
+                ],
               ],
             ),
           ),

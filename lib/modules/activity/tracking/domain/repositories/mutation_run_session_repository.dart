@@ -10,4 +10,8 @@ abstract class MutationRunSessionRepository {
     required AppUuid sessionId,
     required int earnedCoins,
   });
+  Future<void> recordRunPet({
+    required AppUuid sessionId,
+    required AppUuid petId,
+  });
 }

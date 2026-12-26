@@ -1,11 +1,11 @@
 import '../../../../../core/domain/errors/error_logger.dart';
 import '../../../../../core/domain/notifications/notification_service.dart';
 import '../../../../../core/infrastructure/adapters/clock_adapter.dart';
+import '../../../../../shared/utils/format_elapsed.dart';
 import '../../domain/entities/active_run_session.dart';
 import '../../domain/entities/run_session_state.dart';
 import '../../domain/services/run_session_rules.dart';
 import '../constants/tracking_constants.dart';
-import '../utils/format_elapsed.dart';
 
 /// Lo que recibe la app al tocar la notificación; `app/` lo traduce a la ruta
 /// de la sesión activa.
