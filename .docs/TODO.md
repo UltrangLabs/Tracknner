@@ -57,14 +57,23 @@ Trabajo identificado durante el desarrollo que no entra en el ticket actual. Cad
 
 ---
 
-## 🔔 Ícono propio para las notificaciones (antes de publicar la app)
+## 🔔 Ícono de marca para las notificaciones (si se diseña uno)
 
-**Cuándo:** cuando exista el diseño del ícono de la app.
+**Cuándo:** cuando exista el ícono de la marca y se quiera usar también en las notificaciones.
 
-**Contexto:** la notificación de carrera en curso (#47) usa `@mipmap/launcher_icon`. Android pinta el ícono pequeño de las notificaciones solo con su silueta, así que un ícono a color se ve como un cuadro blanco en algunos teléfonos.
+**Contexto:** la notificación de carrera en curso (#47) usa `@drawable/ic_notification`, la figura de correr de Material Icons. Android pinta el ícono pequeño de la barra de estado solo con su silueta (el canal alfa), así que un ícono a color sin transparencia se ve como un cuadrado.
 
-- [ ] Crear un ícono blanco y monocromo con fondo transparente en `android/app/src/main/res/drawable/` (p. ej. `ic_notification`).
-- [ ] Cambiar `_defaultIcon` en `lib/core/infrastructure/adapters/local_notifications_adapter.dart`.
+**Reglas del ícono:**
+- Solo blanco sobre fondo transparente: Android ignora los colores.
+- Silueta simple, sin detalles finos ni texto: se ve a 24 dp.
+- Lienzo de 24 × 24 dp, con la figura dentro de unos 20 × 20 dp (2 dp de margen).
+- Mejor como vector XML (un solo archivo nítido en todas las densidades). Si es PNG, una versión por densidad: 24 px (mdpi), 36 (hdpi), 48 (xhdpi), 72 (xxhdpi) y 96 (xxxhdpi), en `drawable-<densidad>/`.
+- Nombre en minúsculas con guiones bajos, en `android/app/src/main/res/drawable/`. Android Studio lo genera con *Image Asset → Notification Icons*.
+
+**Pasos:**
+- [ ] Reemplazar `android/app/src/main/res/drawable/ic_notification.xml`, o crear otro recurso y cambiar `_defaultIcon` en `lib/core/infrastructure/adapters/local_notifications_adapter.dart`.
+- [ ] Si el nombre cambia, actualizar `android/app/src/main/res/raw/keep.xml`, que evita que el build de release borre el ícono.
+- [ ] Comprobar en un teléfono que la barra de estado muestra la silueta y no un cuadrado.
 
 ---
 

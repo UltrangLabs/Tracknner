@@ -3,7 +3,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../domain/notifications/notification_service.dart';
 
-const String _defaultIcon = '@mipmap/launcher_icon';
+// Silueta blanca sobre transparente: android/app/src/main/res/drawable/.
+const String _defaultIcon = '@drawable/ic_notification';
 // Un canal no cambia de importancia después de creado: el id nuevo reemplaza
 // al canal anterior, de importancia baja, que Android ocultaba en la pantalla
 // de bloqueo por tratarlo como silencioso.
