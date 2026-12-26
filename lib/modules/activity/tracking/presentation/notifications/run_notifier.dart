@@ -45,6 +45,12 @@ class RunNotifier {
     return _safely(() => _service.cancel(_runNotificationId));
   }
 
+  /// Deja la notificación igual que la carrera guardada: la muestra si hay una
+  /// en curso y, si no, quita la que haya quedado de antes.
+  Future<void> sync(ActiveRunSession? session) {
+    return session == null ? clear() : show(session);
+  }
+
   OngoingNotification _notificationFor(ActiveRunSession session) {
     final DateTime now = _getCurrentTime();
     final Duration activeDuration = calculateActiveDuration(

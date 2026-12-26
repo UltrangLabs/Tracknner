@@ -105,6 +105,7 @@ void initTrackingDi() {
   );
 
   //* Actions
+  sl.registerLazySingleton<RunNotifier>(() => runNotifier);
   sl.registerLazySingleton<ExecuteStartRunSessionUseCase>(
     () => startRunSession.execute,
     instanceName: startRunSessionActionName,
