@@ -10,6 +10,7 @@ enum TrackingKeys implements LocalKey {
   finishButton,
   lockButton,
   slideToUnlock,
+  slideToUnlockThumb,
   errorBanner,
   retryButton,
   finishedView,
