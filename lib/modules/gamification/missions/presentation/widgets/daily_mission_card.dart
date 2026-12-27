@@ -53,8 +53,13 @@ class DailyMissionCard extends StatelessWidget {
   );
 
   final int targetDurationSeconds;
+  final bool isCompleted;
 
-  const DailyMissionCard({super.key, required this.targetDurationSeconds});
+  const DailyMissionCard({
+    super.key,
+    required this.targetDurationSeconds,
+    this.isCompleted = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +82,12 @@ class DailyMissionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(kDailyMissionStrings.dailyMissionTag, style: _tagStyle),
+                Text(
+                  isCompleted
+                      ? kDailyMissionStrings.completedMissionTag
+                      : kDailyMissionStrings.dailyMissionTag,
+                  style: _tagStyle,
+                ),
                 SizedBox(height: kAppSpacing.spacingMicro),
                 Text(
                   missionTitleFor(targetDurationSeconds),
@@ -87,7 +97,7 @@ class DailyMissionCard extends StatelessWidget {
             ),
           ),
           Icon(
-            Icons.flag_rounded,
+            isCompleted ? Icons.check_circle_rounded : Icons.flag_rounded,
             color: primaryColor,
             size: kDailyMissionCardDimensions.checkIconSize,
           ),
