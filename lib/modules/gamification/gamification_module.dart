@@ -16,6 +16,7 @@ export 'missions/domain/entities/mission_goal.dart';
 export 'missions/presentation/widgets/daily_mission_card.dart';
 export 'rewards/application/use_cases/close_run_rewards_use_case.dart'
     show CloseRunRewardsUseCase, ExecuteCloseRunRewardsUseCase;
+export 'rewards/domain/constants/reward_rules.dart';
 export 'rewards/domain/dtos/in/close_run_rewards_dto.dart';
 export 'rewards/domain/entities/run_reward.dart';
 export 'rewards/domain/entities/run_reward_breakdown.dart';

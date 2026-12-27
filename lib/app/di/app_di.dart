@@ -10,6 +10,7 @@ import '../../modules/activity/activity_module.dart';
 import '../../modules/gamification/gamification_module.dart';
 import '../../modules/pet/pet_module.dart';
 import '../../modules/profile/profile_module.dart';
+import '../daily_mission/controllers/today_mission_controller.dart';
 import '../home/controllers/home_controller.dart';
 import '../onboarding/controllers/onboarding_controller.dart';
 import '../run_closing/controllers/run_closing_controller.dart';
@@ -67,6 +68,17 @@ void _initAppControllers() {
     () => RunCompanionController(
       getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
       ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
+    ),
+  );
+  sl.registerFactory<TodayMissionController>(
+    () => TodayMissionController(
+      userPetLoader: UserPetLoader(
+        getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
+        ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
+      ),
+      getDailyMissionAction: sl<ExecuteGetDailyMissionUseCase>(
+        instanceName: getDailyMissionActionName,
+      ),
     ),
   );
   sl.registerFactory<RunClosingController>(

@@ -4,7 +4,6 @@ import 'package:running/core/domain/types/app_uuid.dart';
 import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/activity/history/presentation/constants/history_constants.dart';
 import 'package:running/modules/activity/history/presentation/utils/format_run_date.dart';
-import 'package:running/modules/activity/history/presentation/widgets/run_history_card.dart';
 
 void main() {
   final DateTime startedAt = DateTime.utc(2026, 12, 14, 12);
