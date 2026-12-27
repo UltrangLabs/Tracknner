@@ -9,7 +9,10 @@ const kDailyMissionCardDimensions = (
 );
 
 // Daily mission card copy
-const kDailyMissionStrings = (dailyMissionTag: 'MISIÓN DIARIA');
+const kDailyMissionStrings = (
+  dailyMissionTag: 'MISIÓN DIARIA',
+  completedMissionTag: 'MISIÓN CUMPLIDA',
+);
 
 String missionTitleFor(int targetDurationSeconds) {
   return 'Objetivo de hoy: Corre ${targetDurationSeconds ~/ 60} minutos';

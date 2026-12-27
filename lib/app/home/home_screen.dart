@@ -8,6 +8,7 @@ import '../../modules/pet/pet_module.dart';
 import '../../modules/profile/profile_module.dart';
 import '../../shared/theme/app_spacing.dart';
 import '../../shared/theme/app_theme.dart';
+import '../../shared/widgets/reload_on_signal.dart';
 import '../../shared/widgets/window_modal.dart';
 import '../onboarding/controllers/onboarding_controller.dart';
 import '../onboarding/widgets/onboarding_form.dart';
@@ -18,15 +19,24 @@ import 'controllers/home_controller.dart';
 import 'widgets/home_top_bar.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  /// Avisa que se cerró una carrera, para recargar saldo, mascota y misión.
+  final Listenable? refreshSignal;
+
+  const HomeScreen({super.key, this.refreshSignal});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<HomeController>(
       create: _createController,
-      child: const Scaffold(
-        backgroundColor: surfaceBackgroundColor,
-        body: SafeArea(child: _HomeBody()),
+      child: Builder(
+        builder: (context) => ReloadOnSignal(
+          signal: refreshSignal,
+          onSignal: context.read<HomeController>().load,
+          child: const Scaffold(
+            backgroundColor: surfaceBackgroundColor,
+            body: SafeArea(child: _HomeBody()),
+          ),
+        ),
       ),
     );
   }
@@ -153,7 +163,10 @@ class _HomeContent extends StatelessWidget {
           ),
           SizedBox(height: kAppSpacing.spacingLarge),
           DailyMissionCard(
-            targetDurationSeconds: data.mission.targetDurationSeconds,
+            targetDurationSeconds: switch (data.mission.goal) {
+              ActiveTimeGoal(:final targetDuration) => targetDuration.inSeconds,
+            },
+            isCompleted: data.mission.isCompleted,
           ),
           SizedBox(height: kAppSpacing.spacingCompact),
           const _StartRunButton(),

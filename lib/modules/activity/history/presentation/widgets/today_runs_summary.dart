@@ -5,13 +5,13 @@ import '../../../../../core/di/injection_container.dart';
 import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
 import '../../../../../shared/utils/format_elapsed.dart';
+import '../../../../../shared/widgets/reload_on_signal.dart';
 import '../../domain/entities/run_record.dart';
 import '../constants/history_constants.dart';
 import '../constants/history_keys.dart';
 import '../controllers/today_runs_controller.dart';
 import '../utils/format_run_date.dart';
 import 'history_card_style.dart';
-import 'reload_on_signal.dart';
 
 typedef TodayRunsControllerFactory = TodayRunsController Function();
 

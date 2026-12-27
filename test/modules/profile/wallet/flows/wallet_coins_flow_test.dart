@@ -3,7 +3,6 @@ import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
 import 'package:running/core/infrastructure/adapters/uuid_adapter.dart';
 import 'package:running/modules/profile/profile_module.dart';
-import 'package:running/modules/profile/wallet/domain/dtos/in/user_amount_dto.dart';
 
 import '../../../../helpers/custom_error_matchers.dart';
 import '../../../../helpers/database_reader.dart';

@@ -12,6 +12,7 @@ export 'wallet/application/use_cases/add_coins_use_case.dart';
 export 'wallet/application/use_cases/deduct_coins_use_case.dart';
 export 'wallet/di/wallet_di.dart'
     show addCoinsActionName, deductCoinsActionName;
+export 'wallet/domain/dtos/in/user_amount_dto.dart';
 export 'wallet/presentation/widgets/coin_balance_chip.dart';
 
 /// Registra en `sl` las features del módulo.

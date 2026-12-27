@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../domain/errors/custom_error.dart';
@@ -7,11 +9,25 @@ import 'database_error_translator.dart';
 
 /// [LocalDbClient] over a sqflite executor: the database itself or an open
 /// transaction, so the same operations work inside and outside of one.
+/// Clave de la `Zone` donde [SqfliteDbClient.runInSharedTransaction] guarda su
+/// transacción.
+final Object _sharedTransactionKey = Object();
+
 class SqfliteDbClient implements LocalDbClient {
   final DatabaseExecutor _executor;
   final ErrorLogger _errorLogger;
 
   SqfliteDbClient({required this._executor, required this._errorLogger});
+
+  /// La transacción compartida abierta, si este cliente es el de la base y la
+  /// operación corre dentro de [runInSharedTransaction].
+  Transaction? get _sharedTransaction {
+    return _executor is Database
+        ? Zone.current[_sharedTransactionKey] as Transaction?
+        : null;
+  }
+
+  DatabaseExecutor get _currentExecutor => _sharedTransaction ?? _executor;
 
   @override
   Future<List<DbValues>> query(
@@ -26,7 +42,7 @@ class SqfliteDbClient implements LocalDbClient {
     int? offset,
   }) {
     return _guard(
-      () => _executor.query(
+      () => _currentExecutor.query(
         table,
         distinct: distinct,
         columns: columns,
@@ -43,13 +59,13 @@ class SqfliteDbClient implements LocalDbClient {
 
   @override
   Future<List<DbValues>> rawQuery(String sql, [List<Object?>? arguments]) {
-    return _guard(() => _executor.rawQuery(sql, arguments));
+    return _guard(() => _currentExecutor.rawQuery(sql, arguments));
   }
 
   @override
   Future<int> insert(String table, DbValues values) {
     return _guard(
-      () => _executor.insert(
+      () => _currentExecutor.insert(
         table,
         values,
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -64,7 +80,7 @@ class SqfliteDbClient implements LocalDbClient {
     DbConditionParams? conditions,
   }) {
     return _guard(
-      () => _executor.update(
+      () => _currentExecutor.update(
         table,
         values,
         where: conditions?.where,
@@ -76,7 +92,7 @@ class SqfliteDbClient implements LocalDbClient {
   @override
   Future<int> delete(String table, {DbConditionParams? conditions}) {
     return _guard(
-      () => _executor.delete(
+      () => _currentExecutor.delete(
         table,
         where: conditions?.where,
         whereArgs: conditions?.whereArgs,
@@ -86,23 +102,24 @@ class SqfliteDbClient implements LocalDbClient {
 
   @override
   Future<int> rawInsert(String sql, [List<Object?>? arguments]) {
-    return _guard(() => _executor.rawInsert(sql, arguments));
+    return _guard(() => _currentExecutor.rawInsert(sql, arguments));
   }
 
   @override
   Future<int> rawUpdate(String sql, [List<Object?>? arguments]) {
-    return _guard(() => _executor.rawUpdate(sql, arguments));
+    return _guard(() => _currentExecutor.rawUpdate(sql, arguments));
   }
 
   @override
   Future<int> rawDelete(String sql, [List<Object?>? arguments]) {
-    return _guard(() => _executor.rawDelete(sql, arguments));
+    return _guard(() => _currentExecutor.rawDelete(sql, arguments));
   }
 
-  /// Una transacción abierta dentro de otra se une a la de afuera.
+  /// Una transacción abierta dentro de otra, o dentro de
+  /// [runInSharedTransaction], se une a la de afuera.
   @override
   Future<T> transaction<T>(Future<T> Function(LocalDbClient txn) action) {
-    final DatabaseExecutor executor = _executor;
+    final DatabaseExecutor executor = _currentExecutor;
 
     return switch (executor) {
       Database() => _guard(
@@ -111,7 +128,27 @@ class SqfliteDbClient implements LocalDbClient {
               action(SqfliteDbClient(executor: txn, errorLogger: _errorLogger)),
         ),
       ),
-      _ => action(this),
+      _ => action(
+        SqfliteDbClient(executor: executor, errorLogger: _errorLogger),
+      ),
+    };
+  }
+
+  /// Corre [action] en una transacción que también toman las operaciones del
+  /// cliente de la base hechas dentro de [action], aunque vengan de otra
+  /// feature o de otro módulo. Si [action] lanza, se deshace todo. Una llamada
+  /// dentro de otra se une a la de afuera.
+  @override
+  Future<T> runInSharedTransaction<T>(Future<T> Function() action) {
+    final DatabaseExecutor executor = _currentExecutor;
+
+    return switch (executor) {
+      Database() => _guard(
+        () => executor.transaction(
+          (txn) => runZoned(action, zoneValues: {_sharedTransactionKey: txn}),
+        ),
+      ),
+      _ => runZoned(action, zoneValues: {_sharedTransactionKey: executor}),
     };
   }
 
