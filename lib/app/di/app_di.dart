@@ -1,4 +1,5 @@
 import '../../core/di/injection_container.dart';
+import '../../core/domain/database/run_in_transaction.dart';
 import '../../core/domain/errors/error_logger.dart';
 import '../../core/domain/notifications/notification_service.dart';
 import '../../core/infrastructure/adapters/clock_adapter.dart';
@@ -73,9 +74,18 @@ void _initAppControllers() {
         getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
         ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
       ),
+      getRunDetailAction: sl<ExecuteGetRunDetailUseCase>(),
       recordRunPetAction: sl<ExecuteRecordRunPetUseCase>(
         instanceName: recordRunPetActionName,
       ),
+      closeRunRewardsAction: sl<ExecuteCloseRunRewardsUseCase>(),
+      recordEarnedCoinsAction: sl<ExecuteRecordEarnedCoinsUseCase>(
+        instanceName: recordEarnedCoinsActionName,
+      ),
+      getDailyMissionAction: sl<ExecuteGetDailyMissionUseCase>(
+        instanceName: getDailyMissionActionName,
+      ),
+      runInTransaction: sl<RunInTransaction>(),
       errorLogger: sl<ErrorLogger>(),
     ),
   );
