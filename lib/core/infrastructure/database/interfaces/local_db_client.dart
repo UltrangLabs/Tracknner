@@ -36,4 +36,10 @@ abstract class LocalDbClient {
   /// Runs [action] in a transaction: every operation made through the client
   /// it receives is committed together, or rolled back if [action] throws.
   Future<T> transaction<T>(Future<T> Function(LocalDbClient txn) action);
+
+  /// Runs [action] in a transaction that also takes every operation made
+  /// through the database client while [action] runs, even from another
+  /// feature or module. Everything is rolled back if [action] throws, and a
+  /// call made inside another one joins it.
+  Future<T> runInSharedTransaction<T>(Future<T> Function() action);
 }

@@ -121,6 +121,11 @@ class DatabaseConnection implements LocalDbClient {
     return _client.transaction(action);
   }
 
+  @override
+  Future<T> runInSharedTransaction<T>(Future<T> Function() action) {
+    return _client.runInSharedTransaction(action);
+  }
+
   Future<void> disconnect() async {
     if (_sqliteInstance != null) {
       await _sqliteInstance!.close();

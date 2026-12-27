@@ -1,4 +1,5 @@
 import '../../../di/injection_container.dart';
+import '../../../domain/database/run_in_transaction.dart';
 import '../../../domain/errors/error_logger.dart';
 import '../config/database_connection.dart';
 import '../interfaces/local_db_client.dart';
@@ -7,6 +8,7 @@ import '../migrations/activity/create_run_session_segment_table_migration.dart';
 import '../migrations/activity/create_running_session_table_migration.dart';
 import '../migrations/gamification/add_daily_mission_difficulty_migration.dart';
 import '../migrations/gamification/create_daily_mission_table_migration.dart';
+import '../migrations/gamification/create_run_reward_table_migration.dart';
 import '../migrations/pet/create_pet_table_migration.dart';
 import '../migrations/profile/create_user_table_migration.dart';
 
@@ -24,6 +26,7 @@ Future<void> initDatabaseDi({
       CreateActiveRunSessionTableMigration(),
       CreateRunSessionSegmentTableMigration(),
       AddDailyMissionDifficultyMigration(),
+      CreateRunRewardTableMigration(),
     ],
     databaseName: databaseName,
   );
@@ -34,5 +37,8 @@ Future<void> initDatabaseDi({
   sl.registerSingleton<LocalDbClient>(
     databaseConnection,
     dispose: (_) => databaseConnection.disconnect(),
+  );
+  sl.registerSingleton<RunInTransaction>(
+    databaseConnection.runInSharedTransaction,
   );
 }
