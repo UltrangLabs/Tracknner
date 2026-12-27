@@ -1,4 +1,5 @@
 import '../../../di/injection_container.dart';
+import '../../../domain/database/run_in_transaction.dart';
 import '../../../domain/errors/error_logger.dart';
 import '../config/database_connection.dart';
 import '../interfaces/local_db_client.dart';
@@ -34,5 +35,8 @@ Future<void> initDatabaseDi({
   sl.registerSingleton<LocalDbClient>(
     databaseConnection,
     dispose: (_) => databaseConnection.disconnect(),
+  );
+  sl.registerSingleton<RunInTransaction>(
+    databaseConnection.runInSharedTransaction,
   );
 }
