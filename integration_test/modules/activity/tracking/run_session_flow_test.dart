@@ -7,6 +7,7 @@ import 'package:running/core/domain/use_cases/interfaces/structure_use_case.dart
 import 'package:running/core/infrastructure/database/interfaces/local_db_client.dart';
 import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/activity/tracking/presentation/constants/tracking_constants.dart';
+import 'package:running/modules/gamification/gamification_module.dart';
 import 'package:running/modules/pet/pet_module.dart';
 
 import '../../../../test/helpers/seeders.dart';
@@ -135,15 +136,19 @@ void main() {
           TrackingKeys.finishButton,
           kTrackingHoldDurations.finish,
         );
-        await pumpUntilFound(tester, find.byKey(TrackingKeys.finishedView));
+        // Sale de la pantalla completa al resumen, con la barra inferior.
+        await pumpUntilFound(tester, find.byKey(RewardsKeys.summaryScreen));
+        expect(bottomNav, findsOneWidget);
         expect(await countFinishedRuns(), 1);
         expect(await readActiveSession(), isNull);
         await pumpUntilNotification(tester, null);
 
-        // Volver: la pestaña queda lista en 00:00 y vuelve la barra inferior.
-        await tapVisible(tester, find.byKey(TrackingKeys.backButton));
+        // La pestaña «Carrera» queda lista en 00:00.
+        await tapVisible(
+          tester,
+          find.descendant(of: bottomNav, matching: find.text('Carrera')),
+        );
         await pumpUntilFound(tester, readyScreen);
-        await pumpUntilFound(tester, bottomNav);
         expect(sessionScreen, findsNothing);
         expect(find.text('00:00'), findsOneWidget);
       },

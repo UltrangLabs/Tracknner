@@ -6,6 +6,7 @@ import 'package:running/app/router/config/menu_items.dart';
 import 'package:running/app/router/constants/routes_path_constant.dart';
 import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/activity/tracking/presentation/constants/tracking_constants.dart';
+import 'package:running/modules/gamification/gamification_module.dart';
 import 'package:running/modules/pet/pet_module.dart';
 
 import '../../../../test/helpers/seeders.dart';
@@ -179,8 +180,9 @@ void main() {
           TrackingKeys.finishButton,
           kTrackingHoldDurations.finish,
         );
-        await pumpUntilFound(tester, find.byKey(TrackingKeys.finishedView));
-        await tapVisible(tester, find.byKey(TrackingKeys.backButton));
+        // Al terminar se abre su resumen, que cierra la carrera.
+        await pumpUntilFound(tester, find.byKey(RewardsKeys.summaryScreen));
+        await openTab(tester, kRoutesPath.carrera);
         await pumpUntilFound(tester, readyScreen);
 
         // «Carrera» ya lista la carrera de hoy.
