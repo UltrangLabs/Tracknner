@@ -153,7 +153,9 @@ class _HomeContent extends StatelessWidget {
           ),
           SizedBox(height: kAppSpacing.spacingLarge),
           DailyMissionCard(
-            targetDurationSeconds: data.mission.targetDurationSeconds,
+            targetDurationSeconds: switch (data.mission.goal) {
+              ActiveTimeGoal(:final targetDuration) => targetDuration.inSeconds,
+            },
           ),
           SizedBox(height: kAppSpacing.spacingCompact),
           const _StartRunButton(),
