@@ -50,7 +50,9 @@ void _initAppControllers() {
     () => HomeController(
       getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
       ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
-      getDailyMissionAction: sl<ExecuteGetDailyMissionUseCase>(),
+      getDailyMissionAction: sl<ExecuteGetDailyMissionUseCase>(
+        instanceName: getDailyMissionActionName,
+      ),
     ),
   );
   sl.registerFactory<OnboardingController>(

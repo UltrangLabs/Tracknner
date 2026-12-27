@@ -41,7 +41,10 @@ class HomeController extends BaseController<HomeData> {
 
   Future<HomeData> _buildHomeData(User user) async {
     final pet = await _loadPet(user.id);
-    final mission = await _getDailyMissionAction(const NoParams());
+    final mission = await _getDailyMissionAction({
+      GetDailyMissionDto.userIdKey: user.id.value,
+      GetDailyMissionDto.petLevelKey: pet.level,
+    });
 
     return (user: user, pet: pet, mission: mission);
   }
