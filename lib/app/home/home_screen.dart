@@ -166,6 +166,7 @@ class _HomeContent extends StatelessWidget {
             targetDurationSeconds: switch (data.mission.goal) {
               ActiveTimeGoal(:final targetDuration) => targetDuration.inSeconds,
             },
+            isCompleted: data.mission.isCompleted,
           ),
           SizedBox(height: kAppSpacing.spacingCompact),
           const _StartRunButton(),

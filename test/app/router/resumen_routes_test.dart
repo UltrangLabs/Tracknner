@@ -132,6 +132,8 @@ void main() {
       await navigate(tester);
 
       expect(currentPath(router), kRoutesPath.dashboard);
+      await navigate(tester);
+      expect(find.text('MISIÓN CUMPLIDA'), findsOneWidget);
     });
   });
 
