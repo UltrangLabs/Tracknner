@@ -12,6 +12,7 @@ import '../../modules/pet/pet_module.dart';
 import '../../modules/profile/profile_module.dart';
 import '../home/controllers/home_controller.dart';
 import '../onboarding/controllers/onboarding_controller.dart';
+import '../run_closing/controllers/run_closing_controller.dart';
 import '../run_closing/run_closing_coordinator.dart';
 import '../run_companion/controllers/run_companion_controller.dart';
 import '../run_companion/services/user_pet_loader.dart';
@@ -67,6 +68,9 @@ void _initAppControllers() {
       getUserAction: sl<ExecuteGetUserAlreadyHaveAnAccountUseCase>(),
       ensureUserPetAction: sl<ExecuteEnsureUserPetUseCase>(),
     ),
+  );
+  sl.registerFactory<RunClosingController>(
+    () => RunClosingController(coordinator: sl<RunClosingCoordinator>()),
   );
   sl.registerLazySingleton<RunClosingCoordinator>(
     () => RunClosingCoordinator(
