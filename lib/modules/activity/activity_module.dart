@@ -13,6 +13,7 @@ export 'history/presentation/controllers/run_history_controller.dart';
 export 'history/presentation/controllers/today_runs_controller.dart';
 export 'history/presentation/screens/run_detail_screen.dart';
 export 'history/presentation/screens/run_history_screen.dart';
+export 'history/presentation/widgets/run_history_card.dart';
 export 'history/presentation/widgets/run_pet_slot.dart';
 export 'history/presentation/widgets/today_runs_summary.dart';
 export 'tracking/application/use_cases/finish_run_session_use_case.dart';

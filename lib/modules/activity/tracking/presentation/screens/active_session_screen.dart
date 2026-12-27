@@ -91,7 +91,9 @@ class _ActiveSessionBodyState extends State<_ActiveSessionBody> {
         .watch<ActiveSessionController>();
     final SessionView? view = controller.data;
 
-    if (controller.hasNoActiveRun) {
+    // Una carrera recién terminada ya no está en curso, pero no hay que salir:
+    // `app/` decide a dónde ir con [onRunFinished].
+    if (controller.hasNoActiveRun && !_hasReportedFinish) {
       _exitOnce();
     }
 
@@ -132,7 +134,9 @@ class _ActiveSessionBodyState extends State<_ActiveSessionBody> {
 
     _hasReportedFinish = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.onRunFinished(run);
+      if (mounted) {
+        widget.onRunFinished(run);
+      }
     });
   }
 
@@ -142,7 +146,13 @@ class _ActiveSessionBodyState extends State<_ActiveSessionBody> {
     }
 
     _hasExited = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onExit());
+    // Al terminar, `app/` ya pudo navegar fuera de la sesión: sin montar no
+    // hay a dónde volver.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onExit();
+      }
+    });
   }
 }
 

@@ -13,13 +13,15 @@ import '../widgets/reward_breakdown_card.dart';
 
 /// Resumen al terminar una carrera: tiempo, monedas y misión del día.
 ///
-/// Solo muestra lo que le pasa `app/`; [onExit] decide a dónde volver, y el
-/// botón atrás del sistema hace lo mismo.
+/// Solo muestra lo que le pasa `app/`; [onExit] decide a dónde lleva el botón,
+/// y [onBack] a dónde lleva el botón atrás del sistema (sin él, hace lo mismo
+/// que el botón).
 class RunSummaryScreen extends StatelessWidget {
   final RunReward reward;
   final Duration activeDuration;
   final DailyMission mission;
   final VoidCallback onExit;
+  final VoidCallback? onBack;
   final Widget? companion;
 
   const RunSummaryScreen({
@@ -28,6 +30,7 @@ class RunSummaryScreen extends StatelessWidget {
     required this.activeDuration,
     required this.mission,
     required this.onExit,
+    this.onBack,
     this.companion,
   });
 
@@ -39,7 +42,7 @@ class RunSummaryScreen extends StatelessWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          onExit();
+          (onBack ?? onExit)();
         }
       },
       child: Scaffold(
