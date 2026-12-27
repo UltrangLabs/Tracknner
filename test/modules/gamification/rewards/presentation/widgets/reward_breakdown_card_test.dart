@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/modules/gamification/gamification_module.dart';
-import 'package:running/modules/gamification/rewards/presentation/constants/rewards_keys.dart';
 import 'package:running/modules/gamification/rewards/presentation/widgets/reward_breakdown_card.dart';
 
 import '../reward_fixtures.dart';
