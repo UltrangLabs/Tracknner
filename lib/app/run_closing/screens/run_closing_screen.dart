@@ -10,10 +10,13 @@ import '../controllers/run_closing_controller.dart';
 import '../run_closing_result.dart';
 
 /// Resumen de la carrera [sessionId]: la cierra si hace falta (paga sus
-/// monedas una sola vez) y muestra [RunSummaryScreen].
+/// monedas una sola vez) y muestra [RunSummaryScreen]. [onClosed] avisa
+/// cuando la carrera quedó cerrada, para que las pestañas recarguen.
 class RunClosingScreen extends StatelessWidget {
   final String sessionId;
   final VoidCallback onExit;
+  final VoidCallback? onBack;
+  final VoidCallback? onClosed;
   final Widget? companion;
   final RunClosingController Function()? controllerFactory;
 
@@ -21,6 +24,8 @@ class RunClosingScreen extends StatelessWidget {
     super.key,
     required this.sessionId,
     required this.onExit,
+    this.onBack,
+    this.onClosed,
     this.companion,
     this.controllerFactory,
   });
@@ -29,13 +34,25 @@ class RunClosingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<RunClosingController>(
       create: (_) => _createController(),
-      child: _RunClosingBody(onExit: onExit, companion: companion),
+      child: _RunClosingBody(
+        onExit: onExit,
+        onBack: onBack,
+        companion: companion,
+      ),
     );
   }
 
   RunClosingController _createController() {
     final RunClosingController controller =
         controllerFactory?.call() ?? sl<RunClosingController>();
+
+    var hasReportedClose = false;
+    controller.addListener(() {
+      if (!hasReportedClose && controller.data != null) {
+        hasReportedClose = true;
+        onClosed?.call();
+      }
+    });
 
     Future<void>.microtask(() => controller.load(sessionId));
     return controller;
@@ -44,9 +61,14 @@ class RunClosingScreen extends StatelessWidget {
 
 class _RunClosingBody extends StatelessWidget {
   final VoidCallback onExit;
+  final VoidCallback? onBack;
   final Widget? companion;
 
-  const _RunClosingBody({required this.onExit, required this.companion});
+  const _RunClosingBody({
+    required this.onExit,
+    required this.onBack,
+    required this.companion,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +82,7 @@ class _RunClosingBody extends StatelessWidget {
         mission: result.mission,
         activeDuration: result.activeDuration,
         onExit: onExit,
+        onBack: onBack,
         companion: companion,
       );
     }

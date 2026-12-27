@@ -9,7 +9,6 @@ import 'package:running/app/run_closing/run_closing_result.dart';
 import 'package:running/app/run_closing/screens/run_closing_screen.dart';
 import 'package:running/core/domain/errors/custom_error.dart';
 import 'package:running/core/domain/types/app_uuid.dart';
-import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/gamification/gamification_module.dart';
 import 'package:running/modules/pet/pet_module.dart';
 
@@ -28,9 +27,6 @@ class _FakeCoordinator implements RunClosingCoordinator {
     closedSessions.add(sessionId);
     return responses.removeAt(0)();
   }
-
-  @override
-  Future<void> completeRun(RunSession run) async {}
 }
 
 RunClosingResult _result() {

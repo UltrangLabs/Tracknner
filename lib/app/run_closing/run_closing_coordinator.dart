@@ -1,6 +1,5 @@
 import '../../core/domain/database/run_in_transaction.dart';
 import '../../core/domain/errors/custom_error.dart';
-import '../../core/domain/errors/error_logger.dart';
 import '../../core/domain/types/app_uuid.dart';
 import '../../modules/activity/activity_module.dart';
 import '../../modules/gamification/gamification_module.dart';
@@ -24,7 +23,6 @@ class RunClosingCoordinator {
   final ExecuteRecordEarnedCoinsUseCase _recordEarnedCoinsAction;
   final ExecuteGetDailyMissionUseCase _getDailyMissionAction;
   final RunInTransaction _runInTransaction;
-  final ErrorLogger _errorLogger;
 
   RunClosingCoordinator({
     required this._userPetLoader,
@@ -34,7 +32,6 @@ class RunClosingCoordinator {
     required this._recordEarnedCoinsAction,
     required this._getDailyMissionAction,
     required this._runInTransaction,
-    required this._errorLogger,
   });
 
   /// Cierra la carrera [sessionId] y devuelve lo que muestra su resumen.
@@ -80,17 +77,6 @@ class RunClosingCoordinator {
       activeDuration: run.activeDuration,
       pet: pet,
     );
-  }
-
-  /// Cierra la carrera en segundo plano, sin mostrar nada: un fallo solo se
-  /// registra en el log y la carrera se puede cerrar después abriendo su
-  /// resumen.
-  Future<void> completeRun(RunSession run) async {
-    try {
-      await closeRun(run.id);
-    } catch (error, stackTrace) {
-      _errorLogger.record(error, stackTrace, source: ErrorSource.runClosing);
-    }
   }
 
   Future<Pet> _loadPet() async {

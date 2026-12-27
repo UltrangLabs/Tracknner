@@ -102,7 +102,6 @@ void _initAppControllers() {
         instanceName: getDailyMissionActionName,
       ),
       runInTransaction: sl<RunInTransaction>(),
-      errorLogger: sl<ErrorLogger>(),
     ),
   );
 }

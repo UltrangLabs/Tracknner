@@ -6,7 +6,6 @@ import 'package:running/core/di/injection_container.dart';
 import 'package:running/core/domain/database/run_in_transaction.dart';
 import 'package:running/core/domain/errors/codes_error.dart';
 import 'package:running/core/domain/errors/custom_error.dart';
-import 'package:running/core/domain/errors/error_logger.dart';
 import 'package:running/core/infrastructure/database/interfaces/local_db_client.dart';
 import 'package:running/modules/activity/activity_module.dart';
 import 'package:running/modules/gamification/gamification_module.dart';
@@ -15,7 +14,6 @@ import 'package:running/modules/profile/profile_module.dart';
 
 import '../../helpers/custom_error_matchers.dart';
 import '../../helpers/database_reader.dart';
-import '../../helpers/fake_error_logger.dart';
 import '../../helpers/seeders.dart';
 import '../../helpers/test_dependencies.dart';
 
@@ -25,10 +23,6 @@ void main() {
   useTestDependencies();
 
   final DateTime startedAt = DateTime.utc(2026, 12, 19, 7);
-  late FakeErrorLogger errorLogger;
-
-  setUp(() => errorLogger = FakeErrorLogger());
-
   RunClosingCoordinator createCoordinator({
     ExecuteRecordEarnedCoinsUseCase? recordEarnedCoinsAction,
   }) {
@@ -51,7 +45,6 @@ void main() {
         instanceName: getDailyMissionActionName,
       ),
       runInTransaction: sl<RunInTransaction>(),
-      errorLogger: errorLogger,
     );
   }
 
@@ -153,33 +146,6 @@ void main() {
         createCoordinator().closeRun(run.id),
         throwsCustomError(kErrorCodes.notFound),
       );
-    });
-  });
-
-  group('RunClosingCoordinator.completeRun', () {
-    test('closes the run in the background', () async {
-      final User user = await seedUser(virtualCoins: 0);
-      await seedPet(owner: user);
-      final RunSession run = await seedFifteenMinuteRun(user);
-
-      await createCoordinator().completeRun(run);
-
-      expect(await readCoins(user), 100);
-      expect(errorLogger.records, isEmpty);
-    });
-
-    test('logs a failure instead of throwing', () async {
-      final User user = await seedUser();
-      await seedPet(owner: user);
-      final RunSession run = await seedFifteenMinuteRun(user);
-      final CustomError failure = CustomError.internalServer(path: 'test');
-
-      await createCoordinator(
-        recordEarnedCoinsAction: (_) async => throw failure,
-      ).completeRun(run);
-
-      expect(errorLogger.records.single.error, failure);
-      expect(errorLogger.records.single.source, ErrorSource.runClosing);
     });
   });
 }
