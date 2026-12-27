@@ -19,6 +19,8 @@ export 'rewards/application/use_cases/close_run_rewards_use_case.dart'
 export 'rewards/domain/dtos/in/close_run_rewards_dto.dart';
 export 'rewards/domain/entities/run_reward.dart';
 export 'rewards/domain/entities/run_reward_breakdown.dart';
+export 'rewards/presentation/constants/rewards_keys.dart';
+export 'rewards/presentation/screens/run_summary_screen.dart';
 
 /// Registra en `sl` las features del módulo.
 void registerGamificationModule() {
