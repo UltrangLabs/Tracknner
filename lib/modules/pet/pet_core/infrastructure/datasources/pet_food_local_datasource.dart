@@ -36,4 +36,11 @@ class PetFoodLocalDatasource implements PetFoodDatasource {
 
     return rows.map(_petFoodMapper.fromDbToEntity).toList();
   }
+
+  @override
+  Future<List<PetFood>> allFoods() async {
+    final rows = await _dbClient.query(_tableName, orderBy: 'sortOrder ASC');
+
+    return rows.map(_petFoodMapper.fromDbToEntity).toList();
+  }
 }

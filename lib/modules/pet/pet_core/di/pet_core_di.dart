@@ -8,6 +8,7 @@ import '../application/use_cases/add_experience_use_case.dart';
 import '../application/use_cases/ensure_user_pet_use_case.dart';
 import '../application/use_cases/feed_pet_use_case.dart';
 import '../application/use_cases/get_available_foods_use_case.dart';
+import '../application/use_cases/get_pet_food_catalog_use_case.dart';
 import '../application/validators/schemas/ensure_user_pet_schema.dart';
 import '../application/validators/schemas/feed_pet_schema.dart';
 import '../application/validators/schemas/user_amount_schema.dart';
@@ -24,6 +25,9 @@ import '../presentation/controllers/feed_pet_controller.dart';
 
 // FeedPet y AddExperience tienen la misma firma: get_it los distingue por nombre.
 const String feedPetActionName = 'feedPetAction';
+
+// GetPetFoodCatalog y GetAvailableFoods tienen la misma firma.
+const String petFoodCatalogActionName = 'petFoodCatalogAction';
 
 void initPetCoreDi() {
   //* DB
@@ -79,6 +83,9 @@ void initPetCoreDi() {
   late final getAvailableFoods = GetAvailableFoodsUseCase(
     petFoodCatalog: petFoodCatalog,
   );
+  late final getPetFoodCatalog = GetPetFoodCatalogUseCase(
+    petFoodCatalog: petFoodCatalog,
+  );
 
   //* Actions
   sl.registerLazySingleton<ExecuteAddExperienceUseCase>(
@@ -89,6 +96,10 @@ void initPetCoreDi() {
   );
   sl.registerLazySingleton<ExecuteGetAvailableFoodsUseCase>(
     () => getAvailableFoods.execute,
+  );
+  sl.registerLazySingleton<ExecuteGetPetFoodCatalogUseCase>(
+    () => getPetFoodCatalog.execute,
+    instanceName: petFoodCatalogActionName,
   );
   sl.registerLazySingleton<ExecuteFeedPetUseCase>(
     () => FeedPetUseCase(

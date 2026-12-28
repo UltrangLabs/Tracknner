@@ -55,5 +55,28 @@ void main() {
         'energy_steak',
       ]);
     });
+
+    test('GetPetFoodCatalog lists every food in store order', () async {
+      await sl<LocalDbClient>().update(
+        'PetFood',
+        {'sortOrder': 0},
+        conditions: (where: 'foodId = ?', whereArgs: ['champion_feast']),
+      );
+
+      final List<PetFood> foods = await sl<ExecuteGetPetFoodCatalogUseCase>(
+        instanceName: petFoodCatalogActionName,
+      )(const NoParams());
+
+      expect(foods.map((food) => food.foodId), [
+        'champion_feast',
+        'basic_cookie',
+        'kibble',
+        'energy_steak',
+      ]);
+      expect(
+        foods.where((food) => food.isAvailable).map((food) => food.foodId),
+        ['basic_cookie'],
+      );
+    });
   });
 }

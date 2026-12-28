@@ -7,4 +7,7 @@ abstract interface class PetFoodCatalog {
 
   /// Las comidas que se pueden dar hoy, en el orden de la tienda.
   Future<List<PetFood>> availableFoods();
+
+  /// Todo el catálogo, disponible o no, en el orden de la tienda.
+  Future<List<PetFood>> allFoods();
 }

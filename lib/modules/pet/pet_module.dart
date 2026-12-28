@@ -5,7 +5,9 @@ export 'pet_core/application/use_cases/add_experience_use_case.dart';
 export 'pet_core/application/use_cases/ensure_user_pet_use_case.dart';
 export 'pet_core/application/use_cases/feed_pet_use_case.dart';
 export 'pet_core/application/use_cases/get_available_foods_use_case.dart';
-export 'pet_core/di/pet_core_di.dart' show feedPetActionName;
+export 'pet_core/application/use_cases/get_pet_food_catalog_use_case.dart';
+export 'pet_core/di/pet_core_di.dart'
+    show feedPetActionName, petFoodCatalogActionName;
 export 'pet_core/domain/dtos/in/ensure_user_pet_dto.dart' show EnsureUserPetDto;
 export 'pet_core/domain/dtos/in/feed_pet_dto.dart';
 export 'pet_core/domain/entities/pet.dart';

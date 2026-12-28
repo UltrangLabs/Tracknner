@@ -16,4 +16,9 @@ class PetFoodCatalogImpl implements PetFoodCatalog {
   Future<List<PetFood>> availableFoods() {
     return _petFoodDatasource.availableFoods();
   }
+
+  @override
+  Future<List<PetFood>> allFoods() {
+    return _petFoodDatasource.allFoods();
+  }
 }
