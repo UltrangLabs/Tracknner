@@ -20,6 +20,7 @@ import '../infrastructure/mappers/pet_food_mapper.dart';
 import '../infrastructure/mappers/pet_mapper.dart';
 import '../infrastructure/repositories/pet_food_catalog_impl.dart';
 import '../infrastructure/repositories/pet_repository_impl.dart';
+import '../presentation/controllers/feed_pet_controller.dart';
 
 // FeedPet y AddExperience tienen la misma firma: get_it los distingue por nombre.
 const String feedPetActionName = 'feedPetAction';
@@ -101,5 +102,13 @@ void initPetCoreDi() {
       feedPetValidator: feedPetValidator,
     ).execute,
     instanceName: feedPetActionName,
+  );
+
+  //* Controllers
+  sl.registerFactory<FeedPetController>(
+    () => FeedPetController(
+      getAvailableFoods: sl<ExecuteGetAvailableFoodsUseCase>(),
+      feedPet: sl<ExecuteFeedPetUseCase>(instanceName: feedPetActionName),
+    ),
   );
 }

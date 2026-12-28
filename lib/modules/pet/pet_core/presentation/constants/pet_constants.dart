@@ -60,6 +60,8 @@ const kPetStrings = (
   maxLevelLabel: 'MAX',
   feedButtonTitle: 'Alimentar',
   feedCost: '10',
+  noFoodAvailable: 'No hay comida disponible por ahora',
+  notEnoughCoins: 'Completa más misiones para ganar monedas',
   bulletSeparator: '•',
   previousPetTooltip: 'Mascota anterior',
   nextPetTooltip: 'Mascota siguiente',
@@ -71,3 +73,21 @@ String levelLabelFor(int level) => 'LVL $level';
 String experienceLabel({required int experience, required int goal}) {
   return '$experience / $goal';
 }
+
+// Nombres de la comida por `foodId`; la base guarda solo datos de negocio.
+const Map<String, String> kPetFoodNames = {
+  'basic_cookie': 'Galleta básica',
+  'kibble': 'Croquetas',
+  'energy_steak': 'Filete energético',
+  'champion_feast': 'Festín de campeón',
+};
+
+const String _unknownFoodName = 'Comida';
+
+String foodNameFor(String foodId) => kPetFoodNames[foodId] ?? _unknownFoodName;
+
+String foodRewardLabel({required String foodId, required int experience}) {
+  return '${foodNameFor(foodId)} · +$experience XP';
+}
+
+String levelUpTitleFor(int level) => '¡Subiste a nivel $level!';
