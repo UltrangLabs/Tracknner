@@ -34,9 +34,8 @@ class PetProgressSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _LevelBadge(level: level),
-        SizedBox(height: kAppSpacing.spacingCompact),
-        _XpProgressBar(
+        PetLevelProgress(
+          level: level,
           experience: experience,
           requiredExperience: requiredExperience,
           isMaxLevel: isMaxLevel,
@@ -47,6 +46,37 @@ class PetProgressSection extends StatelessWidget {
           coins: coins,
           onFed: onFed,
           controllerFactory: feedControllerFactory,
+        ),
+      ],
+    );
+  }
+}
+
+/// Nivel y barra de XP de la mascota.
+class PetLevelProgress extends StatelessWidget {
+  final int level;
+  final int experience;
+  final int requiredExperience;
+  final bool isMaxLevel;
+
+  const PetLevelProgress({
+    super.key,
+    required this.level,
+    required this.experience,
+    required this.requiredExperience,
+    required this.isMaxLevel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _LevelBadge(level: level),
+        SizedBox(height: kAppSpacing.spacingCompact),
+        _XpProgressBar(
+          experience: experience,
+          requiredExperience: requiredExperience,
+          isMaxLevel: isMaxLevel,
         ),
       ],
     );

@@ -16,6 +16,7 @@ export 'pet_core/domain/entities/pet_progress.dart';
 export 'pet_core/domain/services/progression_rules.dart';
 export 'pet_core/presentation/constants/pet_keys.dart';
 export 'pet_core/presentation/constants/pet_options.dart';
+export 'pet_core/presentation/screens/pet_screen.dart';
 export 'pet_core/presentation/widgets/pet_avatar.dart';
 export 'pet_core/presentation/widgets/pet_carousel_banner.dart';
 export 'pet_core/presentation/widgets/pet_progress_section.dart';

@@ -7,4 +7,11 @@ enum PetKeys implements LocalKey {
   feedMessage,
   levelUpCelebration,
   levelUpCloseButton,
+  petScreen,
+  petScreenLoading,
+  petScreenError,
+  foodCatalog,
+  foodFeedButton,
+  foodComingSoon,
+  accessoriesComingSoon,
 }

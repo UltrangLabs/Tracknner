@@ -6,11 +6,10 @@ import '../../../../../core/domain/types/app_uuid.dart';
 import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
 import '../../domain/entities/pet_food.dart';
-import '../../domain/entities/pet_progress.dart';
 import '../constants/pet_constants.dart';
 import '../constants/pet_keys.dart';
 import '../controllers/feed_pet_controller.dart';
-import 'level_up_celebration.dart';
+import 'feed_pet_and_celebrate.dart';
 
 typedef FeedPetControllerFactory = FeedPetController Function();
 
@@ -77,7 +76,15 @@ class _FeedPetAction extends StatelessWidget {
       children: [
         _FeedButtonFrame(
           price: food?.price,
-          onPressed: canFeed ? () => _feed(context, controller) : null,
+          onPressed: canFeed
+              ? () => feedPetAndCelebrate(
+                  context: context,
+                  controller: controller,
+                  userId: userId,
+                  coins: coins,
+                  onFed: onFed,
+                )
+              : null,
         ),
         if (food != null) ...[
           SizedBox(height: kAppSpacing.spacingMicro),
@@ -102,23 +109,6 @@ class _FeedPetAction extends StatelessWidget {
         ],
       ],
     );
-  }
-
-  Future<void> _feed(BuildContext context, FeedPetController controller) async {
-    final PetProgress? progress = await controller.feed(
-      userId: userId,
-      coins: coins,
-    );
-
-    if (progress == null) {
-      return;
-    }
-
-    onFed?.call();
-
-    if (progress.levelsGained > 0 && context.mounted) {
-      await LevelUpCelebration.show(context: context, level: progress.level);
-    }
   }
 }
 
