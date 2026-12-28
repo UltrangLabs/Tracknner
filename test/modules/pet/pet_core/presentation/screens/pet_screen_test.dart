@@ -7,6 +7,7 @@ import 'package:running/modules/pet/pet_core/presentation/controllers/feed_pet_c
 import 'package:running/modules/pet/pet_core/presentation/controllers/pet_screen_controller.dart';
 import 'package:running/modules/pet/pet_module.dart';
 import 'package:running/modules/profile/profile_module.dart';
+import 'package:running/shared/theme/app_theme.dart';
 
 import '../../../../../helpers/fake_error_logger.dart';
 
@@ -191,6 +192,42 @@ void main() {
 
       expect(find.byKey(PetKeys.levelUpCelebration), findsOneWidget);
       expect(find.text(levelUpTitleFor(2)), findsOneWidget);
+    });
+
+    testWidgets('a food the coins do not cover has a muted button', (
+      tester,
+    ) async {
+      coins = 5;
+      await pumpScreen(tester);
+
+      final ElevatedButton button = tester.widget<ElevatedButton>(
+        find.descendant(
+          of: foodCard('basic_cookie'),
+          matching: find.byKey(PetKeys.foodFeedButton),
+        ),
+      );
+
+      expect(
+        button.style?.backgroundColor?.resolve(<WidgetState>{}),
+        unaffordableButtonColor,
+      );
+    });
+
+    testWidgets('a food the coins cover keeps the main color', (tester) async {
+      coins = 25;
+      await pumpScreen(tester);
+
+      final ElevatedButton button = tester.widget<ElevatedButton>(
+        find.descendant(
+          of: foodCard('basic_cookie'),
+          matching: find.byKey(PetKeys.foodFeedButton),
+        ),
+      );
+
+      expect(
+        button.style?.backgroundColor?.resolve(<WidgetState>{}),
+        primaryColor,
+      );
     });
 
     testWidgets('without enough coins it shows the notice', (tester) async {

@@ -27,7 +27,16 @@ class PetFoodCard extends StatelessWidget {
   /// `null` deshabilita el botón, p. ej. mientras se alimenta.
   final VoidCallback? onFeed;
 
-  const PetFoodCard({super.key, required this.food, required this.onFeed});
+  /// Con `false` el botón toma un tono apagado: las monedas no alcanzan.
+  /// Sigue respondiendo, para mostrar el aviso de monedas.
+  final bool canAfford;
+
+  const PetFoodCard({
+    super.key,
+    required this.food,
+    required this.onFeed,
+    required this.canAfford,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -68,8 +77,13 @@ class PetFoodCard extends StatelessWidget {
             ElevatedButton(
               key: PetKeys.foodFeedButton,
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: textPrimaryColor,
+                backgroundColor: canAfford
+                    ? primaryColor
+                    : unaffordableButtonColor,
+                foregroundColor: canAfford
+                    ? textPrimaryColor
+                    : unaffordableContentColor,
+                elevation: canAfford ? null : 0,
               ),
               onPressed: onFeed,
               child: Text(kPetStrings.feedFoodLabel),

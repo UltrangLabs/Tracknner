@@ -5,6 +5,7 @@ import 'package:running/core/domain/types/app_uuid.dart';
 import 'package:running/modules/pet/pet_core/presentation/constants/pet_constants.dart';
 import 'package:running/modules/pet/pet_core/presentation/controllers/feed_pet_controller.dart';
 import 'package:running/modules/pet/pet_module.dart';
+import 'package:running/shared/theme/app_theme.dart';
 
 import '../../../../../helpers/fake_error_logger.dart';
 
@@ -76,6 +77,35 @@ void main() {
       expect(find.text('25'), findsOneWidget);
       expect(find.text('Galleta básica · +25 XP'), findsOneWidget);
       expect(find.byKey(PetKeys.feedMessage), findsNothing);
+    });
+
+    Color feedButtonColor(WidgetTester tester) {
+      return tester
+          .widget<Material>(
+            find
+                .ancestor(
+                  of: find.byKey(PetKeys.feedButton),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color!;
+    }
+
+    testWidgets('the button is muted when the coins do not cover the price', (
+      tester,
+    ) async {
+      await pumpSection(tester, coins: 5);
+
+      expect(feedButtonColor(tester), unaffordableButtonColor);
+    });
+
+    testWidgets('the button keeps its tone when the coins cover the price', (
+      tester,
+    ) async {
+      await pumpSection(tester, coins: 25);
+
+      expect(feedButtonColor(tester), whiteColor);
     });
 
     testWidgets('without enough coins it shows the notice and does not feed', (

@@ -71,11 +71,14 @@ class _FeedPetAction extends StatelessWidget {
     final PetFood? food = controller.data;
     final String? message = controller.notice ?? controller.errorMessage;
     final bool canFeed = food != null && !controller.isLoading;
+    // Sin comida cargada todavía no se sabe el precio: se muestra normal.
+    final bool canAfford = food == null || coins >= food.price;
 
     return Column(
       children: [
         _FeedButtonFrame(
           price: food?.price,
+          canAfford: canAfford,
           onPressed: canFeed
               ? () => feedPetAndCelebrate(
                   context: context,
@@ -130,29 +133,47 @@ class _FeedButtonFrame extends StatelessWidget {
     ),
   );
 
-  static const TextStyle _actionTextStyle = TextStyle(
-    fontSize: 14.0,
-    fontWeight: FontWeight.w600,
-    color: textPrimaryColor,
-  );
-
-  static const TextStyle _costTextStyle = TextStyle(
-    fontSize: 14.0,
-    fontWeight: FontWeight.bold,
-    color: textPrimaryColor,
-  );
+  static const double _actionFontSize = 14.0;
 
   static const String _pricePlaceholder = '–';
 
   final int? price;
   final VoidCallback? onPressed;
 
-  const _FeedButtonFrame({required this.price, required this.onPressed});
+  /// Con `false` el botón toma un tono apagado: las monedas no alcanzan.
+  final bool canAfford;
+
+  const _FeedButtonFrame({
+    required this.price,
+    required this.onPressed,
+    required this.canAfford,
+  });
+
+  Color get _backgroundColor =>
+      canAfford ? whiteColor : unaffordableButtonColor;
+
+  Color get _contentColor =>
+      canAfford ? textPrimaryColor : unaffordableContentColor;
+
+  Color get _accentColor => canAfford ? primaryColor : unaffordableContentColor;
+
+  Color get _iconColor => canAfford ? tertiaryColor : unaffordableContentColor;
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle actionTextStyle = TextStyle(
+      fontSize: _actionFontSize,
+      fontWeight: FontWeight.w600,
+      color: _contentColor,
+    );
+    final TextStyle costTextStyle = TextStyle(
+      fontSize: _actionFontSize,
+      fontWeight: FontWeight.bold,
+      color: _contentColor,
+    );
+
     return Material(
-      color: whiteColor,
+      color: _backgroundColor,
       shape: _buttonShape,
       child: InkWell(
         key: PetKeys.feedButton,
@@ -165,11 +186,11 @@ class _FeedButtonFrame extends StatelessWidget {
             children: [
               Icon(
                 Icons.restaurant_outlined,
-                color: tertiaryColor,
+                color: _iconColor,
                 size: kPetProgressDimensions.feedActionIconSize,
               ),
               SizedBox(width: kAppSpacing.spacingTiny),
-              Text(kPetStrings.feedButtonTitle, style: _actionTextStyle),
+              Text(kPetStrings.feedButtonTitle, style: actionTextStyle),
               SizedBox(width: kAppSpacing.spacingTiny),
               Text(
                 kPetStrings.bulletSeparator,
@@ -178,13 +199,13 @@ class _FeedButtonFrame extends StatelessWidget {
               SizedBox(width: kAppSpacing.spacingTiny),
               Icon(
                 Icons.monetization_on_rounded,
-                color: primaryColor,
+                color: _accentColor,
                 size: kPetProgressDimensions.feedCoinIconSize,
               ),
               SizedBox(width: kAppSpacing.spacingMicro),
               Text(
                 price?.toString() ?? _pricePlaceholder,
-                style: _costTextStyle,
+                style: costTextStyle,
               ),
             ],
           ),

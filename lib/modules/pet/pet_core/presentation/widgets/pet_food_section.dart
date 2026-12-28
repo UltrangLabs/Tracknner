@@ -89,6 +89,7 @@ class _FoodList extends StatelessWidget {
           PetFoodCard(
             key: ValueKey<String>(food.foodId),
             food: food,
+            canAfford: coins >= food.price,
             onFeed: controller.isLoading
                 ? null
                 : () => feedPetAndCelebrate(
