@@ -27,6 +27,10 @@ const kPetProgressDimensions = (
   feedButtonBorderWidth: 1.5,
   feedActionIconSize: 18.0,
   feedCoinIconSize: 16.0,
+  feedMessageMaxWidth: 260.0,
+  levelUpModalWidth: 320.0,
+  levelUpModalHeight: 340.0,
+  levelUpIconSize: 56.0,
 );
 
 // Pet carousel dimensions
@@ -59,9 +63,10 @@ const kPetStrings = (
   xpTitle: 'XP',
   maxLevelLabel: 'MAX',
   feedButtonTitle: 'Alimentar',
-  feedCost: '10',
   noFoodAvailable: 'No hay comida disponible por ahora',
   notEnoughCoins: 'Completa más misiones para ganar monedas',
+  levelUpSubtitle: 'Tu mascota creció gracias a tus carreras',
+  levelUpCloseLabel: '¡Genial!',
   bulletSeparator: '•',
   previousPetTooltip: 'Mascota anterior',
   nextPetTooltip: 'Mascota siguiente',

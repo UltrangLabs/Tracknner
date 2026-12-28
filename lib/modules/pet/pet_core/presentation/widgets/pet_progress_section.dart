@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/domain/types/app_uuid.dart';
 import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_theme.dart';
 import '../constants/pet_constants.dart';
+import 'feed_pet_button.dart';
 
 class PetProgressSection extends StatelessWidget {
   final int level;
   final int experience;
   final int requiredExperience;
   final bool isMaxLevel;
+  final AppUuid userId;
+  final int coins;
+
+  /// Se llama tras alimentar, para refrescar saldo, nivel y XP.
+  final VoidCallback? onFed;
+  final FeedPetControllerFactory? feedControllerFactory;
 
   const PetProgressSection({
     super.key,
@@ -16,6 +24,10 @@ class PetProgressSection extends StatelessWidget {
     required this.experience,
     required this.requiredExperience,
     required this.isMaxLevel,
+    required this.userId,
+    required this.coins,
+    this.onFed,
+    this.feedControllerFactory,
   });
 
   @override
@@ -30,7 +42,12 @@ class PetProgressSection extends StatelessWidget {
           isMaxLevel: isMaxLevel,
         ),
         SizedBox(height: kAppSpacing.spacingDefault),
-        const _FeedActionButton(),
+        FeedPetButton(
+          userId: userId,
+          coins: coins,
+          onFed: onFed,
+          controllerFactory: feedControllerFactory,
+        ),
       ],
     );
   }
@@ -146,75 +163,6 @@ class _XpProgressBar extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FeedActionButton extends StatelessWidget {
-  static final EdgeInsets _buttonPadding = EdgeInsets.symmetric(
-    horizontal: kPetProgressDimensions.feedButtonHorizontalPadding,
-    vertical: kPetProgressDimensions.feedButtonVerticalPadding,
-  );
-
-  static const BorderRadius _buttonRadius = BorderRadius.all(
-    Radius.circular(24.0),
-  );
-
-  static final BoxDecoration _buttonDecoration = BoxDecoration(
-    color: whiteColor,
-    borderRadius: _buttonRadius,
-    border: Border.fromBorderSide(
-      BorderSide(
-        color: petHaloBorderColor,
-        width: kPetProgressDimensions.feedButtonBorderWidth,
-      ),
-    ),
-  );
-
-  static const TextStyle _actionTextStyle = TextStyle(
-    fontSize: 14.0,
-    fontWeight: FontWeight.w600,
-    color: textPrimaryColor,
-  );
-
-  static const TextStyle _costTextStyle = TextStyle(
-    fontSize: 14.0,
-    fontWeight: FontWeight.bold,
-    color: textPrimaryColor,
-  );
-
-  const _FeedActionButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: _buttonPadding,
-      decoration: _buttonDecoration,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.restaurant_outlined,
-            color: tertiaryColor,
-            size: kPetProgressDimensions.feedActionIconSize,
-          ),
-          SizedBox(width: kAppSpacing.spacingTiny),
-          Text(kPetStrings.feedButtonTitle, style: _actionTextStyle),
-          SizedBox(width: kAppSpacing.spacingTiny),
-          Text(
-            kPetStrings.bulletSeparator,
-            style: const TextStyle(color: textSecondaryColor),
-          ),
-          SizedBox(width: kAppSpacing.spacingTiny),
-          Icon(
-            Icons.monetization_on_rounded,
-            color: primaryColor,
-            size: kPetProgressDimensions.feedCoinIconSize,
-          ),
-          SizedBox(width: kAppSpacing.spacingMicro),
-          Text(kPetStrings.feedCost, style: _costTextStyle),
-        ],
-      ),
     );
   }
 }

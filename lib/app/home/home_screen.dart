@@ -160,6 +160,8 @@ class _HomeContent extends StatelessWidget {
             experience: data.pet.experience,
             requiredExperience: requiredExperienceFor(data.pet.level),
             isMaxLevel: isMaxLevel(data.pet.level),
+            userId: data.user.id,
+            coins: data.user.virtualCoins,
           ),
           SizedBox(height: kAppSpacing.spacingLarge),
           DailyMissionCard(
