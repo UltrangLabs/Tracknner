@@ -23,7 +23,10 @@ class HomeScreen extends StatelessWidget {
   /// Avisa que se cerró una carrera, para recargar saldo, mascota y misión.
   final Listenable? refreshSignal;
 
-  const HomeScreen({super.key, this.refreshSignal});
+  /// Avisa que se alimentó a la mascota aquí, para que otra pestaña refresque.
+  final VoidCallback? onPetFed;
+
+  const HomeScreen({super.key, this.refreshSignal, this.onPetFed});
 
   @override
   Widget build(BuildContext context) {
@@ -33,9 +36,9 @@ class HomeScreen extends StatelessWidget {
         builder: (context) => ReloadOnSignal(
           signal: refreshSignal,
           onSignal: context.read<HomeController>().load,
-          child: const Scaffold(
+          child: Scaffold(
             backgroundColor: surfaceBackgroundColor,
-            body: SafeArea(child: _HomeBody()),
+            body: SafeArea(child: _HomeBody(onPetFed: onPetFed)),
           ),
         ),
       ),
@@ -51,7 +54,9 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _HomeBody extends StatefulWidget {
-  const _HomeBody();
+  final VoidCallback? onPetFed;
+
+  const _HomeBody({required this.onPetFed});
 
   @override
   State<_HomeBody> createState() => _HomeBodyState();
@@ -86,7 +91,11 @@ class _HomeBodyState extends State<_HomeBody> {
       return const SizedBox.expand();
     }
 
-    return _HomeContent(key: HomeKeys.content, data: data);
+    return _HomeContent(
+      key: HomeKeys.content,
+      data: data,
+      onPetFed: widget.onPetFed,
+    );
   }
 
   void _scheduleOnboardingModal(HomeController controller) {
@@ -141,8 +150,9 @@ class _HomeContent extends StatelessWidget {
   );
 
   final HomeData data;
+  final VoidCallback? onPetFed;
 
-  const _HomeContent({super.key, required this.data});
+  const _HomeContent({super.key, required this.data, required this.onPetFed});
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +175,10 @@ class _HomeContent extends StatelessWidget {
             isMaxLevel: isMaxLevel(data.pet.level),
             userId: data.user.id,
             coins: data.user.virtualCoins,
-            onFed: context.read<HomeController>().refresh,
+            onFed: () {
+              context.read<HomeController>().refresh();
+              onPetFed?.call();
+            },
           ),
           SizedBox(height: kAppSpacing.spacingLarge),
           DailyMissionCard(
