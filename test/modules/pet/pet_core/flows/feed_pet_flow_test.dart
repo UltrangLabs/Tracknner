@@ -144,6 +144,12 @@ void main() {
       () async {
         final user = await seedUser(virtualCoins: 500);
         await seedPet(owner: user);
+        // Una comida no se borra: se desactiva con isAvailable = 0.
+        await sl<LocalDbClient>().update(
+          'PetFood',
+          {'isAvailable': 0},
+          conditions: (where: 'foodId = ?', whereArgs: [_kibble]),
+        );
 
         await expectLater(
           feedPet()(feedRequest(user, foodId: _kibble)),
