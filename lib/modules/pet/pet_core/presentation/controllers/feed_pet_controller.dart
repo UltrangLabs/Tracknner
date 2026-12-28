@@ -42,18 +42,20 @@ class FeedPetController extends BaseController<PetFood> {
     });
   }
 
-  /// Devuelve el progreso de la mascota, o `null` si no se pudo alimentar.
+  /// Alimenta con [food], o con la comida cargada si no se indica. Devuelve
+  /// el progreso de la mascota, o `null` si no se pudo alimentar.
   Future<PetProgress?> feed({
     required AppUuid userId,
     required int coins,
+    PetFood? food,
   }) async {
-    final PetFood? food = data;
+    final PetFood? chosenFood = food ?? data;
 
-    if (food == null || isLoading) {
+    if (chosenFood == null || isLoading) {
       return null;
     }
 
-    if (coins < food.price) {
+    if (coins < chosenFood.price) {
       _notice = kPetStrings.notEnoughCoins;
       notifyListeners();
       return null;
@@ -65,9 +67,9 @@ class FeedPetController extends BaseController<PetFood> {
     await executeUseCase(() async {
       progress = await _feedPet({
         FeedPetDto.userIdKey: userId.value,
-        FeedPetDto.foodIdKey: food.foodId,
+        FeedPetDto.foodIdKey: chosenFood.foodId,
       });
-      setData(food);
+      setData(chosenFood);
     });
 
     return progress;

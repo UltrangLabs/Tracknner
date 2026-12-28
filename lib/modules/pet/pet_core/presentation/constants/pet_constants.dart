@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 // Pet avatar and halo constants
 const kPetAvatarDimensions = (
   haloSize: 200.0,
@@ -65,6 +67,13 @@ const kPetStrings = (
   feedButtonTitle: 'Alimentar',
   noFoodAvailable: 'No hay comida disponible por ahora',
   notEnoughCoins: 'Completa más misiones para ganar monedas',
+  accountNotFound: 'No encontramos tu cuenta',
+  foodSectionTitle: 'Comida',
+  comingSoonLabel: 'Próximamente',
+  feedFoodLabel: 'Alimentar',
+  accessoriesTitle: 'Ropa y accesorios',
+  accessoriesSubtitle: 'Pronto podrás vestir a tu mascota',
+  retryLabel: 'Reintentar',
   levelUpSubtitle: 'Tu mascota creció gracias a tus carreras',
   levelUpCloseLabel: '¡Genial!',
   bulletSeparator: '•',
@@ -96,3 +105,29 @@ String foodRewardLabel({required String foodId, required int experience}) {
 }
 
 String levelUpTitleFor(int level) => '¡Subiste a nivel $level!';
+
+// Tienda de la pantalla «Mascota»
+const kPetShopDimensions = (
+  cardRadius: 16.0,
+  cardBorderWidth: 1.0,
+  foodIconBoxSize: 44.0,
+  foodIconSize: 24.0,
+  coinIconSize: 14.0,
+  comingSoonOpacity: 0.55,
+  chipHorizontalPadding: 10.0,
+  chipVerticalPadding: 4.0,
+  cardShadowBlur: 8.0,
+  cardShadowOffsetY: 2.0,
+);
+
+const Map<String, IconData> kPetFoodIcons = {
+  'basic_cookie': Icons.cookie_outlined,
+  'kibble': Icons.rice_bowl_outlined,
+  'energy_steak': Icons.kebab_dining_outlined,
+  'champion_feast': Icons.dinner_dining_outlined,
+};
+
+IconData foodIconFor(String foodId) =>
+    kPetFoodIcons[foodId] ?? Icons.restaurant_outlined;
+
+String experienceGainLabel(int experience) => '+$experience XP';

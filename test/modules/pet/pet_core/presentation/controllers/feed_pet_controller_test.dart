@@ -146,6 +146,37 @@ void main() {
       },
     );
 
+    test('alimenta con la comida elegida aunque haya otra cargada', () async {
+      const PetFood kibble = PetFood(
+        foodId: 'kibble',
+        price: 100,
+        experience: 105,
+        isAvailable: true,
+        sortOrder: 2,
+      );
+
+      await controller.feed(userId: userId, coins: 100, food: kibble);
+
+      expect(feedCalls.single[FeedPetDto.foodIdKey], 'kibble');
+    });
+
+    test('sin monedas para la comida elegida avisa', () async {
+      const PetFood kibble = PetFood(
+        foodId: 'kibble',
+        price: 100,
+        experience: 105,
+        isAvailable: true,
+        sortOrder: 2,
+      );
+
+      expect(
+        await controller.feed(userId: userId, coins: 99, food: kibble),
+        isNull,
+      );
+      expect(feedCalls, isEmpty);
+      expect(controller.notice, kPetStrings.notEnoughCoins);
+    });
+
     test('sin comida cargada no hace nada', () async {
       controller = FeedPetController(
         getAvailableFoods: (_) async => [],
