@@ -2,6 +2,7 @@ import '../../../di/injection_container.dart';
 import '../../../domain/database/run_in_transaction.dart';
 import '../../../domain/errors/error_logger.dart';
 import '../config/database_connection.dart';
+import '../interfaces/database_migration.dart';
 import '../interfaces/local_db_client.dart';
 import '../migrations/activity/create_active_run_session_table_migration.dart';
 import '../migrations/activity/create_run_session_segment_table_migration.dart';
@@ -13,23 +14,28 @@ import '../migrations/pet/create_pet_food_table_migration.dart';
 import '../migrations/pet/create_pet_table_migration.dart';
 import '../migrations/profile/create_user_table_migration.dart';
 
+/// Todas las migraciones de la app, en el orden en que se aplican. Cada id
+/// sigue `<módulo>.<feature>.<nnn>` (regla 10 de `project-structure.md`); lo
+/// vigila `test/architecture/migration_rules_test.dart`.
+List<DatabaseMigration> appMigrations() => [
+  CreateUserTableMigration(),
+  CreatePetTableMigration(),
+  CreateDailyMissionTableMigration(),
+  CreateRunningSessionTableMigration(),
+  CreateActiveRunSessionTableMigration(),
+  CreateRunSessionSegmentTableMigration(),
+  AddDailyMissionDifficultyMigration(),
+  CreateRunRewardTableMigration(),
+  CreatePetFoodTableMigration(),
+];
+
 Future<void> initDatabaseDi({
   required String databaseName,
   required ErrorLogger errorLogger,
 }) async {
   final databaseConnection = DatabaseConnection(
     errorLogger: errorLogger,
-    migrations: [
-      CreateUserTableMigration(),
-      CreatePetTableMigration(),
-      CreateDailyMissionTableMigration(),
-      CreateRunningSessionTableMigration(),
-      CreateActiveRunSessionTableMigration(),
-      CreateRunSessionSegmentTableMigration(),
-      AddDailyMissionDifficultyMigration(),
-      CreateRunRewardTableMigration(),
-      CreatePetFoodTableMigration(),
-    ],
+    migrations: appMigrations(),
     databaseName: databaseName,
   );
 
