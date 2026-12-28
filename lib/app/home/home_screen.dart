@@ -16,6 +16,7 @@ import '../router/constants/routes_path_constant.dart';
 import 'constants/home_constants.dart';
 import 'constants/home_keys.dart';
 import 'controllers/home_controller.dart';
+import 'widgets/beta_notice.dart';
 import 'widgets/home_top_bar.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -150,6 +151,8 @@ class _HomeContent extends StatelessWidget {
       child: Column(
         children: [
           HomeTopBar(trailing: CoinBalanceChip(coins: data.user.virtualCoins)),
+          SizedBox(height: kAppSpacing.spacingCompact),
+          const BetaNotice(),
           SizedBox(height: kAppSpacing.spacingMedium),
           _HomeHeader(userName: data.user.name),
           SizedBox(height: kAppSpacing.spacingDefault),
@@ -162,6 +165,7 @@ class _HomeContent extends StatelessWidget {
             isMaxLevel: isMaxLevel(data.pet.level),
             userId: data.user.id,
             coins: data.user.virtualCoins,
+            onFed: context.read<HomeController>().refresh,
           ),
           SizedBox(height: kAppSpacing.spacingLarge),
           DailyMissionCard(
