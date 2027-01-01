@@ -54,5 +54,9 @@ const Color cardShadowColor = Color.fromRGBO(0, 0, 0, 0.04);
 const Color inputBorderColor = Color.fromRGBO(225, 228, 233, 1);
 const Color inputErrorColor = Color.fromRGBO(210, 80, 60, 1);
 
+// Botones de compra o alimentación sin monedas suficientes
+const Color unaffordableButtonColor = Color.fromRGBO(242, 236, 226, 1);
+const Color unaffordableContentColor = Color.fromRGBO(158, 150, 138, 1);
+
 // Run session controls
 const Color runControlColor = Color.fromRGBO(24, 32, 43, 1);

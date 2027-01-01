@@ -28,7 +28,13 @@ void main() {
       expect(cookie?.isAvailable, isTrue);
     });
 
-    test('finds a food that is not available yet', () async {
+    test('finds a food that was deactivated', () async {
+      await sl<LocalDbClient>().update(
+        'PetFood',
+        {'isAvailable': 0},
+        conditions: (where: 'foodId = ?', whereArgs: ['kibble']),
+      );
+
       final PetFood? kibble = await createCatalog().findById('kibble');
 
       expect(kibble?.isAvailable, isFalse);
@@ -39,10 +45,23 @@ void main() {
       expect(await createCatalog().findById('golden_bone'), isNull);
     });
 
-    test('GetAvailableFoods lists only what can be given today', () async {
+    test('GetAvailableFoods lists the four foods in store order', () async {
+      final List<PetFood> foods = await sl<ExecuteGetAvailableFoodsUseCase>()(
+        const NoParams(),
+      );
+
+      expect(foods.map((food) => food.foodId), [
+        'basic_cookie',
+        'kibble',
+        'energy_steak',
+        'champion_feast',
+      ]);
+    });
+
+    test('GetAvailableFoods leaves out a deactivated food', () async {
       await sl<LocalDbClient>().update(
         'PetFood',
-        {'isAvailable': 1},
+        {'isAvailable': 0},
         conditions: (where: 'foodId = ?', whereArgs: ['energy_steak']),
       );
 
@@ -52,8 +71,29 @@ void main() {
 
       expect(foods.map((food) => food.foodId), [
         'basic_cookie',
+        'kibble',
+        'champion_feast',
+      ]);
+    });
+
+    test('GetPetFoodCatalog lists every food in store order', () async {
+      await sl<LocalDbClient>().update(
+        'PetFood',
+        {'sortOrder': 0},
+        conditions: (where: 'foodId = ?', whereArgs: ['champion_feast']),
+      );
+
+      final List<PetFood> foods = await sl<ExecuteGetPetFoodCatalogUseCase>(
+        instanceName: petFoodCatalogActionName,
+      )(const NoParams());
+
+      expect(foods.map((food) => food.foodId), [
+        'champion_feast',
+        'basic_cookie',
+        'kibble',
         'energy_steak',
       ]);
+      expect(foods.every((food) => food.isAvailable), isTrue);
     });
   });
 }

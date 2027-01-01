@@ -2,10 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../modules/activity/activity_module.dart';
+import '../../modules/pet/pet_module.dart';
 import '../daily_mission/widgets/today_mission_card.dart';
 import '../daily_summary/screens/no_runs_today_screen.dart';
 import '../daily_summary/screens/today_summary_screen.dart';
-import '../home/dashboard_screen.dart';
 import '../home/home_screen.dart';
 import '../layout/main_layout_screen.dart';
 import '../run_closing/screens/run_closing_screen.dart';
@@ -29,6 +29,15 @@ const String _noRunsTodaySubpath = 'sin-carreras';
 const String _todaySubpath = 'hoy';
 const String _runSummarySubpath = ':$kRunDetailParam';
 
+/// Alimentar en el Inicio o en «Mascota» avisa a la otra pestaña, que sigue
+/// viva, para que refresque saldo, nivel y XP.
+typedef _PetFedSignals = ({
+  Listenable homeRefresh,
+  VoidCallback onFedOnHome,
+  Listenable petScreenRefresh,
+  VoidCallback onFedOnPetScreen,
+});
+
 GoRouter createAppRouter({
   String? initialLocation,
   HasRunsToday hasRuns = hasRunsToday,
@@ -36,40 +45,49 @@ GoRouter createAppRouter({
   // Las pestañas siguen vivas; esta señal les avisa que se cerró una carrera
   // para que el inicio, «Resumen», el historial y «Hoy» vuelvan a cargar.
   final ValueNotifier<int> runFinishedSignal = ValueNotifier<int>(0);
+  final ValueNotifier<int> fedOnHomeSignal = ValueNotifier<int>(0);
+  final ValueNotifier<int> fedOnPetScreenSignal = ValueNotifier<int>(0);
+  final _PetFedSignals petFedSignals = (
+    homeRefresh: Listenable.merge([runFinishedSignal, fedOnPetScreenSignal]),
+    onFedOnHome: () => fedOnHomeSignal.value++,
+    petScreenRefresh: Listenable.merge([runFinishedSignal, fedOnHomeSignal]),
+    onFedOnPetScreen: () => fedOnPetScreenSignal.value++,
+  );
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: initialLocation ?? kRoutesPath.dashboard,
-    routes: [_buildMainShellRoute(runFinishedSignal, hasRuns)],
+    routes: [_buildMainShellRoute(runFinishedSignal, hasRuns, petFedSignals)],
   );
 }
 
 StatefulShellRoute _buildMainShellRoute(
   ValueNotifier<int> runFinishedSignal,
   HasRunsToday hasRuns,
+  _PetFedSignals petFedSignals,
 ) {
   return StatefulShellRoute.indexedStack(
     builder: (context, state, navigationShell) =>
         MainLayoutScreen(navigationShell: navigationShell),
     branches: [
-      _buildDashboardBranch(runFinishedSignal),
+      _buildDashboardBranch(petFedSignals),
       _buildCarreraBranch(runFinishedSignal),
       _buildResumenBranch(runFinishedSignal, hasRuns),
       _buildHistoriaBranch(runFinishedSignal),
-      _buildMascotaBranch(),
+      _buildMascotaBranch(petFedSignals),
     ],
   );
 }
 
-StatefulShellBranch _buildDashboardBranch(
-  ValueNotifier<int> runFinishedSignal,
-) {
+StatefulShellBranch _buildDashboardBranch(_PetFedSignals petFedSignals) {
   return StatefulShellBranch(
     routes: [
       GoRoute(
         path: kRoutesPath.dashboard,
-        builder: (context, state) =>
-            HomeScreen(refreshSignal: runFinishedSignal),
+        builder: (context, state) => HomeScreen(
+          refreshSignal: petFedSignals.homeRefresh,
+          onPetFed: petFedSignals.onFedOnHome,
+        ),
       ),
     ],
   );
@@ -196,12 +214,15 @@ void _backTo(BuildContext context, String fallbackPath) {
   }
 }
 
-StatefulShellBranch _buildMascotaBranch() {
+StatefulShellBranch _buildMascotaBranch(_PetFedSignals petFedSignals) {
   return StatefulShellBranch(
     routes: [
       GoRoute(
         path: kRoutesPath.mascota,
-        builder: (context, state) => const DashboardScreen(),
+        builder: (context, state) => PetScreen(
+          refreshSignal: petFedSignals.petScreenRefresh,
+          onFed: petFedSignals.onFedOnPetScreen,
+        ),
       ),
     ],
   );

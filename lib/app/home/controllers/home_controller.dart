@@ -27,6 +27,25 @@ class HomeController extends BaseController<HomeData> {
     return executeUseCase(_loadHomeData);
   }
 
+  /// Vuelve a leer usuario, mascota y misión sin pasar por la pantalla de
+  /// carga, para no destruir lo que está abierto, como la celebración de
+  /// subida de nivel. Si falla, recarga con [load], que muestra y registra
+  /// el error.
+  Future<void> refresh() async {
+    try {
+      final User? user = await _getUserAction(const NoParams());
+
+      if (user == null) {
+        await load();
+        return;
+      }
+
+      setData(await _buildHomeData(user));
+    } catch (_) {
+      await load();
+    }
+  }
+
   Future<void> _loadHomeData() async {
     final user = await _getUserAction(const NoParams());
     _hasCheckedAccount = true;
