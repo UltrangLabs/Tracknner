@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'app/flows/feed_pet_flow_test.dart' as feed_pet_flow;
 import 'app/flows/onboarding_flow_test.dart' as onboarding_flow;
 import 'app/flows/returning_user_flow_test.dart' as returning_user_flow;
 import 'app/flows/run_closing_flow_test.dart' as run_closing_flow;
@@ -24,5 +25,6 @@ void main() {
 
   group('app', () {
     run_closing_flow.main();
+    feed_pet_flow.main();
   });
 }

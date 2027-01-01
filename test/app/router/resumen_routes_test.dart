@@ -23,6 +23,16 @@ void main() {
     }
   }
 
+  /// Cerrar una carrera es una transacción real: con la máquina cargada no
+  /// alcanza un número fijo de rondas, así que se espera a [isReady].
+  Future<void> settleUntil(WidgetTester tester, bool Function() isReady) async {
+    const int maxRounds = 20;
+
+    for (var round = 0; round < maxRounds && !isReady(); round++) {
+      await settleWithDatabase(tester);
+    }
+  }
+
   // Los indicadores de carga siguen animando hasta que responde la base, así
   // que la transición se avanza un tiempo fijo en vez de pumpAndSettle.
   Future<void> navigate(WidgetTester tester) async {
@@ -94,6 +104,10 @@ void main() {
 
       await tester.tap(find.byType(RunHistoryCard));
       await navigate(tester);
+      await settleUntil(
+        tester,
+        () => find.byKey(RewardsKeys.summaryScreen).evaluate().isNotEmpty,
+      );
 
       expect(find.byKey(RewardsKeys.summaryScreen), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
@@ -101,6 +115,10 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await navigate(tester);
+      await settleUntil(
+        tester,
+        () => find.text('100 / 350').evaluate().isNotEmpty,
+      );
 
       expect(currentPath(router), kRoutesPath.resumenHoy);
       expect(todayCoins(tester), '100 / 350');

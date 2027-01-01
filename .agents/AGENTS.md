@@ -48,13 +48,14 @@ Las carpetas se crean bajo demanda (una feature sin pantallas no tiene `presenta
 
 ### 1.3. Reglas de dependencia (resumen)
 
-| Reglas duras (las vigila `test/architecture/dependency_rules_test.dart`) | Reglas blandas (se revisan en el PR) |
+| Reglas duras (las vigilan `test/architecture/dependency_rules_test.dart` y `migration_rules_test.dart`) | Reglas blandas (se revisan en el PR) |
 |---|---|
 | `core/` y `shared/` no importan `app/` ni `modules/` | Elegir entre callback en `app/di` o coordinador en `app/` |
 | `profile` no importa otro módulo; un módulo de negocio solo puede importar `profile` | Cuándo usar espacios de composición (`extraCards`) o componer la pantalla en `app/` |
 | Desde fuera de un módulo solo se importa su `*_module.dart` (excepción: `dev_tools/` y `test/` pueden importar mappers internos) | Evitar en lo posible imports entre features de un mismo módulo |
 | Sin ciclos entre features de un mismo módulo | Mantener delgados los coordinadores de `app/` |
 | Solo `main.dart` y `dev_tools/` importan `dev_tools/` | |
+| Id de migración `<módulo>.<feature>.<nnn>`: módulo y feature donde vive el código que usa la tabla, numerado `001`, `002`… por feature, en la carpeta de su módulo y registrado en `appMigrations()`; un id publicado no cambia | |
 
 Un módulo nunca llama a otro: si una acción cruza módulos, la coordina `app/` (detalle en la regla 4 de `project-structure.md`).
 

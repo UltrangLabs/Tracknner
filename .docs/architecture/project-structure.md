@@ -211,6 +211,10 @@ core/, shared/ ──► (ningún módulo)
 
 9. **Todas las tablas y migraciones viven en `core/infrastructure/database/migrations/`**, en una carpeta por módulo dueño (`<módulo>/create_<tabla>_table_migration.dart`). Así el esquema completo y sus relaciones se revisan en un solo lugar; agregar una tabla es un archivo nuevo más una línea en `database_di.dart`.
 10. **Migraciones con id propio:** se nombran `<módulo>.<feature>.<nnn>` (p. ej. `activity.tracking.001`) y se registran en la tabla `schema_migrations`, en lugar de usar el número de versión único de `sqflite`. Así dos milestones en paralelo no chocan por la versión.
+    - `<módulo>` y `<feature>` son la carpeta de `lib/modules/` donde vive el código que usa la tabla (p. ej. el catálogo de comida vive en `pet_core`, así que su migración es `pet.pet_core.002`, no `pet.pet_food.001`). Un nombre de tabla o de tema no es una feature.
+    - Cada feature numera sus migraciones `001`, `002`… en el orden de `appMigrations()` (`database_di.dart`), y el archivo va en la carpeta de su módulo.
+    - Un id publicado no cambia ni se reutiliza, y una migración publicada no se edita: los cambios van en una migración nueva.
+    - Lo vigila `test/architecture/migration_rules_test.dart`.
 
 ### Reglas duras vs. reglas blandas
 
