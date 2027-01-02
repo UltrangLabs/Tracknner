@@ -5,9 +5,14 @@ plugins {
 }
 
 android {
-    namespace = "com.example.running"
+    namespace = "com.ultrang.tracknner"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        // Para el nombre visible por tipo de build (`app_name`).
+        resValues = true
+    }
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -16,8 +21,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.running"
+        applicationId = "com.ultrang.tracknner"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,9 +33,16 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Nombre visible; debug lo cambia para distinguirla en el teléfono.
+        resValue("string", "app_name", "Tracknner")
     }
 
     buildTypes {
+        debug {
+            // Convive con la versión de producción en el mismo teléfono.
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Tracknner Dev")
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

@@ -1,4 +1,4 @@
-package com.example.running
+package com.ultrang.tracknner
 
 import io.flutter.embedding.android.FlutterActivity
 

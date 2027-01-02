@@ -1,4 +1,4 @@
-package com.example.running
+package com.ultrang.tracknner
 
 import android.Manifest
 import android.os.Build
