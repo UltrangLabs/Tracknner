@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:running/app/home/constants/home_constants.dart';
 import 'package:running/app/home/constants/home_keys.dart';
@@ -18,6 +19,9 @@ import '../../../helpers/test_app.dart';
 
 const String _runningSessionTable = 'RunningSession';
 
+/// Arrastre que lleva la pantalla de la carrera hasta arriba.
+const double kSessionScrollToTop = 1000;
+
 void main() {
   useIntegrationTestApp();
 
@@ -28,6 +32,9 @@ void main() {
 
   Future<void> holdAndSlideToUnlock(WidgetTester tester) async {
     final Finder thumb = find.byKey(TrackingKeys.slideToUnlockThumb);
+    // En pantallas chicas el deslizador puede quedar bajo el borde visible.
+    await tester.ensureVisible(find.byKey(TrackingKeys.slideToUnlock));
+    await tester.pump();
     final double trackWidth = tester
         .getSize(find.byKey(TrackingKeys.slideToUnlock))
         .width;
@@ -123,6 +130,14 @@ void main() {
         );
 
         // Bloquear: finalizar desaparece y aparece el deslizador.
+        // En pantallas chicas el candado queda arriba, fuera de la vista.
+        await tester.drag(
+          find
+              .descendant(of: sessionScreen, matching: find.byType(Scrollable))
+              .first,
+          const Offset(0, kSessionScrollToTop),
+        );
+        await tester.pump(kHoldFrame);
         await tapVisible(tester, find.byKey(TrackingKeys.lockButton));
         await pumpUntilFound(tester, find.byKey(TrackingKeys.slideToUnlock));
         expect(find.byKey(TrackingKeys.finishButton), findsNothing);

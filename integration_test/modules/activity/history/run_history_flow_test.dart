@@ -14,6 +14,9 @@ import '../../../helpers/hold_helpers.dart';
 import '../../../helpers/pump_helpers.dart';
 import '../../../helpers/test_app.dart';
 
+/// Cuánto se desplaza el detalle en cada paso al buscar un widget.
+const double kDetailScrollStep = 200;
+
 void main() {
   useIntegrationTestApp();
 
@@ -139,6 +142,16 @@ void main() {
         expect(
           tester.widget<Text>(find.byKey(HistoryKeys.detailActiveTime)).data,
           '40:00',
+        );
+        // El detalle es una lista: en pantallas chicas el mapa queda abajo y
+        // no se construye hasta que se desplaza.
+        await tester.scrollUntilVisible(
+          find.byKey(HistoryKeys.mapPlaceholder),
+          kDetailScrollStep,
+          scrollable: find.descendant(
+            of: detailScreen,
+            matching: find.byType(Scrollable),
+          ),
         );
         expect(find.byKey(HistoryKeys.mapPlaceholder), findsOneWidget);
 

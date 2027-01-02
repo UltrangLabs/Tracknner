@@ -118,17 +118,25 @@ class _FinishControl extends StatelessWidget {
       color: primaryColor,
       fillColor: septarianColor,
       semanticLabel: kTrackingStrings.finishLabel,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.lock_outline_rounded, color: whiteColor),
-          SizedBox(width: kAppSpacing.spacingTiny),
-          Text(
-            kTrackingStrings.finishLabel,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(color: whiteColor, fontWeight: FontWeight.w700),
+      // En pantallas angostas el texto no cabe en una línea: se achica en vez
+      // de desbordarse.
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: kAppSpacing.spacingGap),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock_outline_rounded, color: whiteColor),
+              SizedBox(width: kAppSpacing.spacingTiny),
+              Text(
+                kTrackingStrings.finishLabel,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: whiteColor, fontWeight: FontWeight.w700),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

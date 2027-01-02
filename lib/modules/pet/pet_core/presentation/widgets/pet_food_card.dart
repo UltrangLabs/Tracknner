@@ -53,20 +53,28 @@ class PetFoodCard extends StatelessWidget {
               children: [
                 Text(foodNameFor(food.foodId), style: _nameStyle),
                 SizedBox(height: kAppSpacing.spacingMicro),
-                Row(
+                // En pantallas angostas el precio baja a otra línea.
+                Wrap(
+                  spacing: kAppSpacing.spacingTiny,
+                  runSpacing: kAppSpacing.spacingMicro,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       experienceGainLabel(food.experience),
                       style: _detailStyle,
                     ),
-                    SizedBox(width: kAppSpacing.spacingTiny),
-                    Icon(
-                      Icons.monetization_on_rounded,
-                      color: primaryColor,
-                      size: kPetShopDimensions.coinIconSize,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.monetization_on_rounded,
+                          color: primaryColor,
+                          size: kPetShopDimensions.coinIconSize,
+                        ),
+                        SizedBox(width: kAppSpacing.spacingMicro),
+                        Text('${food.price}', style: _detailStyle),
+                      ],
                     ),
-                    SizedBox(width: kAppSpacing.spacingMicro),
-                    Text('${food.price}', style: _detailStyle),
                   ],
                 ),
               ],
