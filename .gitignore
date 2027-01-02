@@ -56,3 +56,6 @@ app.*.map.json
 # Entornos locales y secretos
 .env*
 !.env.template
+
+# Certificados de firma (keystore de subida)
+certificates
