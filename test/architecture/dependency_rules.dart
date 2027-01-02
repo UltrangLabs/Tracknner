@@ -283,3 +283,48 @@ String _describeCycle(List<String> cycle) {
 
   return [...rotated, first].join(' → ');
 }
+
+/// Archivo de `lib/` → paquetes externos que importa (`package:<nombre>/`).
+typedef PackageImports = Map<String, Set<String>>;
+
+final RegExp _packageImportPattern = RegExp(
+  r'''^\s*import\s+['"]package:([^/'"]+)/''',
+  multiLine: true,
+);
+
+/// Lee todos los `.dart` de [libDirectory] y anota los paquetes que importan.
+PackageImports readPackageImports(Directory libDirectory) {
+  final PackageImports imports = {};
+
+  for (final file in _dartFilesIn(libDirectory)) {
+    imports[_toProjectPath(file.path)] = _packageImportPattern
+        .allMatches(file.readAsStringSync())
+        .map((match) => match.group(1)!)
+        .toSet();
+  }
+
+  return imports;
+}
+
+/// Paquetes que solo puede importar un archivo: su adaptador en
+/// `core/infrastructure/`.
+const Map<String, String> kIsolatedPackages = {
+  'freerasp':
+      'lib/core/infrastructure/security/free_rasp_security_monitor.dart',
+};
+
+/// Regla 7: un paquete aislado solo se importa desde su adaptador.
+List<String> isolatedPackageViolations(PackageImports imports) {
+  final List<String> violations = [];
+
+  for (final entry in imports.entries) {
+    for (final package in entry.value) {
+      final String? adapter = kIsolatedPackages[package];
+      if (adapter != null && adapter != entry.key) {
+        violations.add('${entry.key} → package:$package');
+      }
+    }
+  }
+
+  return violations..sort();
+}

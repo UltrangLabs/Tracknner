@@ -13,6 +13,7 @@ import '../migrations/gamification/create_run_reward_table_migration.dart';
 import '../migrations/pet/create_pet_food_table_migration.dart';
 import '../migrations/pet/create_pet_table_migration.dart';
 import '../migrations/pet/enable_pet_foods_migration.dart';
+import '../migrations/pet/use_transparent_pet_images_migration.dart';
 import '../migrations/profile/create_user_table_migration.dart';
 
 /// Todas las migraciones de la app, en el orden en que se aplican. Cada id
@@ -29,6 +30,7 @@ List<DatabaseMigration> appMigrations() => [
   CreateRunRewardTableMigration(),
   CreatePetFoodTableMigration(),
   EnablePetFoodsMigration(),
+  UseTransparentPetImagesMigration(),
 ];
 
 Future<void> initDatabaseDi({

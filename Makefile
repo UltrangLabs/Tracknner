@@ -21,7 +21,14 @@ else
 FALLBACK_DEVICE := linux
 endif
 
-.PHONY: dev test test-unit test-e2e coverage
+# Build de producción: .env.prod y android/key.properties son locales (ver
+# .docs/release/production-build.md). El código Dart se ofusca; los símbolos y
+# el mapa de ofuscación quedan en build/symbols para leer los errores.
+PROD_BUILD_ARGS := --release --dart-define-from-file=.env.prod --obfuscate \
+	--split-debug-info=build/symbols \
+	--extra-gen-snapshot-options=--save-obfuscation-map=build/symbols/obfuscation-map.json
+
+.PHONY: dev test test-unit test-e2e coverage build-prod build-prod-apk check-prod-files
 
 dev:
 	flutter run --dart-define-from-file=.env.dev $(if $(SCENARIO),--dart-define=SEED_SCENARIO=$(SCENARIO))
@@ -87,3 +94,24 @@ test-e2e:
 coverage:
 	flutter test --coverage --dart-define-from-file=.env.test
 	genhtml coverage/lcov.info -o coverage/html
+
+check-prod-files:
+	@if [ ! -f .env.prod ]; then \
+		echo '❌ No se encontró .env.prod (copia .env.template y usa ENVIRONMENT=prod).'; \
+		exit 1; \
+	fi; \
+	if [ ! -f android/key.properties ]; then \
+		echo '❌ No se encontró android/key.properties (copia android/key.properties.example).'; \
+		exit 1; \
+	fi; \
+	mkdir -p build/symbols
+
+# App Bundle firmado para subir a Google Play.
+build-prod: check-prod-files
+	flutter build appbundle $(PROD_BUILD_ARGS)
+
+# APK firmado para probar la versión de producción en el teléfono. Lo instalas
+# por cable, así que la protección ignora solo «instalación fuera de Play» y
+# «depuración USB activa»; el App Bundle de Play nunca lleva este valor.
+build-prod-apk: check-prod-files
+	flutter build apk $(PROD_BUILD_ARGS) --dart-define=SECURITY_ALLOW_SIDELOAD=true
