@@ -1,8 +1,26 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Firma de release: android/key.properties (fuera del repo, ver key.properties.example).
+val releaseKeystoreFile = rootProject.file("key.properties")
+val releaseKeystore = Properties().apply {
+    if (releaseKeystoreFile.exists()) {
+        FileInputStream(releaseKeystoreFile).use { load(it) }
+    }
+}
+val releaseKeystoreKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val missingReleaseKeys = if (releaseKeystoreFile.exists()) {
+    releaseKeystoreKeys.filter { releaseKeystore.getProperty(it).isNullOrBlank() }
+} else {
+    releaseKeystoreKeys
+}
+val hasReleaseKeystore = missingReleaseKeys.isEmpty()
 
 android {
     namespace = "com.ultrang.tracknner"
@@ -37,6 +55,17 @@ android {
         resValue("string", "app_name", "Tracknner")
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(releaseKeystore.getProperty("storeFile"))
+                storePassword = releaseKeystore.getProperty("storePassword")
+                keyAlias = releaseKeystore.getProperty("keyAlias")
+                keyPassword = releaseKeystore.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Convive con la versión de producción en el mismo teléfono.
@@ -44,9 +73,9 @@ android {
             resValue("string", "app_name", "Tracknner Dev")
         }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }
@@ -75,3 +104,21 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:rules:1.7.0")
 }
+
+// Sin key.properties completo, debug y e2e funcionan igual; solo el empaquetado
+// de release (APK o App Bundle) se detiene y explica qué falta.
+val releaseSigningProblem = if (hasReleaseKeystore) {
+    null
+} else if (!releaseKeystoreFile.exists()) {
+    "No se encontró android/key.properties. Cópialo de android/key.properties.example " +
+        "y complétalo (ver .docs/release/production-build.md)."
+} else {
+    "A android/key.properties le faltan: ${missingReleaseKeys.joinToString(", ")}."
+}
+
+tasks.matching { it.name == "packageRelease" || it.name == "signReleaseBundle" }
+    .configureEach {
+        doFirst {
+            releaseSigningProblem?.let { throw GradleException("Firma de release: $it") }
+        }
+    }
