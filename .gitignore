@@ -57,5 +57,10 @@ app.*.map.json
 .env*
 !.env.template
 
-# Certificados de firma (keystore de subida)
+# Documentacion
+
+.docs/tracknner
+
+# Cerficiados y contraseñas
 certificates
+android/key.properties
