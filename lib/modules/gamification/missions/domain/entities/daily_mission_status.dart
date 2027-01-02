@@ -1,0 +1,1 @@
+enum DailyMissionStatus { pending, completed }

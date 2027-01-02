@@ -9,7 +9,21 @@ rules:
   scope-enum:
     - 2
     - always
-    - [deps, tools, docs, root, ci, core, shared, profile, activity, game-engine]
+    - [
+        deps,
+        tools,
+        docs,
+        root,
+        ci,
+        app,
+        core,
+        shared,
+        profile,
+        activity,
+        gamification,
+        pet,
+        test,
+      ]
   scope-case: [2, always, kebab-case]
   scope-empty: [1, never]
 

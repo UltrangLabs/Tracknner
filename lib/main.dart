@@ -1,122 +1,104 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'app/di/app_di.dart';
+import 'app/router/app_router.dart';
+import 'app/run_notification/run_notification_setup.dart';
+import 'app/security/security_guard.dart';
+import 'core/domain/errors/error_logger.dart';
+import 'core/infrastructure/adapters/error_logger_adapter.dart';
+import 'core/infrastructure/adapters/logger_adapter.dart' as logger_adapter;
+import 'core/infrastructure/config/app_envs.dart';
+import 'core/infrastructure/errors/global_error_handler.dart';
+import 'core/infrastructure/security/free_rasp_security_monitor.dart';
+import 'dev_tools/seeders/dev_seeder.dart';
+import 'shared/theme/app_theme.dart';
+import 'shared/widgets/app_error_fallback.dart';
+import 'shared/widgets/security_blocked_app.dart';
+import 'shared/widgets/startup_error_app.dart';
+
+/// Protección de producción; se crea una sola vez, aunque el arranque se reintente.
+SecurityGuard? _securityGuard;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final ErrorLogger errorLogger = ErrorLoggerAdapter();
+  installGlobalErrorHandler(
+    logger: errorLogger,
+    fallbackBuilder: (_) => const AppErrorFallback(),
+  );
+
+  await _startApp(errorLogger);
+}
+
+/// Arranca la app. Si falla (p. ej. la base no abre), registra el error y
+/// muestra una pantalla que permite reintentar, en lugar de cerrarse.
+Future<void> _startApp(ErrorLogger errorLogger) async {
+  try {
+    AppEnvs.validateRequired();
+    await _startSecurityGuard(errorLogger);
+    if (_isBlocked) return;
+
+    logger_adapter.logCyanBold('Starting application...');
+    await initAppDependencies(AppEnvs.databaseName, errorLogger: errorLogger);
+    await runDevSeeder();
+
+    final GoRouter router = createAppRouter(
+      initialLocation: await initialLocationFromNotification(),
+    );
+    await setUpRunNotification(router);
+
+    if (_isBlocked) return;
+    runApp(MyApp(router: router));
+  } catch (error, stackTrace) {
+    errorLogger.record(error, stackTrace, source: ErrorSource.startup);
+    await resetAppDependencies();
+
+    if (_isBlocked) return;
+    runApp(StartupErrorApp(onRetry: () => _startApp(errorLogger)));
+  }
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final GoRouter router;
 
-  // This widget is the root of your application.
+  const MyApp({super.key, required this.router});
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    return MaterialApp.router(
+      title: 'Tracknner',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme().theme(),
+      routerConfig: router,
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+bool get _isBlocked => _securityGuard?.isBlocked ?? false;
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
+/// Solo en `prod`: vigila root, hooks, depurador, app modificada… y bloquea la
+/// app ante las amenazas graves. Si la protección no arranca, también bloquea.
+Future<void> _startSecurityGuard(ErrorLogger errorLogger) async {
+  if (!AppEnvs.isProdEnvironment || _securityGuard != null) return;
 
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
+  final guard = SecurityGuard(
+    monitor: FreeRaspSecurityMonitor(
+      packageName: kReleasePackageName,
+      certificateHashes: AppEnvs.securityCertHashList,
+      watcherMail: AppEnvs.securityWatcherMail,
+    ),
+    errorLogger: errorLogger,
+    allowSideload: AppEnvs.securityAllowSideload,
+    onBlock: () => runApp(const SecurityBlockedApp()),
+  );
+  _securityGuard = guard;
 
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
-    );
+  try {
+    await guard.start();
+  } catch (error, stackTrace) {
+    errorLogger.record(error, stackTrace, source: ErrorSource.security);
+    guard.block();
   }
 }

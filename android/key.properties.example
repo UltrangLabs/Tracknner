@@ -1,0 +1,6 @@
+# Copia este archivo como android/key.properties (ignorado por git) y complétalo.
+# La ruta de storeFile es relativa a android/app.
+storeFile=./**.jks
+storePassword=
+keyAlias=<name>-upload
+keyPassword=

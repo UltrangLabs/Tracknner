@@ -1,12 +1,42 @@
 # =======================================================
-# Github PR Auto-Labeler Configuration (Flutter Version)
+# GitHub PR Auto-Labeler Configuration (Tracknner)
 # =======================================================
+# Las etiquetas marcan el tipo de archivos que toca un PR. El módulo se
+# indica en el campo «🧩 Módulo» del proyecto y el tipo de trabajo
+# (feat, fix, refactor, chore, docs) se pone a mano en el ticket.
 
+'📦 Almacenamiento Offline':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'lib/core/infrastructure/database/**/*'
 
-'epic: ej-1':
-  - any:
-      - 'lib/modules/ej-1/**/*'
+'🧠 Lógica de Negocio':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'lib/**/domain/**/*'
+          - 'lib/**/application/**/*'
 
-'epic: ej-2':
-  - any:
-      - 'lib/modules/admindesk/**/*'
+'🎨 Interfaz':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'lib/**/presentation/**/*'
+          - 'lib/shared/**/*'
+
+'🔀 Coordinación app':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'lib/app/**/*'
+
+'🧪 Tests':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'test/**/*'
+          - 'integration_test/**/*'
+
+'⚙️ CI / Configuración':
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**/*'
+          - 'android/**/*'
+          - 'Makefile'
+          - 'pubspec.yaml'
