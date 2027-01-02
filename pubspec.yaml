@@ -60,6 +60,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   husky: 0.1.7
+  image: ^4.3.0
   integration_test:
     sdk: flutter
 flutter:
