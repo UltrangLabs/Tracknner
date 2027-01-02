@@ -6,6 +6,7 @@ enum ErrorSource {
   database,
   startup,
   notification,
+  security,
 }
 
 /// Registra el error real para el desarrollo. El usuario solo ve un mensaje

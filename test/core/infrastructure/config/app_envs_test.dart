@@ -4,6 +4,8 @@ import 'package:running/core/infrastructure/config/app_envs.dart';
 void main() {
   const String databaseName = 'tracknner_test.db';
   const String seedScenario = 'pet-progression.near-level-up';
+  const String certHashes = 'aGFzaDE=, aGFzaDI=';
+  const String watcherMail = 'security@example.com';
 
   group('missingEnvsFor', () {
     for (final environment in AppEnvs.supportedEnvironments) {
@@ -12,6 +14,8 @@ void main() {
           AppEnvs.missingEnvsFor(
             environment: environment,
             databaseName: databaseName,
+            certHashes: certHashes,
+            watcherMail: watcherMail,
           ),
           isEmpty,
         );
@@ -25,6 +29,27 @@ void main() {
           databaseName: databaseName,
         ),
         ['ENVIRONMENT'],
+      );
+    });
+
+    test('asks prod for the protection settings', () {
+      expect(
+        AppEnvs.missingEnvsFor(
+          environment: AppEnvs.prodEnvironment,
+          databaseName: databaseName,
+          certHashes: ' , ',
+        ),
+        ['SECURITY_CERT_HASHES', 'SECURITY_WATCHER_MAIL'],
+      );
+    });
+
+    test('does not ask dev for the protection settings', () {
+      expect(
+        AppEnvs.missingEnvsFor(
+          environment: AppEnvs.devEnvironment,
+          databaseName: databaseName,
+        ),
+        isEmpty,
       );
     });
 
@@ -66,5 +91,10 @@ void main() {
         isEmpty,
       );
     });
+  });
+
+  test('certHashListFrom splits the hashes and drops blanks', () {
+    expect(AppEnvs.certHashListFrom(certHashes), ['aGFzaDE=', 'aGFzaDI=']);
+    expect(AppEnvs.certHashListFrom(''), isEmpty);
   });
 }

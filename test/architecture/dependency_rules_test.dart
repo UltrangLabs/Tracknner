@@ -36,6 +36,13 @@ void main() {
     test('only main.dart and dev_tools/ import dev_tools/', () {
       expect(devToolsViolations(graph), isEmpty);
     });
+
+    test('isolated packages are only imported by their adapter', () {
+      expect(
+        isolatedPackageViolations(readPackageImports(Directory('lib'))),
+        isEmpty,
+      );
+    });
   });
 
   // Comprueba que cada regla detecta su violación, para que el grupo anterior
@@ -104,6 +111,19 @@ void main() {
 
       expect(devToolsViolations(graph), [
         'lib/app/di/app_di.dart → lib/dev_tools/seeders/dev_seeder.dart',
+      ]);
+    });
+
+    test('rule 7 flags freerasp imported outside its adapter', () {
+      final PackageImports imports = {
+        'lib/core/infrastructure/security/free_rasp_security_monitor.dart': {
+          'freerasp',
+        },
+        'lib/main.dart': {'flutter', 'freerasp'},
+      };
+
+      expect(isolatedPackageViolations(imports), [
+        'lib/main.dart → package:freerasp',
       ]);
     });
   });
