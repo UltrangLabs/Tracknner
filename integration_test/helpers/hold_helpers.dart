@@ -18,6 +18,9 @@ Future<void> holdControl(
   Key key,
   Duration holdDuration,
 ) async {
+  // En pantallas chicas el control puede quedar bajo el borde visible.
+  await tester.ensureVisible(find.byKey(key));
+  await tester.pump();
   final gesture = await tester.startGesture(tester.getCenter(find.byKey(key)));
   await holdFor(tester, holdDuration + _holdMargin);
   await gesture.up();
