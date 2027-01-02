@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'pump_helpers.dart';
+
 /// Un cuadro de las pruebas que mantienen o arrastran un control.
 const Duration kHoldFrame = Duration(milliseconds: 50);
 const Duration _holdMargin = Duration(milliseconds: 400);
@@ -19,8 +21,7 @@ Future<void> holdControl(
   Duration holdDuration,
 ) async {
   // En pantallas chicas el control puede quedar bajo el borde visible.
-  await tester.ensureVisible(find.byKey(key));
-  await tester.pump();
+  await scrollUntilTappable(tester, find.byKey(key));
   final gesture = await tester.startGesture(tester.getCenter(find.byKey(key)));
   await holdFor(tester, holdDuration + _holdMargin);
   await gesture.up();

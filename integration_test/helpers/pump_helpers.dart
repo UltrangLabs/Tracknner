@@ -52,7 +52,31 @@ Future<void> pumpUntilGone(
   );
 }
 
+/// Desplaza hasta [finder] y espera a que se pueda tocar. La pantalla puede
+/// seguir creciendo después de mostrarlo (por ejemplo, al cargar una imagen)
+/// y empujarlo fuera de la vista, así que se reintenta hasta que quede a mano.
+Future<void> scrollUntilTappable(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = _defaultTimeout,
+}) async {
+  final Finder tappable = finder.hitTestable();
+  final deadline = DateTime.now().add(timeout);
+
+  while (true) {
+    await tester.ensureVisible(finder);
+    await tester.pump(_pumpInterval);
+    if (tappable.evaluate().isNotEmpty) return;
+    if (DateTime.now().isAfter(deadline)) {
+      throw TestFailure(
+        'Tiempo agotado (${timeout.inSeconds}s) esperando que se pueda tocar: '
+        '${finder.describeMatch(Plurality.one)}',
+      );
+    }
+  }
+}
+
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+  await scrollUntilTappable(tester, finder);
   await tester.tap(finder);
 }
